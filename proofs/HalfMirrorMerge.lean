@@ -1,3 +1,5 @@
+module
+
 /-
   Machine-checked Lean 4 formalization of the Half-Mirror Pure-XOR Multi-Way Top-K Merge Theorem:
     1. Bitwise XOR Identities (`xor_pow2_sub_one`, `xor_pow2_lo`, `xor_pow2_hi`): exact arithmetic
@@ -13,6 +15,8 @@
        `halfMirrorSorted_correct`, `halfMirrorSorted_length`, `stream_schedules_exact`).
   Zero external dependencies (pure core Lean 4), zero `sorry`.
 -/
+
+@[expose] public section
 
 namespace HalfMirrorMerge
 
@@ -409,6 +413,8 @@ theorem stream_schedules_exact :
 
 end HalfMirrorMerge
 
+
+end
 #print axioms HalfMirrorMerge.halfMirror_block_topK_bitonic
 #print axioms HalfMirrorMerge.bitonicCleanup_sorts
 #print axioms HalfMirrorMerge.halfMirrorUnordered_length

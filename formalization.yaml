@@ -1,0 +1,189 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Periodic Merge Cleanup Networks, Row-Stride Composition, and Diagonal-Clamp Young4 Bounds"
+  description: >-
+    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of periodic
+    merge cleanup networks for comparator-based multiway merging. Establishes the exact
+    finite comparator count formula |I(g, R, P)| + sigma_g(P) = |P| * R, double-sided
+    constant-padding soundness, shift-invariance reduction from unbounded row counts R to
+    R = d, the Row-Stride Composition Theorem F(g, d1) x F(g, d2) -> F(g, d1 * d2) with
+    exact shift-sum law sigma_g = d2 * sigma_g(P1) + sigma_g(P2), the Column-Doubling
+    shift-sum law, two unconditional infinite promoted families F(4, 4^m) (with
+    3 * sigma_4 = 11 * (4^m - 1), strictly beating Batcher's asymptotic 10/3) and
+    F(3, 3^m) (with 2 * sigma_3 = 5 * (3^m - 1)), 2D Young-diagram quarter-split skew and
+    coupled-corner bounds, and the Diagonal-Clamp Periodic Young4 sorting theorem strictly
+    beating the classical two-step Young4 boundary savings 4d - 3 for every d = 2^k (k >= 2).
+  authors:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+
+classification:
+  arxiv:
+    - "cs.DS"
+    - "math.CO"
+  msc2020:
+    - "68P10"
+    - "68Q06"
+    - "68R05"
+    - "05A17"
+
+sources:
+  - title: "Periodic Merge Cleanup Networks, Row-Stride Composition, and Diagonal-Clamp Young4 Bounds"
+    authors:
+      - name: "Anton Totomanov"
+        github: "totomanov"
+        orcid: "0009-0006-9055-602X"
+    id: "https://doi.org/10.5281/zenodo.24969641"
+    type: "original-proof"
+    location: "https://github.com/totomanov/sortforge/blob/main/papers/01_periodic_merge/main.pdf"
+    relationship: "other"
+    license: "MIT"
+    note: >-
+      Original mathematical development and companion manuscript (Paper 1 in the Sortforge
+      archive, Zenodo v0.1.0 DOI 10.5281/zenodo.24969641, concept DOI 10.5281/zenodo.24969640)
+      authored alongside this Lean 4 formalization.
+  - title: "Sorting Networks and Their Applications"
+    authors:
+      - "Kenneth E. Batcher"
+    id: "https://doi.org/10.1145/1468075.1468121"
+    type: "paper"
+    relationship: "background"
+    note: "AFIPS Spring Joint Computer Conference (1968), pp. 307-314; classical odd-even merge networks."
+  - title: "An Improved Lower Bound for Sorting Networks"
+    authors:
+      - "David C. Van Voorhis"
+    id: "https://doi.org/10.1109/T-C.1972.223502"
+    type: "paper"
+    relationship: "background"
+    note: "Background on multiway merging and comparator network constructions (see also Van Voorhis 1974, IEEE Trans. Comput. C-23)."
+  - title: "The Art of Computer Programming, Volume 3: Sorting and Searching"
+    authors:
+      - "Donald E. Knuth"
+    type: "book"
+    relationship: "background"
+    note: "Section 5.3.4 (Networks for Sorting), zero-one principle and multiway merge networks."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete zero-sorry, zero-external-dependency formalization of all 15 headline theorems
+    in proofs/PeriodicMerge.lean, exported through Solution.lean and matched against
+    Challenge.lean via comparator.json. The repository also contains 9 additional pure core
+    Lean 4 proof modules in proofs/ (AntipodalModK, CayleyTopL, CkksSingerMapB,
+    DpxOptimality, HalfMirrorMerge, MedianOptimality, TripleKraft, WindowOptimality,
+    ZeroConflictPeriodic), all compiling cleanly under leanprover/lean4:v4.35.0 with zero
+    sorry and standard axioms only.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Antigravity"
+      tool_setup: >-
+        Human-directed mathematical discovery and Lean 4 formalization with local Rust
+        comparator-network search/verification, Lean 4.35.0 compiler feedback loop
+        (pure core Lean, zero external dependencies), and multi-kernel verification via
+        lake comparator --paranoid.
+      prompting_notes: >-
+        Finite base kernels (f4_2, f4_4, f3_3) were discovered computationally and certified
+        inside the Lean kernel via decidable monotone-profile checkers combined with the
+        formalized shift-invariance reduction theorem; general structural theorems
+        (Row-Stride Composition, Column-Doubling shift sum, Double-Sided Constant Padding,
+        2D Young-Diagram Quarter-Split, and Diagonal-Clamp Periodic Young4) were proved
+        algebraically for all parameters.
+
+review:
+  status: "author-reviewed"
+
+alignment:
+  namespace: "PeriodicMerge"
+  statements:
+    - source: "Exact Finite Comparator Count Formula"
+      lean: "PeriodicMerge.instantiate_length"
+      module: "Solution"
+      status: "proved"
+      note: "Exact gate count |I(g, R, P)| + sigma_g(P) = |P| * R for all g > 0 and R >= max delta."
+    - source: "Double-Sided Constant-Padding Soundness"
+      lean: "PeriodicMerge.doubleSidedPad_sorts"
+      module: "Solution"
+      status: "proved"
+      note: "Pruning comparators touching k_top leading false wires or k_bot trailing true wires preserves sorting."
+    - source: "Shift-Invariance Reduction"
+      lean: "PeriodicMerge.validPeriodic_of_bounded"
+      module: "Solution"
+      status: "proved"
+      note: "Checking R = d with z(g - 1) = 0 certifies ValidPeriodic g d net for all row counts R : Nat."
+    - source: "Row-Stride Composition Theorem (Validity)"
+      lean: "PeriodicMerge.rowStrideCompose_valid"
+      module: "Solution"
+      status: "proved"
+      note: "Composing row-stride-lifted F(g, d1) with F(g, d2) yields a valid F(g, d1 * d2) periodic cleanup."
+    - source: "Row-Stride Composition Theorem (Shift Sum)"
+      lean: "PeriodicMerge.rowStrideCompose_sigma"
+      module: "Solution"
+      status: "proved"
+      note: "Exact shift-sum recurrence sigma_g(liftRowStride g d2 n1 ++ n2) = d2 * sigma_g(n1) + sigma_g(n2)."
+    - source: "Column-Doubling Shift-Sum Law"
+      lean: "PeriodicMerge.colDoubleLift_sigma"
+      module: "Solution"
+      status: "proved"
+      note: "Exact shift-sum recurrence sigma_{2g}(colDoubleLift g k net) = 2 * sigma_g(net) + (2^k - 1)."
+    - source: "Infinite Promoted F(4, 4^m) Validity"
+      lean: "PeriodicMerge.promotedF4Pow4_valid"
+      module: "Solution"
+      status: "proved"
+      note: "Unconditional validity of the infinite promoted F(4, 4^m) family for all m : Nat."
+    - source: "Infinite Promoted F(4, 4^m) Shift Sum"
+      lean: "PeriodicMerge.promotedF4Pow4_sigma"
+      module: "Solution"
+      status: "proved"
+      note: "Closed-form 3 * sigma_4 = 11 * (4^m - 1), strictly beating Batcher's 10/3 coefficient."
+    - source: "Infinite Promoted F(3, 3^m) Validity"
+      lean: "PeriodicMerge.promotedF3Pow3_valid"
+      module: "Solution"
+      status: "proved"
+      note: "Unconditional validity of the infinite promoted F(3, 3^m) family for all m : Nat."
+    - source: "Infinite Promoted F(3, 3^m) Shift Sum"
+      lean: "PeriodicMerge.promotedF3Pow3_sigma"
+      module: "Solution"
+      status: "proved"
+      note: "Closed-form 2 * sigma_3 = 5 * (3^m - 1) for all m : Nat."
+    - source: "2D Young-Diagram Quarter-Split Skew Bounds"
+      lean: "PeriodicMerge.youngQuarterSplit_skew"
+      module: "Solution"
+      status: "proved"
+      note: "Parity quarters of a 2r x 2c Young diagram are Young diagrams with exact row/column skew bounds."
+    - source: "2D Young-Diagram Coupled-Corner Lemma"
+      lean: "PeriodicMerge.youngQuarterSplit_coupledCorner"
+      module: "Solution"
+      status: "proved"
+      note: "Vanishing M01 zeros forces M11 zeros = 0 and bounds z00, z10 <= r."
+    - source: "Diagonal-Clamp Periodic Young4 Sorting Theorem"
+      lean: "PeriodicMerge.diagClampNet_sorts_young4"
+      module: "Solution"
+      status: "proved"
+      note: "Prepending (3, 4d - 3) and (1, 1) to any ValidPeriodic 4 d f4 globally sorts all Young4 profiles."
+    - source: "Strict Dominance over Classical Young4 (d = 4^m)"
+      lean: "PeriodicMerge.diagClampNet_strictlyBeats_even"
+      module: "Solution"
+      status: "proved"
+      note: "Strictly beats 4d - 3 for every d = 4^m (m >= 1)."
+    - source: "Strict Dominance over Classical Young4 (d = 2 * 4^m)"
+      lean: "PeriodicMerge.diagClampNet_strictlyBeats_odd"
+      module: "Solution"
+      status: "proved"
+      note: "Strictly beats 4d - 3 for every d = 2 * 4^m (m >= 1)."

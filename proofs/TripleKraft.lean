@@ -1,3 +1,5 @@
+module
+
 /-
   Machine-checked Lean 4 formalization of:
     1. Universal k=3 Nested Triple-Kraft Potential Monotonicity (`phi3_fstep3_mono`):
@@ -12,6 +14,8 @@
 
   Zero external dependencies (pure core Lean 4), zero `sorry`.
 -/
+
+@[expose] public section
 
 namespace TripleKraft
 
@@ -690,3 +694,6 @@ theorem bose_nelson_v6_all_10_records (S : Nat → Nat)
 #print axioms bose_nelson_v6_all_10_records
 
 end TripleKraft
+
+
+end

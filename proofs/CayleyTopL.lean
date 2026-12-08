@@ -1,3 +1,5 @@
+module
+
 /-
   Machine-checked Lean 4 formalization of the Exact-Optimal ℤ_{L/4} × ℤ_4 Zero-Blend
   Cyclic Top-L Theorem:
@@ -9,6 +11,8 @@
        `cayley_ZBxZ4_exact_optimal`, `avx2_2x8_exact_optimal`, `avx512_2x16_exact_optimal`)
   Zero external dependencies (pure core Lean 4), zero `sorry`.
 -/
+
+@[expose] public section
 
 namespace CayleyTopL
 
@@ -470,6 +474,8 @@ theorem avx512_2x16_exact_optimal :
 
 end CayleyTopL
 
+
+end
 #print axioms CayleyTopL.schedule_topL_iff_covering
 #print axioms CayleyTopL.zero_blend_rounds_lower_bound
 #print axioms CayleyTopL.cyclic_schedule_topL_sound

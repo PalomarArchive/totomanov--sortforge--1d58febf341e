@@ -1,3 +1,5 @@
+module
+
 /-
   Machine-checked Lean 4 formalization of the Three Structural Theorems of Pillar 5
   (Window-Forge: Precondition-Aware 1D, 2D, 3D & Joint Multi-Pixel Sliding-Window Medians):
@@ -10,6 +12,8 @@
         `binary_dag_lower_bound`, `mergeMed_dag_lower_bound`)
   Zero external dependencies (pure core Lean 4), zero `sorry`.
 -/
+
+@[expose] public section
 
 namespace WindowOptimality
 
@@ -483,6 +487,8 @@ theorem mergeMed_dag_lower_bound (S : Nat) (_hS : 1 ≤ S)
 
 end WindowOptimality
 
+
+end
 #print axioms WindowOptimality.wire_conservation_law
 #print axioms WindowOptimality.pruned_eval_eq_full_eval
 #print axioms WindowOptimality.ops_2D_3x3_of_L_ge_10

@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PeriodicMerge.instantiate_length",
+    "PeriodicMerge.doubleSidedPad_sorts",
+    "PeriodicMerge.validPeriodic_of_bounded",
+    "PeriodicMerge.rowStrideCompose_valid",
+    "PeriodicMerge.rowStrideCompose_sigma",
+    "PeriodicMerge.colDoubleLift_sigma",
+    "PeriodicMerge.promotedF4Pow4_valid",
+    "PeriodicMerge.promotedF4Pow4_sigma",
+    "PeriodicMerge.promotedF3Pow3_valid",
+    "PeriodicMerge.promotedF3Pow3_sigma",
+    "PeriodicMerge.youngQuarterSplit_skew",
+    "PeriodicMerge.youngQuarterSplit_coupledCorner",
+    "PeriodicMerge.diagClampNet_sorts_young4",
+    "PeriodicMerge.diagClampNet_strictlyBeats_even",
+    "PeriodicMerge.diagClampNet_strictlyBeats_odd"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

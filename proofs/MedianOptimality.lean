@@ -1,3 +1,5 @@
+module
+
 /-
   Machine-checked Lean 4 formalization of the universal reduction, standardization,
   duality, dead-edge, backward-cone, and double-deletion monotonicity theorems for
@@ -5,6 +7,8 @@
 
   Zero external dependencies (pure core Lean 4), zero `sorry`.
 -/
+
+@[expose] public section
 
 namespace MedianOptimality
 
@@ -230,3 +234,6 @@ theorem net_stdDual_commute {n : Nat} (net : Net n) (hneq : ∀ c ∈ net, c.lo 
   applyNet_commute CE.stdDual revCompVec ce_stdDual_commute net hneq v
 
 end MedianOptimality
+
+
+end

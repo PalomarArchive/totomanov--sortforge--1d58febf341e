@@ -1,3 +1,5 @@
+module
+
 /-
   Machine-checked Lean 4 formalization of Exact `Sort3` DPX Optimality and the
   General Hollow-Triangle-Free `ByzTrim3` Byzantine Trimmed Mean Theorem:
@@ -17,6 +19,8 @@
 
   Zero external dependencies (pure core Lean 4), zero `sorry`.
 -/
+
+@[expose] public section
 
 namespace DpxOptimality
 
@@ -647,7 +651,7 @@ def quadShifts (m f : Nat) (hm : 1 ≤ m) : Fin f → Fin m × Fin m :=
   fun j => (⟨j.val % m, Nat.mod_lt _ (by omega)⟩,
             ⟨(j.val * (j.val + 3) / 2) % m, Nat.mod_lt _ (by omega)⟩)
 
-private def tri (n : Nat) : Nat := n * (n + 1) / 2
+def tri (n : Nat) : Nat := n * (n + 1) / 2
 
 private theorem tri_succ (n : Nat) : tri (n + 1) = tri n + n + 1 := by
   unfold tri
@@ -671,7 +675,7 @@ private theorem tri_mono {x y : Nat} (h : x ≤ y) : tri x ≤ tri y := by
 private theorem quad_b_eq (j : Nat) : j * (j + 3) / 2 = j + tri j := by
   unfold tri; rw [show j * (j + 3) = 2 * j + j * (j + 1) by grind, Nat.mul_add_div (by omega)]
 
-private theorem tri_pos_of_pos {f : Nat} (hf : 1 ≤ f) : 1 ≤ tri f :=
+theorem tri_pos_of_pos {f : Nat} (hf : 1 ≤ f) : 1 ≤ tri f :=
   Nat.le_trans (show 1 ≤ tri 1 by decide) (tri_mono hf)
 
 private theorem fin_inj_of_strict_mono {f : Nat} {g : Nat → Nat}
@@ -738,6 +742,8 @@ theorem byzTrim3_N96_F6_D6_sound :
 
 end DpxOptimality
 
+
+end
 #print axioms DpxOptimality.dpx_sort3_d1_valid
 #print axioms DpxOptimality.no_depth2_dpx_sort4
 #print axioms DpxOptimality.dpx_depth4_exact

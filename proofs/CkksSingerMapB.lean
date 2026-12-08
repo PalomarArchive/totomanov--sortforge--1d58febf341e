@@ -1,3 +1,5 @@
+module
+
 /-
   Machine-checked Lean 4 formalization of:
     1. Flip-Last-Layer `map_b` Decimated Median Theorem: zero extra CKKS Galois
@@ -12,6 +14,8 @@
 
   100% pure core Lean 4.35.0 — zero external dependencies, zero `sorry`.
 -/
+
+@[expose] public section
 
 namespace CkksSingerMapB
 
@@ -616,6 +620,8 @@ theorem pg2_halvers_zero_stray :
 
 end CkksSingerMapB
 
+
+end
 #print axioms CkksSingerMapB.flipLastLayer_mapB_sound
 #print axioms CkksSingerMapB.decimated_median_exact
 #print axioms CkksSingerMapB.singer_unique_common_neighbor

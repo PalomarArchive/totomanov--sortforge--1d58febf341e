@@ -1,3 +1,5 @@
+module
+
 /-
   Machine-checked Lean 4 formalization of the Row-Stride Composition Theorem,
   Column-Doubling Lift, Exact Finite Comparator Count Formula, Double-Sided
@@ -5,6 +7,8 @@
   Promoted Periodic Merge Cleanup Families F(g, d^m).
   Zero external dependencies (pure core Lean 4), zero `sorry`.
 -/
+
+@[expose] public section
 
 namespace PeriodicMerge
 
@@ -1226,6 +1230,8 @@ theorem f3_16_valid : ValidPeriodic 3 16 f3_16 := by
 
 end PeriodicMerge
 
+
+end
 #print axioms PeriodicMerge.instantiate_length
 #print axioms PeriodicMerge.validPeriodic_of_bounded
 #print axioms PeriodicMerge.rowStrideCompose_valid

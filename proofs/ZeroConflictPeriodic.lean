@@ -1,3 +1,5 @@
+module
+
 /-!
 # Zero-Conflict Column-Major Periodic SIMD & Exact `+∞` Boundary-Pruning Theorems
 
@@ -19,6 +21,8 @@ PQC / `djbsort`-killer kernels (`src/forge/pqc.rs`, `scripts/bench_pqc_djbsort.c
    Over any bounded totally ordered carrier with top sentinel (`Bool` or `Fin (K + 1)`),
    dropping comparators touching sentinel wires `≥ M` yields a sound `M`-wire sorting network.
 -/
+
+@[expose] public section
 
 namespace ZeroConflictPeriodic
 
@@ -370,6 +374,8 @@ theorem sort768_to_sort761_sound {α : Type} (B : BoundedLinOrd α)
 
 end ZeroConflictPeriodic
 
+
+end
 #print axioms ZeroConflictPeriodic.zeroConflict_gate_simd_eq_scalar
 #print axioms ZeroConflictPeriodic.zeroConflict_net_simd_eq_scalar
 #print axioms ZeroConflictPeriodic.disjoint_cols_simd_commute

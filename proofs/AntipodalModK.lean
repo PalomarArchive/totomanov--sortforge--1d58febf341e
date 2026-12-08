@@ -1,3 +1,5 @@
+module
+
 /-
   Machine-checked Lean 4 formalization of the Antipodal Mod-k 2-Way Merge Theorem:
     1. Exact Row-Alignment & Wire-Coordinate Bijection (`antipodal_row_eq_div`): every wire
@@ -10,6 +12,8 @@
        `sortK_depth_lower_bound`), and Merge-Sort Recurrence (`antipodalSortDepthPow2_eq_sum`).
   Zero external dependencies (pure core Lean 4), zero `sorry`.
 -/
+
+@[expose] public section
 
 namespace AntipodalModK
 
@@ -471,6 +475,8 @@ theorem am3_sort_pow2_depths_exact :
 
 end AntipodalModK
 
+
+end
 #print axioms AntipodalModK.antipodal_col_zeros_bounds
 #print axioms AntipodalModK.antipodal_spread_le_one
 #print axioms AntipodalModK.antipodal_row_eq_div
