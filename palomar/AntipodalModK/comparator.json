@@ -1,0 +1,23 @@
+{
+  "challenge_module": "AntipodalModK.Challenge",
+  "solution_module": "AntipodalModK",
+  "theorem_names": [
+    "AntipodalModK.antipodal_col_zeros_bounds",
+    "AntipodalModK.antipodal_spread_le_one",
+    "AntipodalModK.normal_decimation_spread_two",
+    "AntipodalModK.antipodal_row_eq_div",
+    "AntipodalModK.countZeros_postRecursionVec",
+    "AntipodalModK.antipodal_step_sorts",
+    "AntipodalModK.antipodalMerge_correct",
+    "AntipodalModK.ceilLog_le_iff",
+    "AntipodalModK.antipodalMergeDepth_le_iff",
+    "AntipodalModK.antipodalMergeDepth_eq_ceilLog",
+    "AntipodalModK.antipodalSortDepthPow2_eq_sum"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

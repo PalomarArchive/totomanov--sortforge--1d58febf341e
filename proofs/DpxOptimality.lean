@@ -252,7 +252,7 @@ theorem no_depth2_dpx_sort4 (L1 L2 : DpxLayer 4) : ¬ IsDpxSortingNet [L1, L2] :
 /-- Linear-time adjacency sorting checker and bitmask-free depth-`n` exhaustive checker. -/
 def isSortedBoolAux {n : Nat} (v : Fin n → Bool) : Nat → Bool
   | 0 => true
-  | k + 1 => (if h : k + 1 < n then !v ⟨k, by omega⟩ || v ⟨k + 1, h⟩ else true) && isSortedBoolAux v k
+  | k + 1 => (if h : k + 1 < n then !v ⟨k, Nat.lt_of_succ_lt h⟩ || v ⟨k + 1, h⟩ else true) && isSortedBoolAux v k
 
 def isSortedBool {n : Nat} (v : Fin n → Bool) : Bool := isSortedBoolAux v n
 
@@ -342,10 +342,12 @@ theorem dpx_sort9_d4_valid : IsDpxSortingNet netSort9 :=
 /-! ### Part 4: General Hollow-Triangle-Free `ByzTrim3` Theorem (ALL `m ≥ 1` and `f`) -/
 
 /-- Modular abelian group operations on `Fin m` (`m ≥ 1`). -/
-def finAdd {m : Nat} (x y : Fin m) : Fin m :=
-  ⟨(x.val + y.val) % m, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) x.isLt)⟩
-def finSub {m : Nat} (x y : Fin m) : Fin m :=
-  ⟨(x.val + m - y.val) % m, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) x.isLt)⟩
+theorem finAdd_lt {m : Nat} (x y : Fin m) : (x.val + y.val) % m < m :=
+  Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) x.isLt)
+def finAdd {m : Nat} (x y : Fin m) : Fin m := ⟨(x.val + y.val) % m, finAdd_lt x y⟩
+theorem finSub_lt {m : Nat} (x y : Fin m) : (x.val + m - y.val) % m < m :=
+  Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) x.isLt)
+def finSub {m : Nat} (x y : Fin m) : Fin m := ⟨(x.val + m - y.val) % m, finSub_lt x y⟩
 def finNeg {m : Nat} (x : Fin m) : Fin m :=
   ⟨(m - x.val) % m, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) x.isLt)⟩
 
@@ -412,7 +414,7 @@ def byzLayer {m : Nat} (sh : Fin m × Fin m) (st : State3 m) : State3 m where
 def runByzPrefix {m f : Nat} (shifts : Fin f → Fin m × Fin m) (st : State3 m) :
     (t : Nat) → t ≤ f → State3 m
   | 0, _ => st
-  | k + 1, hk => byzLayer (shifts ⟨k, by omega⟩) (runByzPrefix shifts st k (by omega))
+  | k + 1, hk => byzLayer (shifts ⟨k, hk⟩) (runByzPrefix shifts st k (Nat.le_of_succ_le hk))
 
 def totalWeight {m : Nat} (st : State3 m) : Nat := weight st.v0 + weight st.v1 + weight st.v2
 
@@ -646,10 +648,18 @@ theorem byzTrim3_correct {m f : Nat} (shifts : Fin f → Fin m × Fin m)
 
 /-! ### Part 5: Explicit Closed-Form Quadratic Shift Family (`a_j = j, b_j = j(j+3)/2`) -/
 
+/-- Range bound for the first quadratic shift coordinate `j % m < m`. -/
+theorem quadShifts_lt1 (m f : Nat) (hm : 1 ≤ m) (j : Fin f) : j.val % m < m :=
+  Nat.mod_lt _ hm
+
+/-- Range bound for the second quadratic shift coordinate `(j * (j + 3) / 2) % m < m`. -/
+theorem quadShifts_lt2 (m f : Nat) (hm : 1 ≤ m) (j : Fin f) : (j.val * (j.val + 3) / 2) % m < m :=
+  Nat.mod_lt _ hm
+
 /-- Closed-form quadratic shifts from `src/forge/dpx.rs`: `a_j = j`, `b_j = j(j+3)/2 (mod m)`. -/
 def quadShifts (m f : Nat) (hm : 1 ≤ m) : Fin f → Fin m × Fin m :=
-  fun j => (⟨j.val % m, Nat.mod_lt _ (by omega)⟩,
-            ⟨(j.val * (j.val + 3) / 2) % m, Nat.mod_lt _ (by omega)⟩)
+  fun j => (⟨j.val % m, quadShifts_lt1 m f hm j⟩,
+            ⟨(j.val * (j.val + 3) / 2) % m, quadShifts_lt2 m f hm j⟩)
 
 def tri (n : Nat) : Nat := n * (n + 1) / 2
 
@@ -676,7 +686,7 @@ private theorem quad_b_eq (j : Nat) : j * (j + 3) / 2 = j + tri j := by
   unfold tri; rw [show j * (j + 3) = 2 * j + j * (j + 1) by grind, Nat.mul_add_div (by omega)]
 
 theorem tri_pos_of_pos {f : Nat} (hf : 1 ≤ f) : 1 ≤ tri f :=
-  Nat.le_trans (show 1 ≤ tri 1 by decide) (tri_mono hf)
+  Nat.div_le_div_right (c := 2) (Nat.mul_le_mul hf (Nat.add_le_add_right hf 1))
 
 private theorem fin_inj_of_strict_mono {f : Nat} {g : Nat → Nat}
     (hm : ∀ {x y}, x < y → g x < g y) {t1 t2 : Fin f} (h : g t1.val = g t2.val) : t1 = t2 := by
@@ -735,10 +745,10 @@ theorem quadByzTrim3_correct (m f : Nat) (hf : 1 ≤ f) (hm : f * (f + 1) / 2 �
 /-- Concrete landmark instantiation: `ByzTrim3(N = 96, f = 6)` (`m = 32`, `D = 6`, all `2^96` inputs). -/
 theorem byzTrim3_N96_F6_D6_sound :
     (∀ st : State3 32, totalWeight st ≤ 6 →
-      ∀ x : Fin 32, (runByzPrefix (quadShifts 32 6 (by omega)) st 6 (Nat.le_refl 6)).v1 x = false) ∧
+      ∀ x : Fin 32, (runByzPrefix (quadShifts 32 6 (Nat.succ_le_succ (Nat.zero_le 31))) st 6 (Nat.le_refl 6)).v1 x = false) ∧
     (∀ st : State3 32, totalZeros st ≤ 6 →
-      ∀ x : Fin 32, (runByzPrefix (quadShifts 32 6 (by omega)) st 6 (Nat.le_refl 6)).v1 x = true) :=
-  quadByzTrim3_correct 32 6 (by omega) (by decide) (by omega)
+      ∀ x : Fin 32, (runByzPrefix (quadShifts 32 6 (Nat.succ_le_succ (Nat.zero_le 31))) st 6 (Nat.le_refl 6)).v1 x = true) :=
+  quadByzTrim3_correct 32 6 (by omega) (by decide) (Nat.succ_le_succ (Nat.zero_le 31))
 
 end DpxOptimality
 

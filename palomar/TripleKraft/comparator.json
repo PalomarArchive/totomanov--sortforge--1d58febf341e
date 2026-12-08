@@ -1,0 +1,24 @@
+{
+  "challenge_module": "TripleKraft.Challenge",
+  "solution_module": "TripleKraft",
+  "theorem_names": [
+    "TripleKraft.phi3_fstep3_mono",
+    "TripleKraft.phi3_runF3_mono",
+    "TripleKraft.runF3_realizable",
+    "TripleKraft.phi3_goal_le",
+    "TripleKraft.closure3_sound",
+    "TripleKraft.phi3_p3_bound",
+    "TripleKraft.p3_3_ge_3",
+    "TripleKraft.p3_4_ge_5",
+    "TripleKraft.p3_11_ge_12",
+    "TripleKraft.pruneNetPerm_length_add",
+    "TripleKraft.pruneNetPerm_zero_invariant",
+    "TripleKraft.pruneNetPerm_agrees_on_low"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

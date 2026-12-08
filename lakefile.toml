@@ -1,6 +1,6 @@
 name = "sortforge"
 version = "0.1.0"
-defaultTargets = ["SortforgeProofs", "Challenge", "Solution"]
+defaultTargets = ["SortforgeProofs", "Challenge", "Solution", "PalomarChallenges"]
 
 [[lean_lib]]
 name = "SortforgeProofs"
@@ -25,3 +25,18 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "PalomarChallenges"
+srcDir = "palomar"
+roots = [
+  "AntipodalModK.Challenge",
+  "CayleyTopL.Challenge",
+  "CkksSingerMapB.Challenge",
+  "DpxOptimality.Challenge",
+  "HalfMirrorMerge.Challenge",
+  "MedianOptimality.Challenge",
+  "TripleKraft.Challenge",
+  "WindowOptimality.Challenge",
+  "ZeroConflictPeriodic.Challenge",
+]

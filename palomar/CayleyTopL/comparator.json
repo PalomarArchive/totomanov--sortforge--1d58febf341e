@@ -1,0 +1,20 @@
+{
+  "challenge_module": "CayleyTopL.Challenge",
+  "solution_module": "CayleyTopL",
+  "theorem_names": [
+    "CayleyTopL.schedule_topL_iff_covering",
+    "CayleyTopL.zero_blend_rounds_lower_bound",
+    "CayleyTopL.cyclic_schedule_topL_sound",
+    "CayleyTopL.cross_block_lower_bound",
+    "CayleyTopL.cayley_ZBxZ4_topL_sound",
+    "CayleyTopL.cayley_ZBxZ4_exact_optimal",
+    "CayleyTopL.avx2_2x8_exact_optimal",
+    "CayleyTopL.avx512_2x16_exact_optimal"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "challenge_module": "WindowOptimality.Challenge",
+  "solution_module": "WindowOptimality",
+  "theorem_names": [
+    "WindowOptimality.wire_conservation_law",
+    "WindowOptimality.pruned_eval_eq_full_eval",
+    "WindowOptimality.ops_2D_3x3_of_L_ge_10",
+    "WindowOptimality.joint_overlapping_median_impossible",
+    "WindowOptimality.joint2_3x3_impossible",
+    "WindowOptimality.readOnceMed_correct",
+    "WindowOptimality.readOnceMergeMedNet_correct",
+    "WindowOptimality.readOnceMergeMedNet_pruned_exact",
+    "WindowOptimality.binary_dag_lower_bound",
+    "WindowOptimality.mergeMed_dag_lower_bound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

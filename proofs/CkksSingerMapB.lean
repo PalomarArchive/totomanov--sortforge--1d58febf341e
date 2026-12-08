@@ -52,7 +52,7 @@ theorem applyNet_append {n : Nat} (p q : Net n) (v : Fin n → Bool) :
 
 def countAux {n : Nat} (p : Fin n → Bool) : (k : Nat) → k ≤ n → Nat
   | 0, _ => 0
-  | k + 1, hk => countAux p k (by omega) + if p ⟨k, hk⟩ then 1 else 0
+  | k + 1, hk => countAux p k (Nat.le_of_succ_le hk) + if p ⟨k, hk⟩ then 1 else 0
 
 def countPred {n : Nat} (p : Fin n → Bool) : Nat := countAux p n (Nat.le_refl n)
 def countOnes {n : Nat} (v : Fin n → Bool) : Nat := countPred v
@@ -173,9 +173,25 @@ theorem applyNet_map_invol {n : Nat} (σ : Fin n → Fin n) (hinvol : ∀ x, σ 
 
 /-! ## 1. Theorem 1: Flip-Last-Layer `map_b` Decimated Median Theorem -/
 
-def revWire (k : Nat) (x : Fin (2 * k)) : Fin (2 * k) := ⟨2 * k - 1 - x.val, by omega⟩
+theorem revWire_lt {k : Nat} (x : Fin (2 * k)) : 2 * k - 1 - x.val < 2 * k :=
+  Nat.lt_of_le_of_lt (Nat.sub_le (2 * k - 1) x.val)
+    (Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le x.val) x.isLt) (Nat.succ_pos 0))
+
+theorem mapB_lt {k : Nat} (x : Fin (2 * k)) : 2 * k - 2 - 2 * (x.val / 2) + x.val % 2 < 2 * k :=
+  Nat.lt_of_lt_of_le
+    (Nat.add_lt_add_of_le_of_lt (Nat.sub_le (2 * k - 2) (2 * (x.val / 2))) (Nat.mod_lt x.val (Nat.succ_pos 1)))
+    (Nat.le_of_eq (Nat.sub_add_cancel
+      (Nat.mul_le_mul_left 2 (Nat.pos_of_mul_pos_left (Nat.lt_of_le_of_lt (Nat.zero_le x.val) x.isLt)))))
+
+theorem two_mul_lt {k : Nat} (r : Fin k) : 2 * r.val < 2 * k :=
+  Nat.mul_lt_mul_of_pos_left r.isLt (Nat.succ_pos 1)
+
+theorem two_mul_succ_lt {k : Nat} (r : Fin k) : 2 * r.val + 1 < 2 * k :=
+  Nat.le_trans (Nat.le_of_eq (Nat.mul_succ 2 r.val).symm) (Nat.mul_le_mul_left 2 r.isLt)
+
+def revWire (k : Nat) (x : Fin (2 * k)) : Fin (2 * k) := ⟨2 * k - 1 - x.val, revWire_lt x⟩
 def swapPair (k : Nat) (x : Fin (2 * k)) : Fin (2 * k) := ⟨if x.val % 2 = 0 then x.val + 1 else x.val - 1, by split <;> omega⟩
-def mapB (k : Nat) (x : Fin (2 * k)) : Fin (2 * k) := ⟨2 * k - 2 - 2 * (x.val / 2) + x.val % 2, by omega⟩
+def mapB (k : Nat) (x : Fin (2 * k)) : Fin (2 * k) := ⟨2 * k - 2 - 2 * (x.val / 2) + x.val % 2, mapB_lt x⟩
 
 theorem revWire_invol (k : Nat) (x : Fin (2 * k)) : revWire k (revWire k x) = x := Fin.ext (by simp only [revWire]; omega)
 theorem swapPair_invol (k : Nat) (x : Fin (2 * k)) : swapPair k (swapPair k x) = x := Fin.ext (by unfold swapPair; grind)
@@ -188,7 +204,7 @@ theorem mapLayer_revWire_strides (k : Nat) (l : Layer (2 * k)) : layerStrides (m
   exact List.map_congr_left fun c _ => by unfold mapCE CE.stride revWire; grind
 
 def fullStride1Asc (k : Nat) : Layer (2 * k) :=
-  (List.finRange k).map fun r => ⟨⟨2 * r.val, by omega⟩, ⟨2 * r.val + 1, by omega⟩⟩
+  (List.finRange k).map fun r => ⟨⟨2 * r.val, two_mul_lt r⟩, ⟨2 * r.val + 1, two_mul_succ_lt r⟩⟩
 
 theorem fullStride1Asc_disjoint (k : Nat) : DisjointLayer (fullStride1Asc k) := by
   refine ⟨fun c hc => by rcases List.mem_map.mp hc with ⟨r, _, rfl⟩; intro h; have := congrArg Fin.val h; dsimp at this; omega,
@@ -268,8 +284,8 @@ theorem flipLastLayer_mapB_sound (k : Nat) (pref : Net (2 * k)) (hsort : IsSorti
     `A_odd` by `max` and `B_even` by `min`, computes the exact unordered even-`4k` median pair. -/
 theorem decimated_median_exact (k : Nat) (hk : 1 ≤ k) (zA zB : Nat) (hzA : zA ≤ 2 * k) (hzB : zB ≤ 2 * k) :
     let a := sortedVec (2 * k) zA; let b := fun x => sortedVec (2 * k) zB (mapB k x)
-    let wLo : Bool := (List.finRange k).any fun r => a ⟨2 * r.val + 1, by omega⟩ && b ⟨2 * r.val + 1, by omega⟩
-    let wHi : Bool := (List.finRange k).all fun r => a ⟨2 * r.val, by omega⟩ || b ⟨2 * r.val, by omega⟩
+    let wLo : Bool := (List.finRange k).any fun r => a ⟨2 * r.val + 1, two_mul_succ_lt r⟩ && b ⟨2 * r.val + 1, two_mul_succ_lt r⟩
+    let wHi : Bool := (List.finRange k).all fun r => a ⟨2 * r.val, two_mul_lt r⟩ || b ⟨2 * r.val, two_mul_lt r⟩
     (zA + zB ≥ 2 * k + 1 → wLo = false ∧ wHi = false) ∧
     (zA + zB ≤ 2 * k - 1 → wLo = true ∧ wHi = true) ∧
     (zA + zB = 2 * k → (wLo = false ∧ wHi = true) ∨ (wLo = true ∧ wHi = false)) := by
@@ -339,8 +355,23 @@ theorem singer_unique_common_neighbor {m : Nat} {D : List Nat} (hs : IsSingerDif
       (hdiff_eq s₁ s₂ (hlt s₁ hs₁) (hlt s₂ hs₂) (hb21.trans hb22.symm))
     exact Fin.ext (by rw [← hb11, ← hb21, hts1])
 
+theorem lt_two_mul {m : Nat} (i : Fin m) : i.val < 2 * m :=
+  Nat.lt_of_lt_of_le i.isLt (Nat.le_mul_of_pos_left m (Nat.succ_pos 1))
+
+theorem add_lt_two_mul {m : Nat} (i : Fin m) : m + i.val < 2 * m :=
+  (Nat.two_mul m).symm ▸ Nat.add_lt_add_left i.isLt m
+
+theorem add_mod_lt_two_mul {m : Nat} (hm : 0 < m) (t : Nat) (i : Fin m) : m + (i.val + t) % m < 2 * m :=
+  (Nat.two_mul m).symm ▸ Nat.add_lt_add_left (Nat.mod_lt (i.val + t) hm) m
+
+theorem rotB_lt {m : Nat} (hm : 0 < m) (s : Nat) (i : Fin m) : (i.val + s) % m < m :=
+  Nat.mod_lt (i.val + s) hm
+
+theorem sub_lt_of_not_lt {m : Nat} (w : Fin (2 * m)) (h : ¬ w.val < m) : w.val - m < m :=
+  Nat.sub_lt_left_of_lt_add (Nat.le_of_not_lt h) (Nat.two_mul m ▸ w.isLt)
+
 def singerLayer (m : Nat) (hm : 0 < m) (t : Nat) : Layer (2 * m) :=
-  (List.finRange m).map fun i => ⟨⟨i.val, by omega⟩, ⟨m + (i.val + t) % m, by have := Nat.mod_lt (i.val + t) hm; omega⟩⟩
+  (List.finRange m).map fun i => ⟨⟨i.val, lt_two_mul i⟩, ⟨m + (i.val + t) % m, add_mod_lt_two_mul hm t i⟩⟩
 
 def singerHalverNet (m : Nat) (hm : 0 < m) (D : List Nat) : Net (2 * m) := D.map (singerLayer m hm)
 
@@ -370,10 +401,10 @@ theorem applyLayer_singerB (m : Nat) (hm : 0 < m) (t : Nat) (v : Fin (2 * m) →
 
 /-! ### 2A. Telescoping Rotation-Count Theorem (`|D| - 1` = `q` Galois Rotations) -/
 
-def rotB (m : Nat) (hm : 0 < m) (s : Nat) (b : Fin m → Bool) : Fin m → Bool := fun i => b ⟨(i.val + s) % m, Nat.mod_lt _ hm⟩
-def splitA {m : Nat} (v : Fin (2 * m) → Bool) : Fin m → Bool := fun i => v ⟨i.val, by omega⟩
-def splitB {m : Nat} (v : Fin (2 * m) → Bool) : Fin m → Bool := fun i => v ⟨m + i.val, by omega⟩
-def joinAB {m : Nat} (a b : Fin m → Bool) : Fin (2 * m) → Bool := fun w => if h : w.val < m then a ⟨w.val, h⟩ else b ⟨w.val - m, by omega⟩
+def rotB (m : Nat) (hm : 0 < m) (s : Nat) (b : Fin m → Bool) : Fin m → Bool := fun i => b ⟨(i.val + s) % m, rotB_lt hm s i⟩
+def splitA {m : Nat} (v : Fin (2 * m) → Bool) : Fin m → Bool := fun i => v ⟨i.val, lt_two_mul i⟩
+def splitB {m : Nat} (v : Fin (2 * m) → Bool) : Fin m → Bool := fun i => v ⟨m + i.val, add_lt_two_mul i⟩
+def joinAB {m : Nat} (a b : Fin m → Bool) : Fin (2 * m) → Bool := fun w => if h : w.val < m then a ⟨w.val, h⟩ else b ⟨w.val - m, sub_lt_of_not_lt w h⟩
 
 theorem rotB_add (m : Nat) (hm : 0 < m) (s₁ s₂ : Nat) (b : Fin m → Bool) :
     rotB m hm s₂ (rotB m hm s₁ b) = rotB m hm ((s₁ + s₂) % m) b := by
@@ -514,8 +545,8 @@ private theorem nodup_map_injOn {α β : Type} {f : α → β} {l : List α} (hn
 theorem singerHalver_exact_top_bottom (m : Nat) (hm : 0 < m) (D : List Nat)
     (hlt : ∀ t ∈ D, t < m) (hnd : D.Nodup) (v : Fin (2 * m) → Bool) :
     let out := applyNet (singerHalverNet m hm D) v
-    (countOnes v ≤ D.length → ∀ a : Fin m, out ⟨a.val, by omega⟩ = false) ∧
-    (countZeros v ≤ D.length → ∀ b : Fin m, out ⟨m + b.val, by omega⟩ = true) := by
+    (countOnes v ≤ D.length → ∀ a : Fin m, out ⟨a.val, lt_two_mul a⟩ = false) ∧
+    (countZeros v ≤ D.length → ∀ b : Fin m, out ⟨m + b.val, add_lt_two_mul b⟩ = true) := by
   intro out; constructor
   · intro hw a; cases ha : out ⟨a.val, by omega⟩
     · rfl
@@ -604,19 +635,24 @@ theorem pg2_3_singer : IsSingerDiffSet 13 [0, 1, 3, 9] := isSingerDiffSet_of_boo
 theorem pg2_4_singer : IsSingerDiffSet 21 [0, 1, 4, 14, 16] := isSingerDiffSet_of_bool (by decide)
 theorem pg2_5_singer : IsSingerDiffSet 31 [0, 1, 3, 8, 12, 18] := isSingerDiffSet_of_bool (by decide)
 
+theorem zero_lt_7 : 0 < 7 := Nat.succ_pos 6
+theorem zero_lt_13 : 0 < 13 := Nat.succ_pos 12
+theorem zero_lt_21 : 0 < 21 := Nat.succ_pos 20
+theorem zero_lt_31 : 0 < 31 := Nat.succ_pos 30
+
 theorem pg2_halvers_zero_stray :
-    (∀ v, (countOnes v ≤ 3 → ∀ a : Fin 7, applyNet (singerHalverNet 7 (by omega) [0, 1, 3]) v ⟨a.val, by omega⟩ = false) ∧
-          (countZeros v ≤ 3 → ∀ b : Fin 7, applyNet (singerHalverNet 7 (by omega) [0, 1, 3]) v ⟨7 + b.val, by omega⟩ = true)) ∧
-    (∀ v, (countOnes v ≤ 4 → ∀ a : Fin 13, applyNet (singerHalverNet 13 (by omega) [0, 1, 3, 9]) v ⟨a.val, by omega⟩ = false) ∧
-          (countZeros v ≤ 4 → ∀ b : Fin 13, applyNet (singerHalverNet 13 (by omega) [0, 1, 3, 9]) v ⟨13 + b.val, by omega⟩ = true)) ∧
-    (∀ v, (countOnes v ≤ 5 → ∀ a : Fin 21, applyNet (singerHalverNet 21 (by omega) [0, 1, 4, 14, 16]) v ⟨a.val, by omega⟩ = false) ∧
-          (countZeros v ≤ 5 → ∀ b : Fin 21, applyNet (singerHalverNet 21 (by omega) [0, 1, 4, 14, 16]) v ⟨21 + b.val, by omega⟩ = true)) ∧
-    (∀ v, (countOnes v ≤ 6 → ∀ a : Fin 31, applyNet (singerHalverNet 31 (by omega) [0, 1, 3, 8, 12, 18]) v ⟨a.val, by omega⟩ = false) ∧
-          (countZeros v ≤ 6 → ∀ b : Fin 31, applyNet (singerHalverNet 31 (by omega) [0, 1, 3, 8, 12, 18]) v ⟨31 + b.val, by omega⟩ = true)) :=
-  ⟨fun v => singerHalver_exact_top_bottom 7 (by omega) [0, 1, 3] pg2_2_singer.2.1 pg2_2_singer.2.2.1 v,
-   fun v => singerHalver_exact_top_bottom 13 (by omega) [0, 1, 3, 9] pg2_3_singer.2.1 pg2_3_singer.2.2.1 v,
-   fun v => singerHalver_exact_top_bottom 21 (by omega) [0, 1, 4, 14, 16] pg2_4_singer.2.1 pg2_4_singer.2.2.1 v,
-   fun v => singerHalver_exact_top_bottom 31 (by omega) [0, 1, 3, 8, 12, 18] pg2_5_singer.2.1 pg2_5_singer.2.2.1 v⟩
+    (∀ v, (countOnes v ≤ 3 → ∀ a : Fin 7, applyNet (singerHalverNet 7 zero_lt_7 [0, 1, 3]) v ⟨a.val, lt_two_mul a⟩ = false) ∧
+          (countZeros v ≤ 3 → ∀ b : Fin 7, applyNet (singerHalverNet 7 zero_lt_7 [0, 1, 3]) v ⟨7 + b.val, add_lt_two_mul b⟩ = true)) ∧
+    (∀ v, (countOnes v ≤ 4 → ∀ a : Fin 13, applyNet (singerHalverNet 13 zero_lt_13 [0, 1, 3, 9]) v ⟨a.val, lt_two_mul a⟩ = false) ∧
+          (countZeros v ≤ 4 → ∀ b : Fin 13, applyNet (singerHalverNet 13 zero_lt_13 [0, 1, 3, 9]) v ⟨13 + b.val, add_lt_two_mul b⟩ = true)) ∧
+    (∀ v, (countOnes v ≤ 5 → ∀ a : Fin 21, applyNet (singerHalverNet 21 zero_lt_21 [0, 1, 4, 14, 16]) v ⟨a.val, lt_two_mul a⟩ = false) ∧
+          (countZeros v ≤ 5 → ∀ b : Fin 21, applyNet (singerHalverNet 21 zero_lt_21 [0, 1, 4, 14, 16]) v ⟨21 + b.val, add_lt_two_mul b⟩ = true)) ∧
+    (∀ v, (countOnes v ≤ 6 → ∀ a : Fin 31, applyNet (singerHalverNet 31 zero_lt_31 [0, 1, 3, 8, 12, 18]) v ⟨a.val, lt_two_mul a⟩ = false) ∧
+          (countZeros v ≤ 6 → ∀ b : Fin 31, applyNet (singerHalverNet 31 zero_lt_31 [0, 1, 3, 8, 12, 18]) v ⟨31 + b.val, add_lt_two_mul b⟩ = true)) :=
+  ⟨fun v => singerHalver_exact_top_bottom 7 zero_lt_7 [0, 1, 3] pg2_2_singer.2.1 pg2_2_singer.2.2.1 v,
+   fun v => singerHalver_exact_top_bottom 13 zero_lt_13 [0, 1, 3, 9] pg2_3_singer.2.1 pg2_3_singer.2.2.1 v,
+   fun v => singerHalver_exact_top_bottom 21 zero_lt_21 [0, 1, 4, 14, 16] pg2_4_singer.2.1 pg2_4_singer.2.2.1 v,
+   fun v => singerHalver_exact_top_bottom 31 zero_lt_31 [0, 1, 3, 8, 12, 18] pg2_5_singer.2.1 pg2_5_singer.2.2.1 v⟩
 
 end CkksSingerMapB
 

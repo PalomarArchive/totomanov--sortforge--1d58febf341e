@@ -143,39 +143,48 @@ theorem ce_flip_eq_swap {n : Nat} (c : CE n) (hneq : c.lo ≠ c.hi) (v : Fin n �
     c.rev.apply v = permVec (swapFin c.lo c.hi) (c.apply v) := by
   funext w; unfold CE.apply CE.rev permVec swapFin; grind
 
-/-- Left-to-right standardization of ANY tail `net` without touching any preceding prefix. -/
-def stdTail {n : Nat} : Net n → Net n × (Fin n → Fin n)
-  | [] => ([], id)
-  | c :: cs =>
+/-- Fuel-bounded helper for left-to-right tail standardization. -/
+def stdTailAux {n : Nat} : Nat → Net n → Net n × (Fin n → Fin n)
+  | 0, _ => ([], id)
+  | _ + 1, [] => ([], id)
+  | fuel + 1, c :: cs =>
     if c.lo.val < c.hi.val then
-      let (t, p) := stdTail cs; (c :: t, p)
+      let (t, p) := stdTailAux fuel cs; (c :: t, p)
     else
       let sw := swapFin c.lo c.hi
-      let (t, p) := stdTail (cs.map (CE.permute sw))
+      let (t, p) := stdTailAux fuel (cs.map (CE.permute sw))
       (c.rev :: t, fun w => p (sw w))
-termination_by net => net.length
-decreasing_by all_goals simp [List.length_map]
 
-theorem stdTail_length {n : Nat} (net : Net n) : (stdTail net).1.length = net.length := by
-  match net with
-  | [] => simp [stdTail]
-  | c :: cs =>
-    unfold stdTail; split
-    · simp [stdTail_length cs]
-    · simp [stdTail_length (cs.map (CE.permute (swapFin c.lo c.hi)))]
-termination_by net.length
-decreasing_by all_goals simp [List.length_map]
+/-- Left-to-right standardization of ANY tail `net` without touching any preceding prefix. -/
+def stdTail {n : Nat} (net : Net n) : Net n × (Fin n → Fin n) := stdTailAux net.length net
 
-theorem stdTail_isStandard {n : Nat} (net : Net n) (hneq : ∀ c ∈ net, c.lo ≠ c.hi) :
-    isStandardNet (stdTail net).1 := by
-  match net with
-  | [] => intro _ hx; simp [stdTail] at hx
-  | c :: cs =>
-    unfold stdTail; split
+private theorem stdTailAux_length {n : Nat} :
+    ∀ (fuel : Nat) (net : Net n), net.length = fuel → (stdTailAux fuel net).1.length = net.length
+  | 0, [], _ => rfl
+  | 0, _ :: _, h => nomatch h
+  | _ + 1, [], h => nomatch h
+  | fuel + 1, c :: cs, h => by
+    have hcs : cs.length = fuel := Nat.succ.inj h
+    unfold stdTailAux; split
+    · simp [stdTailAux_length fuel cs hcs]
+    · simp [stdTailAux_length fuel (cs.map (CE.permute (swapFin c.lo c.hi))) (by simp [List.length_map, hcs])]
+
+theorem stdTail_length {n : Nat} (net : Net n) : (stdTail net).1.length = net.length :=
+  stdTailAux_length net.length net rfl
+
+private theorem stdTailAux_isStandard {n : Nat} :
+    ∀ (fuel : Nat) (net : Net n), net.length = fuel → (∀ c ∈ net, c.lo ≠ c.hi) →
+      isStandardNet (stdTailAux fuel net).1
+  | 0, [], _, _ => fun _ hx => by simp [stdTailAux] at hx
+  | 0, _ :: _, h, _ => nomatch h
+  | _ + 1, [], h, _ => nomatch h
+  | fuel + 1, c :: cs, h, hneq => by
+    have hcs : cs.length = fuel := Nat.succ.inj h
+    unfold stdTailAux; split
     · rename_i hlt; intro x hx
       rcases List.mem_cons.mp hx with rfl | hx'
       · exact hlt
-      · exact stdTail_isStandard cs (fun y hy => hneq y (List.mem_cons_of_mem c hy)) x hx'
+      · exact stdTailAux_isStandard fuel cs hcs (fun y hy => hneq y (List.mem_cons_of_mem c hy)) x hx'
     · rename_i hnot
       have hne := hneq c (List.mem_cons_self ..)
       have hrev : c.rev.isStandard := by
@@ -187,9 +196,11 @@ theorem stdTail_isStandard {n : Nat} (net : Net n) (hneq : ∀ c ∈ net, c.lo �
       intro x hx
       rcases List.mem_cons.mp hx with rfl | hx'
       · exact hrev
-      · exact stdTail_isStandard (cs.map (CE.permute sw)) hneq' x hx'
-termination_by net.length
-decreasing_by all_goals simp [List.length_map]
+      · exact stdTailAux_isStandard fuel (cs.map (CE.permute sw)) (by simp [List.length_map, hcs]) hneq' x hx'
+
+theorem stdTail_isStandard {n : Nat} (net : Net n) (hneq : ∀ c ∈ net, c.lo ≠ c.hi) :
+    isStandardNet (stdTail net).1 :=
+  stdTailAux_isStandard net.length net rfl hneq
 
 /-- Theorem 7 (Double-Deletion Monotonicity Corollaries for `DM(13..16)`). -/
 theorem dm_monotonicity_corollary {dm14 dm16 : Nat}
@@ -208,8 +219,13 @@ theorem net_permute_commute {n : Nat} (pi piInv : Fin n → Fin n)
   applyNet_commute (P := fun _ => True) (CE.permute pi) (permVec piInv)
     (fun c _ => ce_permute_commute pi piInv h1 h2 c) net (fun _ _ => trivial) v
 
+/-- Index bound for wire-order reversal `w ↦ n - 1 - w`. -/
+theorem revFin_lt {n : Nat} (w : Fin n) : n - 1 - w.val < n :=
+  Nat.lt_of_le_of_lt (Nat.sub_le (n - 1) w.val)
+    (Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le w.val) w.isLt) Nat.zero_lt_one)
+
 /-- Reverse wire index `w ↦ n - 1 - w`, complement-reversal, and standard dual comparator. -/
-def revFin {n : Nat} (w : Fin n) : Fin n := ⟨n - 1 - w.val, by omega⟩
+def revFin {n : Nat} (w : Fin n) : Fin n := ⟨n - 1 - w.val, revFin_lt w⟩
 theorem revFin_involutive {n : Nat} (w : Fin n) : revFin (revFin w) = w := by
   apply Fin.ext; simp only [revFin]; omega
 

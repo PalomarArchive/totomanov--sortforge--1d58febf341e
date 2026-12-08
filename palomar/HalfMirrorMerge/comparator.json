@@ -1,0 +1,23 @@
+{
+  "challenge_module": "HalfMirrorMerge.Challenge",
+  "solution_module": "HalfMirrorMerge",
+  "theorem_names": [
+    "HalfMirrorMerge.xor_pow2_sub_one",
+    "HalfMirrorMerge.xor_pow2_lo",
+    "HalfMirrorMerge.xor_pow2_hi",
+    "HalfMirrorMerge.halfMirror_block_topK_bitonic",
+    "HalfMirrorMerge.bitonicCleanup_sorts",
+    "HalfMirrorMerge.halfMirrorUnordered_length",
+    "HalfMirrorMerge.halfMirrorSorted_length",
+    "HalfMirrorMerge.halfMirrorUnordered_aligned_correct",
+    "HalfMirrorMerge.halfMirrorUnordered_correct",
+    "HalfMirrorMerge.halfMirrorSorted_correct",
+    "HalfMirrorMerge.stream_schedules_exact"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

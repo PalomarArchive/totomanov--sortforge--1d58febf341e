@@ -234,9 +234,31 @@ theorem joint2_3x3_impossible (net : List (CE 12)) (hneq : ∀ c ∈ net, c.lo �
 
 /-! ### Part 4: Theorem 3 — Read-Once `MergeMed(S+1, S)` Soundness & Pruned Exactness -/
 
+theorem lt_succ_of_fin {S : Nat} (i : Fin S) : i.val < S + 1 :=
+  Nat.lt_succ_of_lt i.isLt
+
+theorem rev_idx_lt {S : Nat} (i : Fin S) : S - 1 - i.val < S :=
+  Nat.lt_of_le_of_lt (Nat.sub_le (S - 1) i.val)
+    (Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le i.val) i.isLt) (Nat.succ_pos 0))
+
+theorem lt_two_mul_succ {S : Nat} (r : Fin S) : r.val < 2 * S + 1 :=
+  Nat.lt_succ_of_lt (Nat.lt_of_lt_of_le r.isLt (Nat.le_mul_of_pos_left S (Nat.succ_pos 1)))
+
+theorem sub_lt_two_mul_succ {S : Nat} (r : Fin S) : 2 * S - r.val < 2 * S + 1 :=
+  Nat.lt_succ_of_le (Nat.sub_le (2 * S) r.val)
+
+theorem self_lt_two_mul_succ (S : Nat) : S < 2 * S + 1 :=
+  Nat.lt_succ_of_le (Nat.le_mul_of_pos_left S (Nat.succ_pos 1))
+
+theorem succ_fin_lt_two_mul_succ {S : Nat} (i : Fin (S + 1)) : i.val < 2 * S + 1 :=
+  Nat.lt_of_lt_of_le i.isLt (Nat.succ_le_succ (Nat.le_mul_of_pos_left S (Nat.succ_pos 1)))
+
+theorem hi_fin_lt_two_mul_succ {S : Nat} (j : Fin S) : S + 1 + j.val < 2 * S + 1 :=
+  (Nat.two_mul S).symm ▸ Nat.add_right_comm S j.val 1 ▸ Nat.succ_lt_succ (Nat.add_lt_add_left j.isLt S)
+
 def IsSortedRun {n : Nat} (z : Nat) (v : Fin n → Bool) : Prop := z ≤ n ∧ ∀ i : Fin n, v i = decide (z ≤ i.val)
 def readOnceMed (S : Nat) (c : Fin (S + 1) → Bool) (a : Fin S → Bool) : Bool :=
-  c ⟨S, Nat.lt_succ_self S⟩ && (List.finRange S).all fun i => c ⟨i.val, by omega⟩ || a ⟨S - 1 - i.val, by omega⟩
+  c ⟨S, Nat.lt_succ_self S⟩ && (List.finRange S).all fun i => c ⟨i.val, lt_succ_of_fin i⟩ || a ⟨S - 1 - i.val, rev_idx_lt i⟩
 
 /-- **LANDMARK THEOREM 3A (Read-Once `MergeMed(S+1, S)` Universal Soundness):** -/
 theorem readOnceMed_correct (S zc za : Nat) (_hS : 1 ≤ S)
@@ -255,9 +277,9 @@ theorem readOnceMed_correct (S zc za : Nat) (_hS : 1 ≤ S)
       simp only [hc_eq, ha_eq, Bool.or_eq_true, decide_eq_true_eq]; omega⟩
 
 def stage0PairMax (S : Nat) : List (CE (2 * S + 1)) :=
-  (List.finRange S).map fun r => ⟨⟨r.val, by omega⟩, ⟨2 * S - r.val, by omega⟩⟩
+  (List.finRange S).map fun r => ⟨⟨r.val, lt_two_mul_succ r⟩, ⟨2 * S - r.val, sub_lt_two_mul_succ r⟩⟩
 def stage1MinReduce (S : Nat) : List (CE (2 * S + 1)) :=
-  (List.finRange S).map fun r => ⟨⟨S, by omega⟩, ⟨2 * S - r.val, by omega⟩⟩
+  (List.finRange S).map fun r => ⟨⟨S, self_lt_two_mul_succ S⟩, ⟨2 * S - r.val, sub_lt_two_mul_succ r⟩⟩
 def readOnceMergeMedNet (S : Nat) : List (CE (2 * S + 1)) := stage0PairMax S ++ stage1MinReduce S
 
 private theorem applyNetBool_append {n : Nat} : ∀ (n1 n2 : List (CE n)) (u : Fin n → Bool),
@@ -305,9 +327,9 @@ private theorem apply_minReduce (S : Nat) : ∀ (l : List (Fin S)), l.Nodup →
 /-- **LANDMARK THEOREM 3B (Exact Comparator Network Soundness):** -/
 theorem readOnceMergeMedNet_correct (S zc za : Nat) (hS : 1 ≤ S)
     (v : Fin (2 * S + 1) → Bool)
-    (hc : IsSortedRun zc (fun i : Fin (S + 1) => v ⟨i.val, by omega⟩))
-    (ha : IsSortedRun za (fun j : Fin S => v ⟨S + 1 + j.val, by omega⟩)) :
-    applyNetBool (readOnceMergeMedNet S) v ⟨S, by omega⟩ = decide (zc + za ≤ S) := by
+    (hc : IsSortedRun zc (fun i : Fin (S + 1) => v ⟨i.val, succ_fin_lt_two_mul_succ i⟩))
+    (ha : IsSortedRun za (fun j : Fin S => v ⟨S + 1 + j.val, hi_fin_lt_two_mul_succ j⟩)) :
+    applyNetBool (readOnceMergeMedNet S) v ⟨S, self_lt_two_mul_succ S⟩ = decide (zc + za ≤ S) := by
   rw [← readOnceMed_correct S zc za hS _ _ hc ha]; apply Bool.eq_iff_iff.mpr
   rw [readOnceMergeMedNet, applyNetBool_append, stage1MinReduce, apply_minReduce S _ (List.nodup_finRange S)]
   have ⟨h0S, h0hi⟩ := apply_pairMax S (List.finRange S) (List.nodup_finRange S) v
@@ -458,8 +480,8 @@ theorem mergeMed_dag_lower_bound (S : Nat) (_hS : 1 ≤ S)
     (gates : List BinGate) (hval : ValidDAG gates (2 * S + 1))
     (root : Nat) (hroot : root < (2 * S + 1) + gates.length)
     (hcorrect : ∀ (zc za : Nat) (v : Fin (2 * S + 1) → Bool),
-      IsSortedRun zc (fun i : Fin (S + 1) => v ⟨i.val, by omega⟩) →
-      IsSortedRun za (fun j : Fin S => v ⟨S + 1 + j.val, by omega⟩) →
+      IsSortedRun zc (fun i : Fin (S + 1) => v ⟨i.val, succ_fin_lt_two_mul_succ i⟩) →
+      IsSortedRun za (fun j : Fin S => v ⟨S + 1 + j.val, hi_fin_lt_two_mul_succ j⟩) →
       evalDAG gates v root = decide (zc + za ≤ S)) :
     2 * S ≤ gates.length := by
   let vec (zc za : Nat) (x : Fin (2 * S + 1)) : Bool :=

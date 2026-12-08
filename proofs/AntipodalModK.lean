@@ -316,25 +316,71 @@ private theorem ceil_div_lt_self {k tot : Nat} (hk : 2 ≤ k) (ht : 2 ≤ tot) :
   (Nat.div_lt_iff_lt_mul (by omega)).mpr (by
     have := Nat.mul_le_mul_left tot hk; have := Nat.mul_le_mul_right k ht; omega)
 
+/-- Fuel-bounded recursive antipodal mod-`k` 2-way merge helper. -/
+def antipodalMergeAux (k : Nat) : Nat → Nat → Nat → (Nat → Bool) → Nat → Bool
+  | 0, _, _, v => v
+  | fuel + 1, n1, n2, v =>
+    if 2 ≤ k then
+      if n1 + n2 ≤ 1 then v
+      else if n1 + n2 ≤ k then
+        let z := countZeros (n1 + n2) v
+        fun x => if x < n1 + n2 then sortedBool z x else v x
+      else
+        rowCleanupLayer k (n1 + n2) fun x =>
+          if x < n1 + n2 then
+            let r := antipodalCol k n1 x
+            antipodalMergeAux k fuel (colCountNormal k n1 r) (colCountAntipodal k n2 r)
+              (fun p => v (antipodalWire k n1 r p)) (x / k)
+          else v x
+    else v
+
 def antipodalMerge (k n1 n2 : Nat) (v : Nat → Bool) : Nat → Bool :=
-  if 2 ≤ k then
-    if n1 + n2 ≤ 1 then v
-    else if n1 + n2 ≤ k then
-      let z := countZeros (n1 + n2) v
-      fun x => if x < n1 + n2 then sortedBool z x else v x
-    else
-      rowCleanupLayer k (n1 + n2) fun x =>
-        if x < n1 + n2 then
-          let r := antipodalCol k n1 x
-          antipodalMerge k (colCountNormal k n1 r) (colCountAntipodal k n2 r)
-            (fun p => v (antipodalWire k n1 r p)) (x / k)
-        else v x
-  else v
-termination_by n1 + n2
-decreasing_by
-  exact Nat.lt_of_le_of_lt
-    (antipodal_col_len_le_ceil k n1 n2 (antipodalCol k n1 x) ‹_› (antipodalCol_lt k n1 x ‹_›))
-    (ceil_div_lt_self ‹_› (by omega))
+  antipodalMergeAux k (n1 + n2) n1 n2 v
+
+private theorem antipodalMergeAux_correct (k fuel n1 n2 z1 z2 : Nat) (hk : 2 ≤ k)
+    (hfuel : n1 + n2 ≤ fuel) (hz1 : z1 ≤ n1) (hz2 : z2 ≤ n2) (v : Nat → Bool)
+    (hA : ∀ i, i < n1 → v i = sortedBool z1 i)
+    (hB : ∀ j, j < n2 → v (n1 + j) = sortedBool z2 j) :
+    IsSortedWithZeros (n1 + n2) (z1 + z2) (antipodalMergeAux k fuel n1 n2 v) := by
+  induction fuel generalizing n1 n2 z1 z2 v with
+  | zero => exact ⟨by omega, fun i hi => by omega⟩
+  | succ f ih =>
+    unfold antipodalMergeAux; simp only [hk, ↓reduceIte]
+    split
+    · refine ⟨by omega, fun i hi => ?_⟩
+      obtain rfl : i = 0 := by omega
+      by_cases hn1 : n1 = 0
+      · simpa [hn1, show z1 = 0 by omega] using hB 0 (by omega)
+      · simpa [show n2 = 0 by omega, show z2 = 0 by omega] using hA 0 (by omega)
+    · split
+      · have hcz : countZeros (n1 + n2) v = z1 + z2 := by
+          rw [countZeros_add, countZeros_congr n1 v _ hA, countZeros_sortedBool n1 z1 hz1,
+              countZeros_congr n2 _ _ hB, countZeros_sortedBool n2 z2 hz2]
+        exact ⟨by omega, fun i hi => by simp [hi, hcz]⟩
+      · rename_i hgt1 hgtk
+        have hres := antipodal_step_sorts k n1 n2 z1 z2 hk hz1 hz2
+        refine ⟨hres.1, fun x hx => ?_⟩
+        rw [rowCleanupLayer_congr k (n1 + n2) _ _ (fun y hy => by
+          simp only [hy, ↓reduceIte]
+          let r := antipodalCol k n1 y
+          have hr : r < k := antipodalCol_lt k n1 y hk
+          have hlt_tot : colCountNormal k n1 r + colCountAntipodal k n2 r < n1 + n2 :=
+            Nat.lt_of_le_of_lt (antipodal_col_len_le_ceil k n1 n2 r hk hr) (ceil_div_lt_self hk (by omega))
+          have hcol := ih (colCountNormal k n1 r) (colCountAntipodal k n2 r)
+            (colCountNormal k z1 r) (colCountAntipodal k z2 r) (by omega)
+            (Nat.div_le_div_right (by omega)) (Nat.div_le_div_right (by omega)) (fun p => v (antipodalWire k n1 r p))
+            (fun p hp => by
+              have hlt := (lt_colCountNormal k n1 r p hk hr).mp hp; have hiff := lt_colCountNormal k z1 r p hk hr
+              simp only [antipodalWire, hp, ↓reduceIte]; rw [hA _ hlt]; unfold sortedBool; grind)
+            (fun j hj => by
+              have hlt := (lt_colCountAntipodal k n2 r j hk hr).mp hj; have hiff := lt_colCountAntipodal k z2 r j hk hr
+              simp only [antipodalWire, Nat.not_lt.mpr (Nat.le_add_right _ _), ↓reduceIte, Nat.add_sub_cancel_left]
+              rw [show n1 + k * j + (k - 1 - r) = n1 + (k * j + (k - 1 - r)) by omega, hB _ hlt]
+              unfold sortedBool; grind)
+          exact hcol.2 (y / k) (by
+            change y / k < antipodalColZeros k n1 n2 r
+            rw [← antipodalWire_lt_iff k n1 n2 r (y / k) hk hr, antipodalWire_left_inv k n1 y hk]; exact hy)) x hx]
+        exact hres.2 x hx
 
 /-- **END-TO-END RECURSIVE CORRECTNESS THEOREM:**
     `antipodalMerge k n1 n2 v` sorts any sorted pair `(A, B)` of sizes `(n1, n2)` with `(z1, z2)` zeros. -/
@@ -342,44 +388,8 @@ theorem antipodalMerge_correct (k n1 n2 z1 z2 : Nat) (hk : 2 ≤ k)
     (hz1 : z1 ≤ n1) (hz2 : z2 ≤ n2) (v : Nat → Bool)
     (hA : ∀ i, i < n1 → v i = sortedBool z1 i)
     (hB : ∀ j, j < n2 → v (n1 + j) = sortedBool z2 j) :
-    IsSortedWithZeros (n1 + n2) (z1 + z2) (antipodalMerge k n1 n2 v) := by
-  unfold antipodalMerge; simp only [hk, ↓reduceIte]
-  split
-  · refine ⟨by omega, fun i hi => ?_⟩
-    obtain rfl : i = 0 := by omega
-    by_cases hn1 : n1 = 0
-    · simpa [hn1, show z1 = 0 by omega] using hB 0 (by omega)
-    · simpa [show n2 = 0 by omega, show z2 = 0 by omega] using hA 0 (by omega)
-  · split
-    · have hcz : countZeros (n1 + n2) v = z1 + z2 := by
-        rw [countZeros_add, countZeros_congr n1 v _ hA, countZeros_sortedBool n1 z1 hz1,
-            countZeros_congr n2 _ _ hB, countZeros_sortedBool n2 z2 hz2]
-      exact ⟨by omega, fun i hi => by simp [hi, hcz]⟩
-    · rename_i hgt1 hgtk
-      have hres := antipodal_step_sorts k n1 n2 z1 z2 hk hz1 hz2
-      refine ⟨hres.1, fun x hx => ?_⟩
-      rw [rowCleanupLayer_congr k (n1 + n2) _ _ (fun y hy => by
-        simp only [hy, ↓reduceIte]
-        let r := antipodalCol k n1 y
-        have hr : r < k := antipodalCol_lt k n1 y hk
-        have hcol := antipodalMerge_correct k (colCountNormal k n1 r) (colCountAntipodal k n2 r)
-          (colCountNormal k z1 r) (colCountAntipodal k z2 r) hk
-          (Nat.div_le_div_right (by omega)) (Nat.div_le_div_right (by omega)) (fun p => v (antipodalWire k n1 r p))
-          (fun p hp => by
-            have hlt := (lt_colCountNormal k n1 r p hk hr).mp hp; have hiff := lt_colCountNormal k z1 r p hk hr
-            simp only [antipodalWire, hp, ↓reduceIte]; rw [hA _ hlt]; unfold sortedBool; grind)
-          (fun j hj => by
-            have hlt := (lt_colCountAntipodal k n2 r j hk hr).mp hj; have hiff := lt_colCountAntipodal k z2 r j hk hr
-            simp only [antipodalWire, Nat.not_lt.mpr (Nat.le_add_right _ _), ↓reduceIte, Nat.add_sub_cancel_left]
-            rw [show n1 + k * j + (k - 1 - r) = n1 + (k * j + (k - 1 - r)) by omega, hB _ hlt]
-            unfold sortedBool; grind)
-        exact hcol.2 (y / k) (by
-          change y / k < antipodalColZeros k n1 n2 r
-          rw [← antipodalWire_lt_iff k n1 n2 r (y / k) hk hr, antipodalWire_left_inv k n1 y hk]; exact hy)) x hx]
-      exact hres.2 x hx
-termination_by n1 + n2
-decreasing_by
-  exact Nat.lt_of_le_of_lt (antipodal_col_len_le_ceil k n1 n2 _ hk hr) (ceil_div_lt_self hk (by omega))
+    IsSortedWithZeros (n1 + n2) (z1 + z2) (antipodalMerge k n1 n2 v) :=
+  antipodalMergeAux_correct k (n1 + n2) n1 n2 z1 z2 hk (Nat.le_refl _) hz1 hz2 v hA hB
 
 /-! ### Part 5: Exact Depth Optimality `⌈log_k(n1 + n2)⌉` & Merge-Sort Recurrence -/
 
@@ -412,25 +422,42 @@ theorem ceilLog_le_iff (k n d : Nat) (hk : 2 ≤ k) : ceilLog k n ≤ d ↔ n �
   ⟨fun h => Nat.le_trans (le_pow_ceilLog k n hk) (Nat.pow_le_pow_right (by omega) h),
    fun h => (ceilLogAux_spec k n n 0 (by simpa using pow_ge_self k n hk)).2 d (Nat.zero_le d) h⟩
 
+/-- Fuel-bounded helper for the worst-case recursion-depth recurrence of `antipodalMerge`. -/
+def antipodalMergeDepthAux (k : Nat) : Nat → Nat → Nat
+  | 0, _ => 0
+  | fuel + 1, tot =>
+    if 2 ≤ k then if tot ≤ 1 then 0 else antipodalMergeDepthAux k fuel ((tot + k - 1) / k) + 1 else 0
+
 def antipodalMergeDepth (k : Nat) (tot : Nat) : Nat :=
-  if hk : 2 ≤ k then if tot ≤ 1 then 0 else antipodalMergeDepth k ((tot + k - 1) / k) + 1 else 0
-termination_by tot
-decreasing_by exact ceil_div_lt_self hk (by omega)
+  antipodalMergeDepthAux k tot tot
+
+private theorem antipodalMergeDepthAux_le_iff (k fuel tot d : Nat) (hk : 2 ≤ k) (hfuel : tot ≤ fuel) :
+    antipodalMergeDepthAux k fuel tot ≤ d ↔ tot ≤ k ^ d := by
+  induction d generalizing fuel tot with
+  | zero =>
+    cases fuel with
+    | zero => obtain rfl : tot = 0 := Nat.eq_zero_of_le_zero hfuel; simp [antipodalMergeDepthAux]
+    | succ f =>
+      unfold antipodalMergeDepthAux; simp only [hk, ↓reduceIte, Nat.pow_zero]
+      by_cases h1 : tot ≤ 1 <;> simp [h1]
+  | succ m ih =>
+    cases fuel with
+    | zero => obtain rfl : tot = 0 := Nat.eq_zero_of_le_zero hfuel; simp [antipodalMergeDepthAux]
+    | succ f =>
+      unfold antipodalMergeDepthAux; simp only [hk, ↓reduceIte]
+      have hk0 : 0 < k := by omega
+      by_cases h1 : tot ≤ 1
+      · have := Nat.one_le_pow (m + 1) k hk0; simp [h1]; omega
+      · have hlt : (tot + k - 1) / k < tot := ceil_div_lt_self hk (by omega)
+        simp only [h1, ↓reduceIte, Nat.add_le_add_iff_right, ih f ((tot + k - 1) / k) (by omega), Nat.pow_succ]
+        have := Nat.div_add_mod (tot + k - 1) k; have := Nat.mod_lt (tot + k - 1) hk0
+        exact ⟨fun h => by have := Nat.mul_le_mul_left k h; grind,
+               fun h => Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul hk0).mpr (by grind))⟩
 
 /-- **EXACT DEPTH THEOREM:** `antipodalMergeDepth k tot ≤ d ↔ tot ≤ k ^ d`. -/
 theorem antipodalMergeDepth_le_iff (k tot d : Nat) (hk : 2 ≤ k) :
-    antipodalMergeDepth k tot ≤ d ↔ tot ≤ k ^ d := by
-  induction d generalizing tot with
-  | zero => unfold antipodalMergeDepth; simp only [hk, ↓reduceDIte, Nat.pow_zero]; by_cases h1 : tot ≤ 1 <;> simp [h1]
-  | succ m ih =>
-    unfold antipodalMergeDepth; simp only [hk, ↓reduceDIte]
-    have hk0 : 0 < k := by omega
-    by_cases h1 : tot ≤ 1
-    · have := Nat.one_le_pow (m + 1) k hk0; simp [h1]; omega
-    · simp only [h1, ↓reduceIte, Nat.add_le_add_iff_right, ih, Nat.pow_succ]
-      have := Nat.div_add_mod (tot + k - 1) k; have := Nat.mod_lt (tot + k - 1) hk0
-      exact ⟨fun h => by have := Nat.mul_le_mul_left k h; grind,
-             fun h => Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul hk0).mpr (by grind))⟩
+    antipodalMergeDepth k tot ≤ d ↔ tot ≤ k ^ d :=
+  antipodalMergeDepthAux_le_iff k tot tot d hk (Nat.le_refl tot)
 
 theorem antipodalMergeDepth_eq_ceilLog (k n1 n2 : Nat) (hk : 2 ≤ k) :
     antipodalMergeDepth k (n1 + n2) = ceilLog k (n1 + n2) :=

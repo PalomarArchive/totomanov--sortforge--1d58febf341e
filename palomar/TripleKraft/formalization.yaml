@@ -1,0 +1,196 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Nested Triple-Kraft Potential, Closure Soundness, and 3-Value Pruning for Comparator Networks"
+  description: >-
+    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of the nested
+    binary-rounded Triple-Kraft potential Phi3 and wire-permuting probe pruning for
+    comparator networks. Establishes: (1) unconditional monotonicity of Phi3 under every
+    non-degenerate comparator step fstep3 a b (a != b) on well-formed k = 3 abstract states
+    (WellFormed3 f), lifting to any non-degenerate network runF3 net; (2) exact network
+    realizability of runF3 net (initF3 n) by pairwise-distinct 3-value input probes
+    probe3 x y z matching both final output positions and exact touchedCount; (3) the
+    goal-state upper bound Phi3 f <= 2^L when all reachable entries concentrate on a single
+    output triple (o1, o2, o3) with cost <= L; (4) exact Phi3-pruned closure soundness
+    (closure3_sound), proving that any invariant S containing initF3 n, avoiding IsGoal3 _ L,
+    and closed on well-formed states under non-degenerate fstep3 modulo 2^L < Phi3 certifies
+    P3AtLeast n (L + 1); (5) the direct root-potential bound phi3_p3_bound yielding
+    unconditional kernel-verified lower bounds P3AtLeast 3 3, P3AtLeast 4 5, and
+    P3AtLeast 11 12; and (6) the exact probe-pruning length identity, zero-wire invariant,
+    and low-wire functional agreement (pruneNetPerm_length_add, pruneNetPerm_zero_invariant,
+    pruneNetPerm_agrees_on_low) for any input u satisfying Dominates M v u. Stronger C++17
+    closure searches (e.g., P(3, 15) = 14, P(3, 20) >= 16, P(3, 27) >= 17) and downstream
+    Bose-Nelson size cascades in the companion manuscript are external to this Lean bundle.
+  authors:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.CC"
+    - "cs.DS"
+  msc2020:
+    - "68P10"
+    - "68Q06"
+    - "68Q17"
+    - "68R05"
+
+sources:
+  - title: "Three-Element Pruning Lower Bounds for Sorting Networks"
+    authors:
+      - name: "Anton Totomanov"
+        github: "totomanov"
+        orcid: "0009-0006-9055-602X"
+    id: "https://doi.org/10.5281/zenodo.24969641"
+    type: "original-proof"
+    location: "https://github.com/totomanov/sortforge/blob/main/papers/02_triple_kraft_lower_bounds/main.pdf"
+    relationship: "other"
+    license: "MIT"
+    note: >-
+      Original mathematical development and companion manuscript (Paper 2 in the Sortforge
+      archive, Zenodo v0.1.0 DOI 10.5281/zenodo.24969641, concept DOI 10.5281/zenodo.24969640)
+      authored alongside this Lean 4 formalization.
+  - title: "A Sorting Problem"
+    authors:
+      - "R. C. Bose"
+      - "R. J. Nelson"
+    type: "paper"
+    relationship: "background"
+    note: "Journal of the ACM 9(2) (1962), pp. 282-296; background on sorting network lower bounds and pruning."
+  - title: "Toward a Lower Bound for Sorting Networks"
+    authors:
+      - "David C. Van Voorhis"
+    type: "paper"
+    relationship: "background"
+    note: "In Complexity of Computer Computations (Plenum Press, 1972), pp. 119-129; background on pruning recurrences."
+  - title: "An Answer to the Bose-Nelson Sorting Problem for 11 and 12 Channels"
+    authors:
+      - "Jannis Harder"
+    id: "https://arxiv.org/abs/2012.04400"
+    type: "preprint"
+    relationship: "background"
+    note: "Background on sorting network size lower bounds."
+  - title: "The Art of Computer Programming, Volume 3: Sorting and Searching"
+    authors:
+      - "Donald E. Knuth"
+    type: "book"
+    relationship: "background"
+    note: "Section 5.3.4 (Networks for Sorting); background on comparator networks and sorting lower bounds."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete zero-sorry, zero-external-dependency formalization of all 12 headline theorems
+    in proofs/TripleKraft.lean, matched against palomar/TripleKraft/Challenge.lean via
+    palomar/TripleKraft/comparator.json. All theorems compile cleanly under
+    leanprover/lean4:v4.35.0 using only standard axioms (propext, Quot.sound, Classical.choice).
+    Standalone C++17 closure refutations and downstream Bose-Nelson arithmetic cascades from
+    the companion manuscript are not claimed as Lean-proved in this submission.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Antigravity"
+      tool_setup: >-
+        Human-directed mathematical discovery and Lean 4 formalization using Antigravity
+        agents and Lean 4.35.0 compiler feedback (pure core Lean, zero external dependencies).
+      prompting_notes: >-
+        The human author conceived the nested binary-rounded Triple-Kraft potential Phi3,
+        the abstract transition fstep3 and closure-soundness framework, the wire-permuting
+        probe-pruning reduction, and all theorem targets. AI agents assisted with drafting
+        and refactoring Lean 4 tactic proofs under compiler feedback, and preparing
+        Challenge.lean docstrings and formalization.yaml metadata. All structural theorems
+        are proved generally for arbitrary n; the concrete bounds P3AtLeast 3 3,
+        P3AtLeast 4 5, and P3AtLeast 11 12 are certified inside the Lean kernel by combining
+        phi3_p3_bound with decidable evaluation of Phi3 (initF3 n).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Anton Totomanov"
+  notes: >-
+    The author reviewed all definitions, hypotheses, and 12 theorem statements in
+    palomar/TripleKraft/Challenge.lean (including non-degeneracy premises a != b and
+    c.lo != c.hi, WellFormed3 f, Dominates M v u, and the exact scope boundary excluding
+    external C++17 closure runs and abstract Bose-Nelson arithmetic wrappers), verified
+    verbatim correspondence with proofs/TripleKraft.lean, and audited #print axioms output
+    under Lean 4.35.0. No independent external human peer review has been conducted yet.
+
+alignment:
+  namespace: "TripleKraft"
+  statements:
+    - source: "Universal Nested Triple-Kraft Potential Monotonicity (Single Step)"
+      lean: "TripleKraft.phi3_fstep3_mono"
+      module: "TripleKraft"
+      status: "proved"
+      note: "For any non-degenerate comparator a != b and well-formed k = 3 state f (WellFormed3 f), Phi3 f <= Phi3 (fstep3 a b f)."
+    - source: "Universal Nested Triple-Kraft Potential Monotonicity (Network)"
+      lean: "TripleKraft.phi3_runF3_mono"
+      module: "TripleKraft"
+      status: "proved"
+      note: "For any non-degenerate network net (all c.lo != c.hi) and well-formed state f, Phi3 f <= Phi3 (runF3 net f)."
+    - source: "Exact Network Realizability of runF3"
+      lean: "TripleKraft.runF3_realizable"
+      module: "TripleKraft"
+      status: "proved"
+      note: "For any non-degenerate network net, every entry runF3 net (initF3 n) p q r = some m is realized by a pairwise-distinct input triple (x, y, z) landing at probe3 p q r with touchedCount net (probe3 x y z) = m."
+    - source: "Goal-State Potential Upper Bound"
+      lean: "TripleKraft.phi3_goal_le"
+      module: "TripleKraft"
+      status: "proved"
+      note: "If every some m entry of f is concentrated at (o1, o2, o3) with m <= L, then Phi3 f <= 2 ^ L."
+    - source: "Exact Phi3-Pruned Closure Soundness"
+      lean: "TripleKraft.closure3_sound"
+      module: "TripleKraft"
+      status: "proved"
+      note: "Any invariant S containing initF3 n, avoiding IsGoal3 _ L, and closed on well-formed states under non-degenerate fstep3 modulo 2 ^ L < Phi3 certifies P3AtLeast n (L + 1)."
+    - source: "Universal Root-Potential Lower Bound"
+      lean: "TripleKraft.phi3_p3_bound"
+      module: "TripleKraft"
+      status: "proved"
+      note: "If 2 ^ L < Phi3 (initF3 n), then P3AtLeast n (L + 1)."
+    - source: "Direct Root-Potential Bound P(3, 3) >= 3"
+      lean: "TripleKraft.p3_3_ge_3"
+      module: "TripleKraft"
+      status: "proved"
+      note: "Unconditional kernel-verified lower bound P3AtLeast 3 3 via Phi3 (initF3 3) = 6 > 2 ^ 2."
+    - source: "Direct Root-Potential Bound P(3, 4) >= 5"
+      lean: "TripleKraft.p3_4_ge_5"
+      module: "TripleKraft"
+      status: "proved"
+      note: "Unconditional kernel-verified lower bound P3AtLeast 4 5 via Phi3 (initF3 4) = 32 > 2 ^ 4."
+    - source: "Direct Root-Potential Bound P(3, 11) >= 12"
+      lean: "TripleKraft.p3_11_ge_12"
+      module: "TripleKraft"
+      status: "proved"
+      note: "Unconditional kernel-verified lower bound P3AtLeast 11 12 via Phi3 (initF3 11) = 2816 > 2 ^ 11."
+    - source: "Probe-Pruning Length Identity"
+      lean: "TripleKraft.pruneNetPerm_length_add"
+      module: "TripleKraft"
+      status: "proved"
+      note: "For every network net and probe v, (pruneNetPerm net v).1.length + touchedCount net v = net.length."
+    - source: "Probe-Pruning Zero-Wire Invariant"
+      lean: "TripleKraft.pruneNetPerm_zero_invariant"
+      module: "TripleKraft"
+      status: "proved"
+      note: "Every comparator in (pruneNetPerm net v).1 acts only on v-zero wires, and (pruneNetPerm net v).2.1 maps every output wire w with applyNetNat net v w = 0 to a v-zero wire."
+    - source: "Probe-Pruning Low-Wire Functional Agreement"
+      lean: "TripleKraft.pruneNetPerm_agrees_on_low"
+      module: "TripleKraft"
+      status: "proved"
+      note: "For any non-degenerate net, threshold M, probe v, and input u satisfying Dominates M v u, (pruneNetPerm net v).1 agrees with net on every output wire w where applyNetNat net v w = 0 up to re-indexing by (pruneNetPerm net v).2.1."

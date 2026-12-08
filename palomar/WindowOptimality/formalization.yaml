@@ -1,0 +1,198 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Wire-Conservation Laws, Joint Overlapping Median Impossibility, and Exact Read-Once Merge-Median Bounds"
+  description: >-
+    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of three
+    structural theorems for sliding-window median networks and binary Boolean DAGs.
+    Establishes: (1) the Wire-Conservation Law of Half-CEs showing that for any
+    non-degenerate comparator network (c.lo != c.hi for all c in net) and output liveness
+    mask liveOut, backward dead-output pruning yields O_cnt <= N_used, H = N_used - O_cnt,
+    L = F + H, ops = 2 * F + H, and ops = 2 * L - (N_used - O_cnt), together with semantic
+    soundness of pruned evaluation on all live output wires and the conditional 3x3
+    corollary (N_used = 9, O_cnt = 1, L >= 10 => ops >= 12); (2) a general fan-out-1
+    impossibility theorem over Nat-valued inputs showing that whenever a witness input
+    satisfying precondition Pre has a unique-multiplicity value xStar that is simultaneously
+    the median of two odd-length windows W0 and W1, no non-degenerate comparator network
+    can output both medians on distinct wires o0 != o1, instantiated unconditionally for
+    two overlapping column-presorted 3x3 windows on 12 wires (Joint2_3x3_Pre); and (3)
+    soundness of the read-once MergeMed(S+1, S) Boolean formula and explicit 2S-comparator
+    network readOnceMergeMedNet S for S >= 1, its exact backward-pruned cost (F = 0,
+    H = L = totalOps = 2 * S for all S : Nat), and matching lower bounds showing that any
+    valid arbitrary-fanout binary Boolean DAG with N semantically essential inputs has at
+    least N - 1 gates and any such DAG computing Boolean MergeMed(S+1, S) for S >= 1 has
+    at least 2 * S gates. SAT-based comparator count lower bounds for 3x3 networks and
+    SIMD throughput benchmarks in the companion paper are outside the Lean formalization.
+  authors:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+
+classification:
+  arxiv:
+    - "cs.DS"
+    - "cs.CC"
+    - "math.CO"
+  msc2020:
+    - "68P10"
+    - "68Q06"
+    - "68Q17"
+    - "68R05"
+
+sources:
+  - title: "Exact Optimality and Shared-Core DAGs for Sliding-Window Median Filters"
+    authors:
+      - name: "Anton Totomanov"
+        github: "totomanov"
+        orcid: "0009-0006-9055-602X"
+    id: "https://doi.org/10.5281/zenodo.24969641"
+    type: "original-proof"
+    location: "https://github.com/totomanov/sortforge/blob/main/papers/05_sliding_window_forked_dag_medians/main.pdf"
+    relationship: "other"
+    license: "MIT"
+    note: >-
+      Original mathematical development and companion manuscript (Paper 5 in the Sortforge
+      archive, Zenodo v0.1.0 DOI 10.5281/zenodo.24969641, concept DOI 10.5281/zenodo.24969640)
+      authored alongside this Lean 4 formalization.
+  - title: "Sorting Networks and Their Applications"
+    authors:
+      - "Kenneth E. Batcher"
+    id: "https://doi.org/10.1145/1468075.1468121"
+    type: "paper"
+    relationship: "background"
+    note: "AFIPS Spring Joint Computer Conference (1968), pp. 307-314; background on comparator networks."
+  - title: "A Fast Two-Dimensional Median Filtering Algorithm"
+    authors:
+      - "T. S. Huang"
+      - "G. J. Yang"
+      - "G. Y. Tang"
+    type: "paper"
+    relationship: "background"
+    note: "IEEE Trans. ASSP 27(1):13-18 (1979); background on 2D sliding-window median filtering."
+  - title: "Median Filtering in Constant Time"
+    authors:
+      - "S. Perreault"
+      - "P. Hebert"
+    type: "paper"
+    relationship: "background"
+    note: "IEEE Trans. Image Processing 16(9):2389-2394 (2007); background on sliding-window median filtering."
+  - title: "Sorting Nine Inputs Requires Twenty-Five Comparisons"
+    authors:
+      - "M. Codish"
+      - "L. Cruz-Filipe"
+      - "M. Frank"
+      - "P. Schneider-Kamp"
+    type: "paper"
+    relationship: "background"
+    note: "JCSS 82(3):551-563 (2016); background on exact comparator network optimality."
+  - title: "The Art of Computer Programming, Volume 3: Sorting and Searching"
+    authors:
+      - "Donald E. Knuth"
+    type: "book"
+    relationship: "background"
+    note: "2nd edition, Section 5.3.4 (Networks for Sorting), zero-one principle and selection networks."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete zero-sorry, zero-external-dependency formalization of all 10 headline theorems
+    in proofs/WindowOptimality.lean, matched against palomar/WindowOptimality/Challenge.lean
+    via palomar/WindowOptimality/comparator.json under leanprover/lean4:v4.35.0 with
+    standard axioms only.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Antigravity"
+      tool_setup: >-
+        Human-directed mathematical discovery and Lean 4 formalization using Antigravity
+        agents and Lean 4.35.0 compiler feedback (pure core Lean, zero external
+        dependencies).
+      prompting_notes: >-
+        The human author conceived the wire-conservation law for backward dead-output
+        pruning, the value-multiplicity impossibility argument for overlapping sliding
+        windows, the read-once MergeMed(S+1, S) construction, and the binary DAG essential-
+        variable lower bound, and directed the formalization workflow. AI agents assisted
+        with drafting and refactoring Lean 4 tactic proofs under compiler feedback and
+        preparing Challenge.lean docstrings and formalization.yaml metadata. All general
+        structural theorems are proved algebraically/inductively for all parameters.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Anton Totomanov"
+  notes: >-
+    The author personally reviewed all definitions, hypotheses, and 10 theorem statements in
+    palomar/WindowOptimality/Challenge.lean (verifying non-degeneracy preconditions,
+    explicit hypotheses of ops_2D_3x3_of_L_ge_10, Nat-valued median uniqueness for odd
+    windows, Boolean scope of readOnceMed and binary DAG theorems, and matching 2S upper
+    and lower bounds), checked correspondence with proofs/WindowOptimality.lean and the
+    companion manuscript, and audited #print axioms output. No independent external human
+    peer review has been conducted yet.
+
+alignment:
+  namespace: "WindowOptimality"
+  statements:
+    - source: "Wire-Conservation Law of Half-CEs"
+      lean: "WindowOptimality.wire_conservation_law"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "For any non-degenerate comparator network and output mask liveOut, backward pruning satisfies O_cnt <= N_used, H = N_used - O_cnt, L = F + H, ops = 2 * F + H, and ops = 2 * L - (N_used - O_cnt)."
+    - source: "Soundness of Dead-Output Half-CE Pruning"
+      lean: "WindowOptimality.pruned_eval_eq_full_eval"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "For any non-degenerate comparator network, output mask liveOut, and Boolean input v, pruned evaluation agrees with full evaluation on every wire w with liveOut w = true."
+    - source: "Conditional 2D 3x3 Operation-Count Bound"
+      lean: "WindowOptimality.ops_2D_3x3_of_L_ge_10"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "Given non-degenerate net and liveOut with N_used = 9, countTrue liveOut = 1, and countLiveCEs >= 10, proves totalOps >= 12."
+    - source: "General Fan-Out-1 Joint Overlapping Median Impossibility"
+      lean: "WindowOptimality.joint_overlapping_median_impossible"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "If a witness vStar satisfying Pre has a unique-multiplicity value xStar that is the median of both odd-length windows W0 and W1, no non-degenerate comparator network outputs both medians on distinct wires o0 != o1."
+    - source: "Joint2_3x3 Fan-Out-1 Impossibility"
+      lean: "WindowOptimality.joint2_3x3_impossible"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "Instantiates joint_overlapping_median_impossible for four column-presorted 3-element columns (Joint2_3x3_Pre) and overlapping 3x3 windows joint2_W0, joint2_W1 on 12 wires."
+    - source: "Read-Once MergeMed(S+1, S) Formula Soundness"
+      lean: "WindowOptimality.readOnceMed_correct"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "For 1 <= S and sorted Boolean runs c (length S + 1, zc zeros) and a (length S, za zeros), readOnceMed S c a = decide (zc + za <= S)."
+    - source: "Read-Once MergeMed(S+1, S) Comparator Network Soundness"
+      lean: "WindowOptimality.readOnceMergeMedNet_correct"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "For 1 <= S and any Boolean input on 2 * S + 1 wires split into sorted runs of lengths S + 1 and S, wire S of readOnceMergeMedNet S outputs decide (zc + za <= S)."
+    - source: "Exact Pruned Cost of readOnceMergeMedNet"
+      lean: "WindowOptimality.readOnceMergeMedNet_pruned_exact"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "For every S : Nat, backward pruning readOnceMergeMedNet S for output wire S gives countFull = 0, countHalf = 2 * S, countLiveCEs = 2 * S, and totalOps = 2 * S."
+    - source: "Universal Arbitrary-Fanout Binary Boolean DAG Lower Bound"
+      lean: "WindowOptimality.binary_dag_lower_bound"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "Any valid arbitrary-fanout binary Boolean DAG on N inputs with root < N + gates.length for which every input is semantically essential satisfies N <= gates.length + 1."
+    - source: "Exact 2S Binary-DAG Lower Bound for MergeMed(S+1, S)"
+      lean: "WindowOptimality.mergeMed_dag_lower_bound"
+      module: "WindowOptimality"
+      status: "proved"
+      note: "For 1 <= S, any valid arbitrary-fanout binary Boolean DAG on 2 * S + 1 inputs computing decide (zc + za <= S) on all sorted run pairs (S + 1, S) satisfies 2 * S <= gates.length."

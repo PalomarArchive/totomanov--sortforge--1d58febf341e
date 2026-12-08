@@ -1,0 +1,24 @@
+{
+  "challenge_module": "MedianOptimality.Challenge",
+  "solution_module": "MedianOptimality",
+  "theorem_names": [
+    "MedianOptimality.net_monotone",
+    "MedianOptimality.net_comp_dual",
+    "MedianOptimality.net_sorted_fix",
+    "MedianOptimality.odd_median_wire_pinned",
+    "MedianOptimality.even_median_wires_pinned",
+    "MedianOptimality.even_last_layer_mid_redundant",
+    "MedianOptimality.ce_flip_eq_swap",
+    "MedianOptimality.stdTail_length",
+    "MedianOptimality.stdTail_isStandard",
+    "MedianOptimality.net_permute_commute",
+    "MedianOptimality.ce_stdDual_isStandard",
+    "MedianOptimality.net_stdDual_commute"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

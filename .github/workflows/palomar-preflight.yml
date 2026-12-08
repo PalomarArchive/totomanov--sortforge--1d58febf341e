@@ -2,6 +2,22 @@ name: Palomar mechanical preflight
 
 on:
   workflow_dispatch:
+    inputs:
+      comparator_config_path:
+        description: Repository-relative path to comparator.json
+        required: false
+        default: comparator.json
+        type: string
+      formalization_metadata_path:
+        description: Repository-relative path to formalization.yaml
+        required: false
+        default: formalization.yaml
+        type: string
+      request_id:
+        description: 12 lowercase alphanumeric characters
+        required: false
+        default: preflight001
+        type: string
 
 permissions:
   contents: read
@@ -13,7 +29,7 @@ jobs:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
-      request_id: preflight001
+      request_id: ${{ inputs.request_id || 'preflight001' }}
       mode: full
       execution_profile: palomar-standard-v1
-      options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'
+      options: ${{ format('{{"comparator_config_path":"{0}","formalization_metadata_path":"{1}","authorization_relationship":"I am a responsible author or maintainer"}}', inputs.comparator_config_path || 'comparator.json', inputs.formalization_metadata_path || 'formalization.yaml') }}

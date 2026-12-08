@@ -1,0 +1,196 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Structural Symmetry, Duality, Output Pinning, and Tail Standardization for Median Selection Networks"
+  description: >-
+    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of structural
+    theorems for Boolean comparator networks used to justify symmetry breaking and output
+    reductions in median-selection search. Establishes: (1) componentwise monotonicity of
+    every comparator network (net_monotone); (2) 0 <-> 1 complement duality for any
+    non-degenerate network (net_comp_dual, requiring c.lo != c.hi); (3) sorted-vector fixed
+    point for any standard network (net_sorted_fix, requiring isStandardNet net); (4) median
+    output wire pinning for standard networks on odd 2k + 1 wires (odd_median_wire_pinned)
+    and even 2k wires with 1 <= k and distinct outputs m1 != m2 (even_median_wires_pinned)
+    from their evaluations on sortedVec; (5) preservation of all-false and all-true pairs on
+    {a, b} across a comparator <a, b> with a != b (even_last_layer_mid_redundant);
+    (6) single-comparator flip-to-swap identity for c.lo != c.hi (ce_flip_eq_swap), together
+    with length preservation (stdTail_length) and output standardness for non-degenerate
+    networks (stdTail_isStandard) of left-to-right tail standardization stdTail;
+    (7) wire-permutation equivariance for any bijection (pi, piInv) on Fin n
+    (net_permute_commute); and (8) standard-dual orientation preservation (ce_stdDual_isStandard)
+    and network-level complement-reversal equivariance for non-degenerate networks
+    (net_stdDual_commute). Concrete SAT refutations, parallel depth bounds D_M(N), and
+    median-network constructions in the companion manuscript are external to this Lean bundle.
+  authors:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "math.CO"
+    - "cs.DM"
+  msc2020:
+    - "68P10"
+    - "68Q06"
+    - "68R05"
+
+sources:
+  - title: "Optimal Depth of Median Selection Networks for up to 16 Inputs"
+    authors:
+      - name: "Anton Totomanov"
+        github: "totomanov"
+        orcid: "0009-0006-9055-602X"
+    id: "https://doi.org/10.5281/zenodo.24969641"
+    type: "original-proof"
+    location: "https://github.com/totomanov/sortforge/blob/main/papers/03_median_depth_optimality/main.pdf"
+    relationship: "other"
+    license: "MIT"
+    note: >-
+      Original mathematical development and companion manuscript (Paper 3 in the Sortforge
+      archive, Zenodo v0.1.0 DOI 10.5281/zenodo.24969641, concept DOI 10.5281/zenodo.24969640);
+      this Lean bundle formalizes the structural comparator-network reduction, pinning,
+      standardization, and duality theorems, while SAT refutations and depth-optimality
+      computations are external.
+  - title: "Optimal-Depth Sorting Networks"
+    authors:
+      - "Daniel Bundala"
+      - "Michael Codish"
+      - "Luis Cruz-Filipe"
+      - "Peter Schneider-Kamp"
+      - "Jakub Zavodny"
+    type: "paper"
+    relationship: "background"
+    note: "Journal of Computer and System Sciences 84 (2017), pp. 185-204; background on prefix symmetry breaking and SAT-based depth bounds."
+  - title: "Sorting Nine Inputs Requires Twenty-Five Comparisons"
+    authors:
+      - "Michael Codish"
+      - "Luis Cruz-Filipe"
+      - "Michael Frank"
+      - "Peter Schneider-Kamp"
+    type: "paper"
+    relationship: "background"
+    note: "Journal of Computer and System Sciences 82(3) (2016), pp. 551-563; background on comparator network standardization and symmetries."
+  - title: "The Art of Computer Programming, Volume 3: Sorting and Searching"
+    authors:
+      - "Donald E. Knuth"
+    type: "book"
+    relationship: "background"
+    note: "Section 5.3.4 (Networks for Sorting); background on comparator networks and selection networks."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete zero-sorry, zero-external-dependency formalization of all 12 structural
+    theorems in proofs/MedianOptimality.lean, matched against
+    palomar/MedianOptimality/Challenge.lean via palomar/MedianOptimality/comparator.json.
+    All theorems compile cleanly under leanprover/lean4:v4.35.0 using only standard axioms
+    (propext, Quot.sound, Classical.choice). Concrete depth optimality bounds D_M(N) and
+    M_7(12) >= 29 rely on external SAT refutations in the companion manuscript and are not
+    claimed as Lean-proved in this submission.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Antigravity"
+      tool_setup: >-
+        Human-directed mathematical formulation and Lean 4 formalization using Antigravity
+        agents and Lean 4.35.0 compiler feedback (pure core Lean, zero external dependencies).
+      prompting_notes: >-
+        The human author formulated the structural symmetry, output-pinning, dead-edge,
+        left-to-right tail standardization, and self-dual equivariance theorems supporting
+        the median-network search reductions. AI agents assisted with drafting and
+        refactoring Lean 4 tactic proofs under compiler feedback, and preparing
+        Challenge.lean docstrings and formalization.yaml metadata. All 12 selected theorems
+        are proved algebraically for arbitrary wire counts n (or k).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Anton Totomanov"
+  notes: >-
+    The author reviewed all definitions, hypotheses, and 12 theorem statements in
+    palomar/MedianOptimality/Challenge.lean (including non-degeneracy premises c.lo != c.hi,
+    isStandardNet net, 1 <= k and m1 != m2 in even_median_wires_pinned, bijection hypotheses
+    in net_permute_commute, and exclusion of abstract omega monotonicity wrappers and
+    unformalized SAT depth claims), verified verbatim correspondence with
+    proofs/MedianOptimality.lean, and audited #print axioms output under Lean 4.35.0.
+    No independent external human peer review has been conducted yet.
+
+alignment:
+  namespace: "MedianOptimality"
+  statements:
+    - source: "Network Monotonicity"
+      lean: "MedianOptimality.net_monotone"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For any comparator network net and Boolean vectors u, v satisfying leVec u v, leVec (applyNet net u) (applyNet net v)."
+    - source: "Complement Duality (0 <-> 1)"
+      lean: "MedianOptimality.net_comp_dual"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For any non-degenerate network net (all c.lo != c.hi) and vector v, applyNet (revNet net) (compVec v) = compVec (applyNet net v)."
+    - source: "Sorted-Vector Fixed Point"
+      lean: "MedianOptimality.net_sorted_fix"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For any standard network net (isStandardNet net) and t : Nat, applyNet net (sortedVec n t) = sortedVec n t."
+    - source: "Odd Median Wire Pinning"
+      lean: "MedianOptimality.odd_median_wire_pinned"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For any standard network net on 2k + 1 wires and wire m evaluating to false on sortedVec (2k + 1) (k + 1) and true on sortedVec (2k + 1) k, m.val = k."
+    - source: "Even Median Wire Pinning"
+      lean: "MedianOptimality.even_median_wires_pinned"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For 1 <= k, any standard network net on 2k wires, and distinct wires m1 != m2 both evaluating to false on sortedVec (2k) (k + 1) and true on sortedVec (2k) (k - 1), {m1.val, m2.val} = {k - 1, k}."
+    - source: "Even Final-Layer Dead-Edge Invariance"
+      lean: "MedianOptimality.even_last_layer_mid_redundant"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For distinct wires a != b and any Boolean vector v, comparator <a, b> preserves both all-false and all-true states on {a, b}."
+    - source: "Single-Comparator Flip-to-Swap Identity"
+      lean: "MedianOptimality.ce_flip_eq_swap"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For any non-degenerate comparator c (c.lo != c.hi) and vector v, c.rev.apply v = permVec (swapFin c.lo c.hi) (c.apply v)."
+    - source: "Tail Standardization Length Preservation"
+      lean: "MedianOptimality.stdTail_length"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For every network net, (stdTail net).1.length = net.length."
+    - source: "Tail Standardization Standardness"
+      lean: "MedianOptimality.stdTail_isStandard"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For every non-degenerate network net (all c.lo != c.hi), (stdTail net).1 satisfies isStandardNet."
+    - source: "Channel-Permutation Equivariance"
+      lean: "MedianOptimality.net_permute_commute"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For any bijection (pi, piInv) on Fin n, network net, and vector v, applyNet (net.map (CE.permute pi)) (permVec piInv v) = permVec piInv (applyNet net v)."
+    - source: "Standard-Dual Orientation Preservation"
+      lean: "MedianOptimality.ce_stdDual_isStandard"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For any standard comparator c (c.isStandard), c.stdDual is standard."
+    - source: "Self-Dual Complement-Reversal Equivariance"
+      lean: "MedianOptimality.net_stdDual_commute"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For any non-degenerate network net (all c.lo != c.hi) and vector v, applyNet (net.map CE.stdDual) (revCompVec v) = revCompVec (applyNet net v)."

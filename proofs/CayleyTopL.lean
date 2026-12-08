@@ -26,9 +26,17 @@ structure Bij (L : Nat) where
 
 def Bij.id (L : Nat) : Bij L := ⟨fun x => x, fun x => x, fun _ => rfl, fun _ => rfl⟩
 
+theorem Bij.comp_left_inv {L : Nat} (f g : Bij L) (x : Fin L) :
+    g.invFun (f.invFun (f.toFun (g.toFun x))) = x :=
+  Eq.trans (congrArg g.invFun (f.left_inv (g.toFun x))) (g.left_inv x)
+
+theorem Bij.comp_right_inv {L : Nat} (f g : Bij L) (y : Fin L) :
+    f.toFun (g.toFun (g.invFun (f.invFun y))) = y :=
+  Eq.trans (congrArg f.toFun (g.right_inv (f.invFun y))) (f.right_inv y)
+
 def Bij.comp {L : Nat} (f g : Bij L) : Bij L :=
   ⟨fun x => f.toFun (g.toFun x), fun y => g.invFun (f.invFun y),
-   fun x => by simp [f.left_inv, g.left_inv], fun y => by simp [f.right_inv, g.right_inv]⟩
+   Bij.comp_left_inv f g, Bij.comp_right_inv f g⟩
 
 theorem Bij.injective {L : Nat} (f : Bij L) {x y : Fin L} (h : f.toFun x = f.toFun y) : x = y := by
   simpa [f.left_inv] using congrArg f.invFun h
@@ -264,8 +272,11 @@ theorem cyclic_schedule_topL_sound {L : Nat} (hL : 1 ≤ L) (σ : Bij L)
 
 /-! ### Part 6: Exact Cross-Block Shuffle Lower Bound -/
 
+theorem blockOf_lt {W B : Nat} (x : Fin (W * B)) : x.val / W < B :=
+  Nat.div_lt_of_lt_mul x.isLt
+
 def blockOf {W B : Nat} (_hW : 1 ≤ W) (x : Fin (W * B)) : Fin B :=
-  ⟨x.val / W, Nat.div_lt_of_lt_mul x.isLt⟩
+  ⟨x.val / W, blockOf_lt x⟩
 
 def IsIntraBlock {W B : Nat} (hW : 1 ≤ W) (π : Bij (W * B)) : Prop :=
   ∀ x : Fin (W * B), blockOf hW (π.toFun x) = blockOf hW x
@@ -320,55 +331,101 @@ theorem cross_block_lower_bound {W B : Nat} (hW : 1 ≤ W) (hB : 1 ≤ B)
 
 /-! ### Part 7: The Exact-Optimal ℤ_B × ℤ_4 Cayley Schedule (`L = 4 * B`) -/
 
+theorem cayleyAction_lt (B q r : Nat) (x : Fin (4 * B)) :
+    4 * ((x.val / 4 + q) % B) + (x.val % 4 + r) % 4 < 4 * B :=
+  Nat.lt_of_lt_of_le
+    (Nat.add_lt_add_left (Nat.mod_lt (x.val % 4 + r) (Nat.succ_pos 3)) (4 * ((x.val / 4 + q) % B)))
+    ((Nat.mul_succ 4 ((x.val / 4 + q) % B)).symm ▸
+      Nat.mul_le_mul_left 4 (Nat.mod_lt (x.val / 4 + q)
+        (Nat.pos_of_mul_pos_left (Nat.lt_of_le_of_lt (Nat.zero_le x.val) x.isLt))))
+
 /-- Action of `(q, r) ∈ ℤ_B × ℤ_4` on `Fin (4 * B)`: `(b, w) ↦ ((b + q) % B, (w + r) % 4)`. -/
 def cayleyAction (B q r : Nat) (x : Fin (4 * B)) : Fin (4 * B) :=
-  ⟨4 * ((x.val / 4 + q) % B) + (x.val % 4 + r) % 4, by
-    have := Nat.mod_lt (x.val / 4 + q) (by have := x.isLt; omega : 0 < B)
-    have := Nat.mod_lt (x.val % 4 + r) (by omega : 0 < 4); omega⟩
+  ⟨4 * ((x.val / 4 + q) % B) + (x.val % 4 + r) % 4, cayleyAction_lt B q r x⟩
 
-private theorem cayleyAction_div (B q r : Nat) (x : Fin (4 * B)) :
-    (cayleyAction B q r x).val / 4 = (x.val / 4 + q) % B := by
-  simp only [cayleyAction]
-  rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt (Nat.mod_lt _ (by omega)), Nat.add_zero]
+theorem cayleyAction_div (B q r : Nat) (x : Fin (4 * B)) :
+    (cayleyAction B q r x).val / 4 = (x.val / 4 + q) % B :=
+  Eq.trans
+    (Nat.mul_add_div (Nat.succ_pos 3) ((x.val / 4 + q) % B) ((x.val % 4 + r) % 4))
+    (Eq.trans
+      (congrArg ((x.val / 4 + q) % B + ·) (Nat.div_eq_of_lt (Nat.mod_lt (x.val % 4 + r) (Nat.succ_pos 3))))
+      (Nat.add_zero ((x.val / 4 + q) % B)))
 
-private theorem cayleyAction_comp (B q1 r1 q2 r2 : Nat) (x : Fin (4 * B)) :
-    cayleyAction B q1 r1 (cayleyAction B q2 r2 x) = cayleyAction B (q1 + q2) (r1 + r2) x := by
-  have hm4 : (x.val % 4 + r2) % 4 < 4 := Nat.mod_lt _ (by omega)
-  apply Fin.ext
-  change 4 * (((cayleyAction B q2 r2 x).val / 4 + q1) % B) + ((cayleyAction B q2 r2 x).val % 4 + r1) % 4 = _
-  rw [cayleyAction_div]
-  simp only [cayleyAction, Nat.mul_add_mod, Nat.mod_eq_of_lt hm4]
-  have hmod : ∀ m a b c : Nat, ((a + b) % m + c) % m = (a + (c + b)) % m := fun m a b c => by
-    rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; omega
-  rw [hmod, hmod]
+theorem mod_add_mod_comm (m a b c : Nat) : ((a + b) % m + c) % m = (a + (c + b)) % m :=
+  Eq.trans (Nat.add_mod ((a + b) % m) c m)
+    (Eq.trans (congrArg (fun t => (t + c % m) % m) (Nat.mod_mod (a + b) m))
+      (Eq.trans (Nat.add_mod (a + b) c m).symm
+        (congrArg (· % m) (Eq.trans (Nat.add_assoc a b c) (congrArg (a + ·) (Nat.add_comm b c))))))
 
-private theorem cayleyAction_id_of_dvd (B q r : Nat) (x : Fin (4 * B))
-    (hq : q % B = 0) (hr : r % 4 = 0) : cayleyAction B q r x = x := by
-  apply Fin.ext; simp only [cayleyAction]
-  rw [Nat.add_mod (x.val / 4), hq, Nat.add_zero, Nat.mod_mod,
-      Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul x.isLt),
-      Nat.add_mod (x.val % 4), hr, Nat.add_zero, Nat.mod_mod,
-      Nat.mod_eq_of_lt (Nat.mod_lt _ (by omega)), Nat.div_add_mod]
+theorem cayleyAction_comp (B q1 r1 q2 r2 : Nat) (x : Fin (4 * B)) :
+    cayleyAction B q1 r1 (cayleyAction B q2 r2 x) = cayleyAction B (q1 + q2) (r1 + r2) x :=
+  let h1 := congrArg (4 * ·)
+    (Eq.trans (congrArg (fun t => (t + q1) % B) (cayleyAction_div B q2 r2 x))
+      (mod_add_mod_comm B (x.val / 4) q2 q1))
+  let hmod4 := Eq.trans
+    (Nat.mul_add_mod 4 ((x.val / 4 + q2) % B) ((x.val % 4 + r2) % 4))
+    (Nat.mod_eq_of_lt (Nat.mod_lt (x.val % 4 + r2) (Nat.succ_pos 3)))
+  let h2 := Eq.trans (congrArg (fun t => (t + r1) % 4) hmod4) (mod_add_mod_comm 4 (x.val % 4) r2 r1)
+  Fin.ext (Eq.trans (congrArg (· + ((cayleyAction B q2 r2 x).val % 4 + r1) % 4) h1)
+    (congrArg (4 * ((x.val / 4 + (q1 + q2)) % B) + ·) h2))
 
-private theorem mod_add_diff (m a b : Nat) (hm : 0 < m) (hb : b < m) :
-    (a + (b + m - a % m) % m) % m = b := by
-  have := Nat.div_add_mod a m; have := Nat.mod_lt a hm
-  rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod,
-      show a + (b + m - a % m) = m * (a / m + 1) + b by rw [Nat.mul_add, Nat.mul_one]; omega,
-      Nat.mul_add_mod, Nat.mod_eq_of_lt hb]
+theorem add_mod_eq_of_mod_eq_zero {a d m : Nat} (ha : a < m) (hd : d % m = 0) : (a + d) % m = a :=
+  Eq.trans (Nat.add_mod a d m)
+    (Eq.trans (congrArg (fun t => (a % m + t) % m) hd)
+      (Eq.trans (congrArg (· % m) (Nat.add_zero (a % m)))
+        (Eq.trans (Nat.mod_mod a m) (Nat.mod_eq_of_lt ha))))
+
+theorem cayleyAction_id_of_dvd (B q r : Nat) (x : Fin (4 * B))
+    (hq : q % B = 0) (hr : r % 4 = 0) : cayleyAction B q r x = x :=
+  let h1 := add_mod_eq_of_mod_eq_zero (Nat.div_lt_of_lt_mul x.isLt) hq
+  let h2 := add_mod_eq_of_mod_eq_zero (Nat.mod_lt x.val (Nat.succ_pos 3)) hr
+  Fin.ext (Eq.trans (congrArg (fun t => 4 * t + (x.val % 4 + r) % 4) h1)
+    (Eq.trans (congrArg (4 * (x.val / 4) + ·) h2) (Nat.div_add_mod x.val 4)))
+
+theorem mod_add_diff (m a b : Nat) (hm : 0 < m) (hb : b < m) :
+    (a + (b + m - a % m) % m) % m = b :=
+  let hle : a % m ≤ b + m := Nat.le_trans (Nat.le_of_lt (Nat.mod_lt a hm)) (Nat.le_add_left m b)
+  let hsum : a + (b + m - a % m) = m * (a / m + 1) + b :=
+    Eq.trans (congrArg (· + (b + m - a % m)) (Nat.div_add_mod a m).symm)
+      (Eq.trans (Nat.add_assoc (m * (a / m)) (a % m) (b + m - a % m))
+        (Eq.trans (congrArg (m * (a / m) + ·) (Nat.add_sub_of_le hle))
+          (Eq.trans (congrArg (m * (a / m) + ·) (Nat.add_comm b m))
+            (Eq.trans (Nat.add_assoc (m * (a / m)) m b).symm
+              (congrArg (· + b) (Nat.mul_succ m (a / m)).symm)))))
+  Eq.trans (Nat.add_mod a ((b + m - a % m) % m) m)
+    (Eq.trans (congrArg (fun t => (a % m + t) % m) (Nat.mod_mod (b + m - a % m) m))
+      (Eq.trans (Nat.add_mod a (b + m - a % m) m).symm
+        (Eq.trans (congrArg (· % m) hsum)
+          (Eq.trans (Nat.mul_add_mod m (a / m + 1) b) (Nat.mod_eq_of_lt hb)))))
+
+theorem cayleyBij_left_inv (B q r : Nat) (x : Fin (4 * B)) :
+    cayleyAction B ((0 + B - q % B) % B) ((0 + 4 - r % 4) % 4) (cayleyAction B q r x) = x :=
+  let hB : 0 < B := Nat.pos_of_mul_pos_left (Nat.lt_of_le_of_lt (Nat.zero_le x.val) x.isLt)
+  Eq.trans
+    (cayleyAction_comp B ((0 + B - q % B) % B) ((0 + 4 - r % 4) % 4) q r x)
+    (Eq.trans
+      (Eq.trans
+        (congrArg (fun t => cayleyAction B t ((0 + 4 - r % 4) % 4 + r) x) (Nat.add_comm ((0 + B - q % B) % B) q))
+        (congrArg (fun t => cayleyAction B (q + (0 + B - q % B) % B) t x) (Nat.add_comm ((0 + 4 - r % 4) % 4) r)))
+      (cayleyAction_id_of_dvd B (q + (0 + B - q % B) % B) (r + (0 + 4 - r % 4) % 4) x
+        (mod_add_diff B q 0 hB hB)
+        (mod_add_diff 4 r 0 (Nat.succ_pos 3) (Nat.succ_pos 3))))
+
+theorem cayleyBij_right_inv (B q r : Nat) (y : Fin (4 * B)) :
+    cayleyAction B q r (cayleyAction B ((0 + B - q % B) % B) ((0 + 4 - r % 4) % 4) y) = y :=
+  let hB : 0 < B := Nat.pos_of_mul_pos_left (Nat.lt_of_le_of_lt (Nat.zero_le y.val) y.isLt)
+  Eq.trans
+    (cayleyAction_comp B q r ((0 + B - q % B) % B) ((0 + 4 - r % 4) % 4) y)
+    (cayleyAction_id_of_dvd B (q + (0 + B - q % B) % B) (r + (0 + 4 - r % 4) % 4) y
+      (mod_add_diff B q 0 hB hB)
+      (mod_add_diff 4 r 0 (Nat.succ_pos 3) (Nat.succ_pos 3)))
 
 /-- Every `(q, r) ∈ ℤ_B × ℤ_4` defines a lane bijection on `Fin (4 * B)`. -/
 def cayleyBij (B q r : Nat) : Bij (4 * B) where
   toFun := cayleyAction B q r
   invFun := cayleyAction B ((0 + B - q % B) % B) ((0 + 4 - r % 4) % 4)
-  left_inv x := by
-    have hB : 0 < B := by have := x.isLt; omega
-    rw [cayleyAction_comp, Nat.add_comm _ q, Nat.add_comm _ r]
-    exact cayleyAction_id_of_dvd B _ _ x (mod_add_diff B q 0 hB hB) (mod_add_diff 4 r 0 (by omega) (by omega))
-  right_inv y := by
-    have hB : 0 < B := by have := y.isLt; omega
-    rw [cayleyAction_comp]
-    exact cayleyAction_id_of_dvd B _ _ y (mod_add_diff B q 0 hB hB) (mod_add_diff 4 r 0 (by omega) (by omega))
+  left_inv := cayleyBij_left_inv B q r
+  right_inv := cayleyBij_right_inv B q r
 
 def intraRot4 (B : Nat) : Bij (4 * B) := cayleyBij B 0 1
 def crossRot4 (B : Nat) (_hB : 1 ≤ B) : Bij (4 * B) := cayleyBij B 1 0
@@ -450,27 +507,30 @@ theorem cayley_ZBxZ4_topL_sound (B : Nat) (hB : 1 ≤ B) : SolvesTopL (cayleySch
     exact mod_add_diff 4 (i.val % 4 + 3 * dq) (j.val % 4) (by omega) (Nat.mod_lt _ (by omega))
   rw [hblk, hlane, Nat.div_add_mod]
 
+theorem one_le_two : 1 ≤ 2 := Nat.succ_pos 1
+theorem one_le_four : 1 ≤ 4 := Nat.succ_pos 3
+
 /-- **MAIN THEOREM 6 (Exact Simultaneous Optimality of ℤ_B × ℤ_4 Cayley):** -/
 theorem cayley_ZBxZ4_exact_optimal (B : Nat) (hB : 1 ≤ B) :
     SolvesTopL (cayleySchedule B hB) ∧
     (cayleySchedule B hB).length = 4 * B ∧
-    crossBlockCount (W := 4) (B := B) (by omega) (cayleySchedule B hB) = B - 1 :=
+    crossBlockCount (W := 4) (B := B) one_le_four (cayleySchedule B hB) = B - 1 :=
   have hsound := cayley_ZBxZ4_topL_sound B hB
   ⟨hsound, cayleySchedule_length B hB,
    Nat.le_antisymm (cayleySchedule_crossBlockCount B hB)
-     (cross_block_lower_bound (W := 4) (B := B) (by omega) hB (cayleySchedule B hB) hsound)⟩
+     (cross_block_lower_bound (W := 4) (B := B) one_le_four hB (cayleySchedule B hB) hsound)⟩
 
 theorem avx2_2x8_exact_optimal :
-    SolvesTopL (cayleySchedule 2 (by omega)) ∧
-    (cayleySchedule 2 (by omega)).length = 8 ∧
-    crossBlockCount (W := 4) (B := 2) (by omega) (cayleySchedule 2 (by omega)) = 1 :=
-  cayley_ZBxZ4_exact_optimal 2 (by omega)
+    SolvesTopL (cayleySchedule 2 one_le_two) ∧
+    (cayleySchedule 2 one_le_two).length = 8 ∧
+    crossBlockCount (W := 4) (B := 2) one_le_four (cayleySchedule 2 one_le_two) = 1 :=
+  cayley_ZBxZ4_exact_optimal 2 one_le_two
 
 theorem avx512_2x16_exact_optimal :
-    SolvesTopL (cayleySchedule 4 (by omega)) ∧
-    (cayleySchedule 4 (by omega)).length = 16 ∧
-    crossBlockCount (W := 4) (B := 4) (by omega) (cayleySchedule 4 (by omega)) = 3 :=
-  cayley_ZBxZ4_exact_optimal 4 (by omega)
+    SolvesTopL (cayleySchedule 4 one_le_four) ∧
+    (cayleySchedule 4 one_le_four).length = 16 ∧
+    crossBlockCount (W := 4) (B := 4) one_le_four (cayleySchedule 4 one_le_four) = 3 :=
+  cayley_ZBxZ4_exact_optimal 4 one_le_four
 
 end CayleyTopL
 

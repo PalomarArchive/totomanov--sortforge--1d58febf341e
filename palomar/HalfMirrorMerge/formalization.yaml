@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Pure-XOR Half-Mirror Merging and Multi-Way Top-K Selection Networks"
+  description: >-
+    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of pure-XOR
+    half-mirror multi-way Top-K selection schedules on Boolean wire arrays (0-1 inputs).
+    Establishes: (1) exact bitwise XOR pairing identities for half-mirror masks 2^s - 1
+    and power-of-2 masks 2^j under r < 2^s and r < 2^j; (2) the Core Half-Mirror Lemma,
+    proving that under the half-mirror pairing condition hpair on two ascending-sorted
+    K-wire Boolean slices, a single xorLayer (2^s - 1) produces exact Top-K Hamming
+    weight min K (wt(A) + wt(B)) and a cyclic-interval bitonic slice in [baseB, baseB + K);
+    (3) the Bitonic Cleanup Theorem, proving that bitonicCleanup b = [2^(b-1), ..., 1]
+    sorts any aligned 2^b-wire bitonic Boolean block in ascending order while preserving
+    its exact Hamming weight; (4) exact layer-count formulas for 1 <= a:
+    |halfMirrorUnordered a b| = (a - 1) * b + a and |halfMirrorSorted a b| = a * (b + 1);
+    (5) multi-way Top-2^b correctness theorems (for arbitrary 2^(a+b)-aligned segments and
+    for [0, 2^(a+b))) proving that for 1 <= a and 2^a ascending-sorted Boolean runs of
+    length 2^b, halfMirrorUnordered a b places a bitonic slice of exact Hamming weight
+    min (2^b) (weightSlice 0 (2^(a+b)) v) in the top 2^b-wire block and halfMirrorSorted a b
+    places an ascending-sorted slice of the same exact Hamming weight there; and (6) exact
+    mask-list evaluations for small (a, b) instances. Hardware GPU warp-shuffle benchmarks
+    and the 0-1 principle lifting to arbitrary ordered keys are outside the Lean module.
+  authors:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "Anton Totomanov"
+      github: "totomanov"
+      orcid: "0009-0006-9055-602X"
+
+classification:
+  arxiv:
+    - "cs.DS"
+    - "cs.DM"
+  msc2020:
+    - "68P10"
+    - "68Q06"
+    - "68R05"
+
+sources:
+  - title: "Pure-XOR Half-Mirror Merging and Warp-Level Top-K Selection Networks"
+    authors:
+      - name: "Anton Totomanov"
+        github: "totomanov"
+        orcid: "0009-0006-9055-602X"
+    id: "https://doi.org/10.5281/zenodo.24969641"
+    type: "original-proof"
+    location: "https://github.com/totomanov/sortforge/blob/main/papers/07_gpu_pure_xor_half_mirror_topk/main.pdf"
+    relationship: "other"
+    license: "MIT"
+    note: >-
+      Original mathematical development and companion manuscript (Paper 7 in the Sortforge
+      archive, Zenodo v0.1.0 DOI 10.5281/zenodo.24969641, concept DOI 10.5281/zenodo.24969640)
+      authored alongside this Lean 4 formalization.
+  - title: "Sorting Networks and Their Applications"
+    authors:
+      - "Kenneth E. Batcher"
+    id: "https://doi.org/10.1145/1468075.1468121"
+    type: "paper"
+    relationship: "background"
+    note: "AFIPS Spring Joint Computer Conference (1968), pp. 307-314; background on bitonic sorting and merging networks."
+  - title: "The Art of Computer Programming, Volume 3: Sorting and Searching"
+    authors:
+      - "Donald E. Knuth"
+    type: "book"
+    relationship: "background"
+    note: "Section 5.3.4 (Networks for Sorting), zero-one principle and selection networks."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete zero-sorry, zero-external-dependency formalization of all 11 headline theorems
+    in proofs/HalfMirrorMerge.lean (module HalfMirrorMerge), matched against
+    palomar/HalfMirrorMerge/Challenge.lean via comparator.json. Compiles cleanly under
+    leanprover/lean4:v4.35.0 with standard axioms only (propext, Quot.sound, Classical.choice).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Antigravity"
+      tool_setup: >-
+        Human-directed mathematical discovery and Lean 4 formalization using Antigravity
+        agents and Lean 4.35.0 compiler feedback (pure core Lean, zero external dependencies).
+      prompting_notes: >-
+        The human author conceived the half-mirror pure-XOR schedule construction, the
+        cyclic-interval bitonic abstraction unifying both bitonic polarities, and the
+        theorem statements, and directed the formalization workflow. AI agents assisted
+        with drafting and refactoring Lean 4 tactic proofs under compiler feedback and
+        preparing Challenge.lean docstrings and formalization.yaml metadata. All general
+        theorems are proved algebraically by induction for all parameters; concrete
+        small-parameter schedule equalities are verified by kernel reduction (decide).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Anton Totomanov"
+  notes: >-
+    The author personally reviewed all definitions, preconditions (including 1 <= a for
+    the recursive schedule length and correctness theorems, r < 2^s / r < 2^j for the
+    bitwise XOR identities, and the Boolean 0-1 carrier scope), and all 11 theorem
+    statements in palomar/HalfMirrorMerge/Challenge.lean, verified verbatim correspondence
+    with proofs/HalfMirrorMerge.lean, and audited #print axioms output under Lean 4.35.0.
+    No independent external human peer review has been conducted yet.
+
+alignment:
+  namespace: "HalfMirrorMerge"
+  statements:
+    - source: "Bitwise Half-Mirror Pairing Identity"
+      lean: "HalfMirrorMerge.xor_pow2_sub_one"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "For all q r s : Nat with r < 2^s, (q * 2^s + r) ^^^ (2^s - 1) = q * 2^s + (2^s - 1 - r)."
+    - source: "Bitwise Power-of-2 Pairing Identity (Low Half)"
+      lean: "HalfMirrorMerge.xor_pow2_lo"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "For all q r j : Nat with r < 2^j, (q * 2^(j + 1) + r) ^^^ 2^j = q * 2^(j + 1) + 2^j + r."
+    - source: "Bitwise Power-of-2 Pairing Identity (High Half)"
+      lean: "HalfMirrorMerge.xor_pow2_hi"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "For all q r j : Nat with r < 2^j, (q * 2^(j + 1) + 2^j + r) ^^^ 2^j = q * 2^(j + 1) + r."
+    - source: "Core Half-Mirror Lemma"
+      lean: "HalfMirrorMerge.halfMirror_block_topK_bitonic"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "Given ascending-sorted Boolean slices [baseA, baseA + K) and [baseB, baseB + K) and half-mirror pairing hpair, xorLayer (2^s - 1) produces exact Hamming weight min K (wt(A) + wt(B)) and a bitonic slice on [baseB, baseB + K)."
+    - source: "Bitonic Cleanup Theorem"
+      lean: "HalfMirrorMerge.bitonicCleanup_sorts"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "For all b q : Nat and Boolean arrays v satisfying IsBitonicSlice (q * 2^b) (2^b) v, applyXorNet (bitonicCleanup b) v is ascending-sorted on [q * 2^b, (q + 1) * 2^b) with unchanged Hamming weight."
+    - source: "Unordered Schedule Layer Count"
+      lean: "HalfMirrorMerge.halfMirrorUnordered_length"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "For all a b : Nat with 1 <= a, (halfMirrorUnordered a b).length = (a - 1) * b + a."
+    - source: "Sorted Schedule Layer Count"
+      lean: "HalfMirrorMerge.halfMirrorSorted_length"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "For all a b : Nat with 1 <= a, (halfMirrorSorted a b).length = a * (b + 1)."
+    - source: "Aligned Multi-Way Unordered Top-K Merge Soundness"
+      lean: "HalfMirrorMerge.halfMirrorUnordered_aligned_correct"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "For 1 <= a, any Q : Nat, and any Boolean array v whose 2^a consecutive 2^b-wire slices from Q * 2^(a + b) are ascending-sorted, halfMirrorUnordered a b places a bitonic slice of exact weight min (2^b) (weightSlice (Q * 2^(a + b)) (2^(a + b)) v) in the top 2^b-wire block."
+    - source: "Multi-Way Unordered Top-K Merge Soundness"
+      lean: "HalfMirrorMerge.halfMirrorUnordered_correct"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "For 1 <= a and any Boolean array v whose 2^a consecutive 2^b-wire slices from 0 are ascending-sorted, halfMirrorUnordered a b places a bitonic slice of exact weight min (2^b) (weightSlice 0 (2^(a + b)) v) in [(2^a - 1) * 2^b, 2^(a + b))."
+    - source: "Multi-Way Sorted Top-K Merge Soundness"
+      lean: "HalfMirrorMerge.halfMirrorSorted_correct"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "For 1 <= a and any Boolean array v whose 2^a consecutive 2^b-wire slices from 0 are ascending-sorted, halfMirrorSorted a b places an ascending-sorted slice of exact weight min (2^b) (weightSlice 0 (2^(a + b)) v) in [(2^a - 1) * 2^b, 2^(a + b))."
+    - source: "Explicit Small-Parameter Schedule Evaluations"
+      lean: "HalfMirrorMerge.stream_schedules_exact"
+      module: "HalfMirrorMerge"
+      status: "proved"
+      note: "Kernel-checked explicit mask lists for halfMirrorUnordered and halfMirrorSorted at (a, b) in {(1,2), (1,3), (1,4), (2,3), (3,2), (2,4)}."

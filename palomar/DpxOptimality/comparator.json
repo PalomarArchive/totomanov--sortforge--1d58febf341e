@@ -1,0 +1,24 @@
+{
+  "challenge_module": "DpxOptimality.Challenge",
+  "solution_module": "DpxOptimality",
+  "theorem_names": [
+    "DpxOptimality.dpx_sort3_d1_valid",
+    "DpxOptimality.no_depth0_dpx_sort3",
+    "DpxOptimality.no_depth2_dpx_sort4",
+    "DpxOptimality.dpx_depth4_exact",
+    "DpxOptimality.dpx_sort6_d3_valid",
+    "DpxOptimality.dpx_sort9_d4_valid",
+    "DpxOptimality.byzTrim3_no_top_f_leak",
+    "DpxOptimality.byzTrim3_no_bottom_f_leak",
+    "DpxOptimality.byzTrim3_correct",
+    "DpxOptimality.quadShifts_hollowTriangleFree",
+    "DpxOptimality.quadByzTrim3_correct",
+    "DpxOptimality.byzTrim3_N96_F6_D6_sound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

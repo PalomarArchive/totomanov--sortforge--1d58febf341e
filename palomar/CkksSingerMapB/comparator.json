@@ -1,0 +1,23 @@
+{
+  "challenge_module": "CkksSingerMapB.Challenge",
+  "solution_module": "CkksSingerMapB",
+  "theorem_names": [
+    "CkksSingerMapB.flipLastLayer_mapB_sound",
+    "CkksSingerMapB.decimated_median_exact",
+    "CkksSingerMapB.singer_unique_common_neighbor",
+    "CkksSingerMapB.singerLayer_disjoint",
+    "CkksSingerMapB.singer_telescoping_rotations",
+    "CkksSingerMapB.singerHalver_exact_top_bottom",
+    "CkksSingerMapB.pg2_2_singer",
+    "CkksSingerMapB.pg2_3_singer",
+    "CkksSingerMapB.pg2_4_singer",
+    "CkksSingerMapB.pg2_5_singer",
+    "CkksSingerMapB.pg2_halvers_zero_stray"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
