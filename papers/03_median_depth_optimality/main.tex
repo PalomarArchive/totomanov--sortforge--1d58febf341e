@@ -32,7 +32,7 @@
 \maketitle
 
 \begin{abstract}
-We determine the minimum parallel depth $\DM(N)$ of median selection networks for all $N \le 16$. Under the standard unordered-median convention for even $N$, the exact sequence for $N = 1, \dots, 16$ is $0, 0, 3, 2, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 9, 8$, establishing that $\DM(2k) = \DM(2k-1) - 1$ holds for every $2 \le k \le 8$. Structural symmetry, standardization, and output-pinning reductions machine-checked in pure core Lean~4.35.0 combine with two-slice Layer-$2$ prefix subsumption, channel-permutation window compression, and CaDiCaL SAT refutation to prove $\DM(13) = 9$, $\DM(14) = 8$, and $M_7(12) \ge 29$; double-deletion monotonicity then closes $\DM(15) = 9$ and $\DM(16) = 8$. We also obtain $38$ strictly nondominated sorting and median networks for $29 \le N \le 64$, independently verified across all $2^N$ binary inputs.
+We determine the minimum parallel depth $\DM(N)$ of median selection networks for all $N \le 16$. Under the standard unordered-median convention for even $N$, the exact sequence for $N = 1, \dots, 16$ is $0, 0, 3, 2, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 9, 8$, establishing that $\DM(2k) = \DM(2k-1) - 1$ holds for every $2 \le k \le 8$. Structural symmetry, tail standardization (including bijectivity and exact semantic equivalence), and output-pinning reductions machine-checked in pure core Lean~4.35.0 combine with two-slice Layer-$2$ prefix subsumption, channel-permutation window compression, and CaDiCaL SAT refutation (independently checked via DRAT and LRAT proofs across all $164$ UNSAT cubes for $5 \le N \le 12$) to prove $\DM(13) = 9$, $\DM(14) = 8$, and $M_7(12) \ge 29$; double-deletion monotonicity then closes $\DM(15) = 9$ and $\DM(16) = 8$. We also obtain $38$ strictly nondominated sorting and median networks for $29 \le N \le 64$, independently verified across all $2^N$ binary inputs.
 \end{abstract}
 
 \medskip
@@ -53,7 +53,7 @@ Within each parity class, monotonicity holds by \emph{double deletion}: fixing o
 Although median correctness depends on only two Hamming-weight slices of $\{0,1\}^N$ rather than all $2^N$ Boolean vectors, direct SAT lower-bound encodings stall before $N = 13$. Arbitrary comparator orientations and floating output positions inflate the search space; even after fixing a maximal first layer, $N = 14$ admits $10{,}269$ non-isomorphic second-layer matchings; dead comparators outside the backward cone of the median wires induce unproductive branching; and standard two-sided Tseitin encodings emit redundant propagation clauses.
 
 \paragraph{Contributions.}
-We resolve these bottlenecks by separating structural proof obligations from finite SAT refutation. First, we formalize and machine-check in pure core Lean~4.35.0 (\texttt{proofs/MedianOptimality.lean}, zero external dependencies, zero \texttt{sorry}) the structural reductions justifying tail standardization, output-wire pinning, even-$N$ final-layer dead-edge elimination, channel-permutation equivariance, self-dual odd-median last-layer symmetry, and arithmetic double-deletion closure. Second, we build a two-slice Layer-$2$ prefix-subsumption and CaDiCaL~3.1.0~\cite{biere2024} prover incorporating channel-permutation active-window minimization, backward fan-in obstruction testing, dynamic backward-cone liveness pruning, one-sided monotone propagation, and adaptive cube-and-conquer. This refutes depth $\DM(N)-1$ for all $5 \le N \le 14$ and size $28$ at $(N,D) = (12,7)$, establishing $\DM(13) = 9$, $\DM(14) = 8$, and $M_7(12) \ge 29$, while double-deletion monotonicity settles $\DM(15) = 9$ and $\DM(16) = 8$. Third, across $29 \le N \le 64$, we obtain $38$ strictly nondominated sorting and median networks improving on SorterHunter~\cite{dobbelaere}, each certified across all $2^N$ binary inputs by at least two independent exact verifiers.
+We resolve these bottlenecks by separating structural proof obligations from finite SAT refutation. First, we formalize and machine-check in pure core Lean~4.35.0 (\texttt{proofs/MedianOptimality.lean}, zero external dependencies, zero \texttt{sorry}) the structural reductions justifying tail standardization (including wire-map bijectivity and exact semantic equivalence), output-wire pinning, even-$N$ final-layer dead-edge elimination, channel-permutation equivariance, self-dual odd-median last-layer symmetry, and arithmetic double-deletion closure. Second, we build a two-slice Layer-$2$ prefix-subsumption and CaDiCaL~3.1.0~\cite{biere2024} prover incorporating channel-permutation active-window minimization, backward fan-in obstruction testing, dynamic backward-cone liveness pruning, one-sided monotone propagation, and adaptive cube-and-conquer. This refutes depth $\DM(N)-1$ for all $5 \le N \le 14$ and size $28$ at $(N,D) = (12,7)$, establishing $\DM(13) = 9$, $\DM(14) = 8$, and $M_7(12) \ge 29$, while double-deletion monotonicity settles $\DM(15) = 9$ and $\DM(16) = 8$. Every UNSAT cube across $5 \le N \le 12$ ($164/164$ cubes) is further verified independently in both DRAT and LRAT proof formats using \texttt{drat-trim}~\cite{wetzler2014} and \texttt{lrat-check}~\cite{heule2017}, while the three multi-hour campaigns ($N = 13, 14$ and $M_7(12)$) carry archived CaDiCaL completion certificates and frontier hashes and are supported by the same streaming certification pipeline. Third, across $29 \le N \le 64$, we obtain $38$ strictly nondominated sorting and median networks improving on SorterHunter~\cite{dobbelaere}, each certified across all $2^N$ binary inputs by at least two independent exact verifiers.
 
 \subsection{Related Work}
 \label{sec:related}
@@ -185,7 +185,7 @@ For any comparator network $T$ on $N$ wires, there exist a standard network $T'$
 Proceed from left to right. If the leading comparator $c = \ce{a}{b}$ satisfies $a < b$, retain it and recurse on the remainder. If $a > b$, replace $c$ by $\ce{b}{a}$, conjugate the remaining suffix by the transposition $\tau = (a\ b)$, and compose $\tau$ into the final wire permutation $\pi$. Conjugation by $\tau$ preserves wire disjointness within every layer.
 \end{proof}
 
-Because Lemma~\ref{lem:std-tail} leaves any preceding prefix $A$ untouched, every valid median network $A \cdot T$ induces a standard tail $T'$ of identical depth and size such that $A \cdot T'$ computes the median on the permuted output wire(s). When the full network $A \cdot T'$ is standard, its output positions are uniquely determined.
+Because Lemma~\ref{lem:std-tail} leaves any preceding prefix $A$ untouched, every valid median network $A \cdot T$ induces a standard tail $T'$ of identical depth and size such that $A \cdot T'$ computes the median on the permuted output wire(s). In \texttt{proofs/\allowbreak MedianOptimality.lean}, this left-to-right construction is formalized as \texttt{stdTail} and machine-checked in full for length preservation (\texttt{stdTail\_length}), standardness (\texttt{stdTail\_isStandard}), bijectivity via an explicit two-sided inverse (\texttt{stdTail\_perm\_inv}, \texttt{stdTail\_perm\_bijective}), and exact semantic equivalence (\texttt{stdTail\_equiv}: \texttt{applyNet (stdTail net).1 v ((stdTail net).2 w) = applyNet net v w}). When the full network $A \cdot T'$ is standard, its output positions are uniquely determined.
 
 \begin{lemma}[Output wire pinning]
 \label{lem:pinning}
@@ -322,7 +322,7 @@ $N$ & $\DM$ & Pref./Cubes & Time & Upper $(L,D)$ & $N$ & $\DM$ & Pref./Cubes & T
 \end{table}
 
 \begin{proof}
-For $N \le 4$, the bounds are elementary (Section~\ref{sec:prelim}). For $5 \le N \le 12$, exhaustive two-slice Layer-$2$ subsumption followed by CaDiCaL refutes every surviving prefix at depth $\DM(N)-1$ in at most $9.40\,\mathrm{s}$, while depth $\DM(N)$ yields an explicit verified network (Table~\ref{tab:dm16}).
+For $N \le 4$, the bounds are elementary (Section~\ref{sec:prelim}). For $5 \le N \le 12$, exhaustive two-slice Layer-$2$ subsumption followed by CaDiCaL refutes every surviving prefix at depth $\DM(N)-1$ in at most $9.40\,\mathrm{s}$, and every one of the resulting $164$ UNSAT formulas passes independent DRAT and LRAT proof checking under \texttt{drat-trim}~\cite{wetzler2014} and \texttt{lrat-check}~\cite{heule2017} (Section~\ref{sec:drat-lrat}), while depth $\DM(N)$ yields an explicit verified network (Table~\ref{tab:dm16}).
 
 For $N = 13$ at depth $8$, Layer-$2$ subsumption yields a minimal frontier of $117$ prefixes. Adaptive cube-and-conquer partitions this frontier into $965$ disjoint cubes, all $965$ of which are proved UNSAT by CaDiCaL with no timeouts. Hence $\DM(13) \ge 9$.
 
@@ -383,16 +383,16 @@ Median & 61 & $(323, 20)$ & $(330, 20)$ & $-7$ CEs & Exact $2^{61}$ (Rust + C++1
 \end{table}
 
 \paragraph{Open problems.}
-Three open problems arise directly from these results. First, settling $\DM(17)$ and $\DM(18)$ will determine whether $\DM(2k) = \DM(2k-1) - 1$ persists past $N = 16$ and whether Layer-$3$ subsumption makes $d_{\mathrm{rem}} = 6$ tractable. Second, Theorem~\ref{thm:m12} and our depth-$7$ construction bracket $M_7(12) \in \{29, 30\}$; resolving $L = 29$ appears within reach of sharded cube-and-conquer. Third, pairing per-cube DRAT/LRAT certificates with a verified prefix-frontier generator in Lean~4 would eliminate both the prefix generator and the SAT solver from the trusted computing base.
+Three open problems arise directly from these results. First, settling $\DM(17)$ and $\DM(18)$ will determine whether $\DM(2k) = \DM(2k-1) - 1$ persists past $N = 16$ and whether Layer-$3$ subsumption makes $d_{\mathrm{rem}} = 6$ tractable. Second, Theorem~\ref{thm:m12} and our depth-$7$ construction bracket $M_7(12) \in \{29, 30\}$; resolving $L = 29$ appears within reach of sharded cube-and-conquer. Third, extending our per-cube DRAT/LRAT certification pipeline from $N \le 12$ to the three multi-hour campaigns ($N = 13, 14$ and $M_7(12)$) and pairing it with a verified prefix-frontier generator in Lean~4 would eliminate both the prefix generator and the SAT solver from the trusted computing base across all $N \le 16$.
 
 \section{Formal Verification, Trust Boundary, and Artifacts}
 \label{sec:artifacts}
 
 All Lean~4 proofs, prover sources, certificates, and verified network files are publicly available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). To keep the trusted computing base transparent, our verification splits cleanly into three layers.
 
-First, \texttt{proofs/\allowbreak MedianOptimality.lean} is checked by pure core Lean~4.35.0~\cite{demoura2021} with zero external dependencies, zero \texttt{sorry}, and standard axioms only. Table~\ref{tab:lean} maps the paper's structural reductions to their machine-checked Lean declarations. Specifically, Lean~4 formalizes the core structural symmetry, monotonicity, complement-duality, sorted fixed-point, output-pinning, redundant-edge, single-gate flip-to-swap, size-preserving tail standardization (\texttt{stdTail\_length}, \texttt{stdTail\_isStandard}), channel-permutation, self-dual commutation, and arithmetic double-deletion closure lemmas. Parallel layer-partition preservation in Lemma~\ref{lem:std-tail}, the two-slice equivalence (Proposition~\ref{prop:two-slice}), the backward fan-in bound (Proposition~\ref{prop:lightcone}), and the double-deletion inequality $\DM(N-2) \le \DM(N)$ are proved mathematically in Sections~\ref{sec:intro}--\ref{sec:prover}.
+First, \texttt{proofs/\allowbreak MedianOptimality.lean} is checked by pure core Lean~4.35.0~\cite{demoura2021} with zero external dependencies, zero \texttt{sorry}, and standard axioms only. Table~\ref{tab:lean} maps the paper's structural reductions to their machine-checked Lean declarations. Specifically, Lean~4 formalizes the core structural symmetry, monotonicity, complement-duality, sorted fixed-point, output-pinning, redundant-edge, single-gate flip-to-swap, complete left-to-right tail standardization (\texttt{stdTail\_length}, \texttt{stdTail\_isStandard}, explicit two-sided inverse \texttt{stdTail\_perm\_inv}, bijectivity \texttt{stdTail\_perm\_bijective}, and exact semantic equivalence \texttt{stdTail\_equiv}: \texttt{applyNet (stdTail net).1 v ((stdTail net).2 w) = applyNet net v w}), channel-permutation, self-dual commutation, and arithmetic double-deletion closure lemmas. Parallel layer-partition preservation in Lemma~\ref{lem:std-tail}, the two-slice equivalence (Proposition~\ref{prop:two-slice}), the backward fan-in bound (Proposition~\ref{prop:lightcone}), and the double-deletion inequality $\DM(N-2) \le \DM(N)$ are proved mathematically in Sections~\ref{sec:intro}--\ref{sec:prover}.
 
-Second, the finite lower bounds $\DM(N)$ for $5 \le N \le 14$ and $M_7(12) \ge 29$ (Theorems~\ref{thm:dm16} and~\ref{thm:m12}) are certified by the Rust prefix-subsumption and cube-and-conquer prover in \path{src/prove/median.rs} backed by CaDiCaL~3.1.0~\cite{biere2024}, rather than inside the Lean kernel. Completion certificates and frontier hashes reside in \path{proofs/certificates/}: \path{M13_D8_all_117.done} (\texttt{a1e1438d2fde3adf}), \path{M14_D7_all_94.done} (\texttt{83c1d101eeb5aad7}), and \path{M12_D7_L28_all_668.done} (\texttt{e6f98fe16cf4b861}).
+Second, the finite lower bounds $\DM(N)$ for $5 \le N \le 14$ and $M_7(12) \ge 29$ (Theorems~\ref{thm:dm16} and~\ref{thm:m12}) are produced by the Rust prefix-subsumption and cube-and-conquer prover in \path{src/prove/median.rs} backed by CaDiCaL~3.1.0~\cite{biere2024}, rather than inside the Lean kernel. As detailed in Section~\ref{sec:drat-lrat}, all $164/164$ UNSAT cubes across $5 \le N \le 12$ are independently checked in both DRAT and LRAT formats by \texttt{drat-trim}~\cite{wetzler2014} and \texttt{lrat-check}~\cite{heule2017}, removing the SAT solver from the trusted computing base for those cases. For the three largest multi-hour campaigns ($\DM(13) \ge 9$, $\DM(14) \ge 8$, and $M_7(12) \ge 29$), full UNSAT completions are certified by CaDiCaL~3.1.0 with completion certificates and frontier hashes archived in \path{proofs/certificates/}: \path{M13_D8_all_117.done} (\texttt{a1e1438d2fde3adf}), \path{M14_D7_all_94.done} (\texttt{83c1d101eeb5aad7}), and \path{M12_D7_L28_all_668.done} (\texttt{e6f98fe16cf4b861}).
 
 Third, all upper-bound witnesses are verified independently across all $2^N$ binary inputs: the depth-$8$ networks \path{records/baselines/Med_14_40_8.json} and \path{records/oblivious/Median_16_50_8.json}, together with all $38$ improved networks for $29 \le N \le 64$ in \path{records/world_records/}, are checked by \texttt{sortforge verify median}, the standalone C++17 verifier \path{scripts/verify_exact_median.cpp}, and the CaDiCaL Tseitin SAT checker \path{scripts/verify_sat.py} (continuous-discrete synthesis is in \path{scripts/symsinkhorn_sat.cpp}).
 
@@ -408,7 +408,8 @@ Result in Text & Lean Declaration (\texttt{proofs/MedianOptimality.lean}) & Role
 \midrule
 Lemma~\ref{lem:mono-dual} & \texttt{ce\_monotone}, \texttt{net\_monotone} & Two-slice monotonicity \\
 Lemma~\ref{lem:mono-dual} & \texttt{ce\_comp\_dual}, \texttt{net\_comp\_dual} & Dual prefix subsumption \\
-Lemma~\ref{lem:std-tail} & \texttt{ce\_flip\_eq\_swap}, \texttt{stdTail\_length}, \texttt{stdTail\_isStandard} & Standard tail WLOG \\
+Lemma~\ref{lem:std-tail} & \texttt{ce\_flip\_eq\_swap}, \texttt{stdTail\_length}, \texttt{stdTail\_isStandard} & Standard tail shape \\
+Lemma~\ref{lem:std-tail} & \texttt{stdTail\_perm\_inv}, \texttt{stdTail\_perm\_bijective}, \texttt{stdTail\_equiv} & Bijectivity \& equivalence \\
 Lemma~\ref{lem:pinning} & \texttt{ce\_sorted\_fix}, \texttt{net\_sorted\_fix} & Sorted fixed points \\
 Lemma~\ref{lem:pinning} & \texttt{odd\_median\_wire\_pinned}, \texttt{even\_median\_wires\_pinned} & Output wire pinning \\
 Lemma~\ref{lem:even-dead} & \texttt{even\_last\_layer\_mid\_redundant} & Final-layer dead edge \\
@@ -419,12 +420,47 @@ Theorem~\ref{thm:dm16} & \texttt{dm\_monotonicity\_corollary}, \texttt{dm13\_dm1
 \end{tabular}
 \end{table}
 
+\subsection{Independent DRAT and LRAT Proof Certification}
+\label{sec:drat-lrat}
+
+To separate SAT solving from proof checking, the Rust prover (\path{src/prove/median.rs}) accepts a \texttt{--drat-dir} option that emits one DIMACS \texttt{.cnf} formula and one CaDiCaL~3.1.0 ASCII \texttt{.drat} proof for every UNSAT prefix or cube. The independent harness \path{scripts/certify_median_drat.py} verifies every emitted \texttt{.cnf}/\texttt{.drat} pair in parallel using Marijn Heule's \texttt{drat-trim}~\cite{wetzler2014} (translating DRAT to LRAT via \texttt{-L} and asserting \texttt{s VERIFIED}) followed by \texttt{lrat-check}~\cite{heule2017} (asserting \texttt{VERIFIED} on the linear-time checkable LRAT proof), and computes a deterministic SHA-256 manifest digest over all CNF, DRAT, and LRAT hashes in lexicographic cube order.
+
+Table~\ref{tab:drat} reports the audited results from \path{proofs/certificates/median_drat_lrat_5_12.json} covering all eight depth lower bounds $\DM(5)$ through $\DM(12)$. Every single UNSAT cube ($164/164$, $100\%$) passes both \texttt{drat-trim} and \texttt{lrat-check}, totaling $168.95\,\mathrm{MB}$ ($168{,}954{,}861$ bytes) of DRAT proofs and $270.67\,\mathrm{MB}$ ($270{,}671{,}363$ bytes) of LRAT proofs verified in $38.07\,\mathrm{s}$ wall-clock time ($137.50\,\mathrm{s}$ CPU time). In particular, $\DM(11) \ge 8$ certifies $48/48$ cubes ($155.85\,\mathrm{MB}$ DRAT, $241.24\,\mathrm{MB}$ LRAT) and $\DM(12) \ge 7$ certifies $50/50$ cubes ($12.80\,\mathrm{MB}$ DRAT, $27.29\,\mathrm{MB}$ LRAT).
+
+For the three largest multi-hour campaigns ($\DM(13) \ge 9$, $\DM(14) \ge 8$, and $M_7(12) \ge 29$), the archived completions currently rely on CaDiCaL~3.1.0 UNSAT refutation with frontier hashes recorded in \path{proofs/certificates/}. The harness \path{scripts/certify_median_drat.py} supports the exact same \texttt{--drat-dir}, \texttt{drat-trim}, and \texttt{lrat-check} pipeline for those campaigns (including \texttt{--max-ce}, sharded execution, and streaming per-cube deletion to bound temporary disk usage) without modifying either the prover or the checker.
+
+\begin{table}[t]
+\centering
+\caption{Independent \texttt{drat-trim}~\cite{wetzler2014} and \texttt{lrat-check}~\cite{heule2017} certification across all $164/164$ UNSAT cubes for $\DM(5)$ through $\DM(12)$ (audited archive \texttt{proofs/certificates/median\_drat\_lrat\_5\_12.json}). Sizes use decimal units ($1\,\mathrm{MB} = 10^6\,\mathrm{B}$); the final column gives the $12$-hex-character prefix of each deterministic SHA-256 manifest digest.}
+\label{tab:drat}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+Case & Bound & Cubes & CNF & DRAT & LRAT & Check & Manifest SHA-256 \\
+\midrule
+\texttt{M5\_D4} & $\DM(5) \ge 5$ & $3/3$ & $1.73\,\mathrm{kB}$ & $0.32\,\mathrm{kB}$ & $0.78\,\mathrm{kB}$ & $0.24\,\mathrm{s}$ & \texttt{252b36a15f20} \\
+\texttt{M6\_D3} & $\DM(6) \ge 4$ & $3/3$ & $0.43\,\mathrm{kB}$ & $0.06\,\mathrm{kB}$ & $0.07\,\mathrm{kB}$ & $0.20\,\mathrm{s}$ & \texttt{10992412f5b4} \\
+\texttt{M7\_D5} & $\DM(7) \ge 6$ & $8/8$ & $83.38\,\mathrm{kB}$ & $7.11\,\mathrm{kB}$ & $36.46\,\mathrm{kB}$ & $0.52\,\mathrm{s}$ & \texttt{051777eeb949} \\
+\texttt{M8\_D4} & $\DM(8) \ge 5$ & $9/9$ & $45.18\,\mathrm{kB}$ & $2.26\,\mathrm{kB}$ & $18.23\,\mathrm{kB}$ & $0.61\,\mathrm{s}$ & \texttt{2dedd07cadd1} \\
+\texttt{M9\_D6} & $\DM(9) \ge 7$ & $22/22$ & $1.48\,\mathrm{MB}$ & $0.26\,\mathrm{MB}$ & $1.56\,\mathrm{MB}$ & $1.37\,\mathrm{s}$ & \texttt{9da6dbea7b8b} \\
+\texttt{M10\_D5} & $\DM(10) \ge 6$ & $21/21$ & $1.27\,\mathrm{MB}$ & $0.04\,\mathrm{MB}$ & $0.53\,\mathrm{MB}$ & $1.23\,\mathrm{s}$ & \texttt{cf9184dae781} \\
+\texttt{M11\_D7} & $\DM(11) \ge 8$ & $48/48$ & $18.58\,\mathrm{MB}$ & $155.85\,\mathrm{MB}$ & $241.24\,\mathrm{MB}$ & $28.09\,\mathrm{s}$ & \texttt{a5bf6619c245} \\
+\texttt{M12\_D6} & $\DM(12) \ge 7$ & $50/50$ & $20.47\,\mathrm{MB}$ & $12.80\,\mathrm{MB}$ & $27.29\,\mathrm{MB}$ & $5.81\,\mathrm{s}$ & \texttt{356124e7f23e} \\
+\midrule
+\textbf{Total} & $5 \le N \le 12$ & $\mathbf{164/164}$ & $\mathbf{41.94\,\mathrm{MB}}$ & $\mathbf{168.95\,\mathrm{MB}}$ & $\mathbf{270.67\,\mathrm{MB}}$ & $\mathbf{38.07\,\mathrm{s}}$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Key reproduction commands:
 \par\smallskip\noindent\begin{minipage}{\linewidth}
 {\footnotesize
 \begin{verbatim}
 lean proofs/MedianOptimality.lean
 ./scripts/build-cadical.sh && cargo build --release
+python3 scripts/certify_median_drat.py --out /tmp/drat_5_12.json \
+  5:4 6:3 7:5 8:4 9:6 10:5 11:7 12:6
 ./target/release/sortforge prove-depth median 14 7 --threads 4 --timeout 30
 ./target/release/sortforge prove-depth median 13 8 --threads 4 --timeout 30
 g++ -O3 -std=c++17 scripts/verify_exact_median.cpp -o /tmp/verify_exact_median
@@ -436,15 +472,15 @@ for f in records/world_records/Sort_*.json; do \
 \end{minipage}\par\smallskip
 
 \paragraph{Use of AI.}
-AI coding and reasoning assistants were used during this project for search heuristics, solver engineering, Lean tactic development, and manuscript drafting. No mathematical claim relies on AI output: the structural reduction lemmas are machine-checked by the Lean~4.35.0 kernel, the finite depth and size lower bounds are established by exhaustive CaDiCaL UNSAT refutation across the minimal prefix frontier, and every network is verified across all $2^N$ binary inputs by independent exact verifiers.
+AI coding and reasoning assistants were used during this project for search heuristics, solver engineering, Lean tactic development, and manuscript drafting. No mathematical claim relies on AI output: the structural reduction lemmas are machine-checked by the Lean~4.35.0 kernel, every UNSAT cube for $5 \le N \le 12$ is independently checked by \texttt{drat-trim} and \texttt{lrat-check}, the larger depth and size lower bounds are established by exhaustive CaDiCaL UNSAT refutation across the minimal prefix frontier, and every network is verified across all $2^N$ binary inputs by independent exact verifiers.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have determined the exact minimum parallel depth $\DM(N)$ of median selection networks for all $N \le 16$, yielding the sequence $0, 0, 3, 2, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 9, 8$ and confirming that the elementary odd-even bound $\DM(2k-1) \le \DM(2k) + 1$ is tight for every $2 \le k \le 8$. Separating the structural symmetry, pinning, and standardization reductions in pure core Lean~4.35.0 from two-slice prefix subsumption, channel-permutation window compression, dynamic backward-cone pruning, one-sided propagation, and adaptive cube-and-conquer in CaDiCaL~3.1.0 makes both $\DM(13) = 9$ and $\DM(14) = 8$ tractable while also proving $M_7(12) \ge 29$, and double-deletion monotonicity closes $\DM(15) = 9$ and $\DM(16) = 8$. Together with $38$ strictly nondominated sorting and median networks for $29 \le N \le 64$, these results establish a verified baseline for extending exact median optimality to $N \ge 17$, closing $M_7(12) \in \{29, 30\}$, and lifting SAT refutation certificates into an end-to-end formally verified pipeline.
+We have determined the exact minimum parallel depth $\DM(N)$ of median selection networks for all $N \le 16$, yielding the sequence $0, 0, 3, 2, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 9, 8$ and confirming that the elementary odd-even bound $\DM(2k-1) \le \DM(2k) + 1$ is tight for every $2 \le k \le 8$. Separating the structural symmetry, pinning, and complete tail standardization reductions (including bijectivity and exact semantic equivalence) in pure core Lean~4.35.0 from two-slice prefix subsumption, channel-permutation window compression, dynamic backward-cone pruning, one-sided propagation, and adaptive cube-and-conquer in CaDiCaL~3.1.0 makes both $\DM(13) = 9$ and $\DM(14) = 8$ tractable while also proving $M_7(12) \ge 29$, and double-deletion monotonicity closes $\DM(15) = 9$ and $\DM(16) = 8$. Independent \texttt{drat-trim} and \texttt{lrat-check} verification certifies all $164/164$ UNSAT cubes across $5 \le N \le 12$ ($168.95\,\mathrm{MB}$ DRAT, $270.67\,\mathrm{MB}$ LRAT), while providing the same streaming certification harness for larger campaigns. Together with $38$ strictly nondominated sorting and median networks for $29 \le N \le 64$, these results establish a verified baseline for extending exact median optimality to $N \ge 17$, closing $M_7(12) \in \{29, 30\}$, and lifting SAT refutation certificates into an end-to-end formally verified pipeline.
 
 {\small
-\begin{thebibliography}{10}
+\begin{thebibliography}{11}
 \setlength{\itemsep}{2pt}
 
 \bibitem{biere2024}
@@ -482,6 +518,11 @@ B.~Dobbelaere.
 \newblock SorterHunter: Evolutionary search for optimal sorting and selection networks.
 \newblock Public archive at \url{https://github.com/bertdobbelaere/SorterHunter}.
 
+\bibitem{heule2017}
+M.~J.~H. Heule, W.~A. Hunt~Jr., M.~Kaufmann, and N.~D. Wetzler.
+\newblock Efficient, verified checking of propositional proofs.
+\newblock In \emph{Interactive Theorem Proving (ITP 2017)}, LNCS 10499, pp.~269--284, Springer, 2017.
+
 \bibitem{knuth1998}
 D.~E. Knuth.
 \newblock \emph{The Art of Computer Programming, Volume 3: Sorting and Searching}, 2nd edition, Section~5.3.4.
@@ -491,6 +532,11 @@ D.~E. Knuth.
 I.~Parberry.
 \newblock A computer-assisted optimal depth lower bound for nine-input sorting networks.
 \newblock \emph{Mathematical Systems Theory}, 24(1):101--116, 1991.
+
+\bibitem{wetzler2014}
+N.~Wetzler, M.~J.~H. Heule, and W.~A. Hunt~Jr.
+\newblock DRAT-trim: Efficient checking and trimming using expressive clausal proofs.
+\newblock In \emph{Theory and Applications of Satisfiability Testing (SAT 2014)}, LNCS 8561, pp.~422--429, Springer, 2014.
 
 \end{thebibliography}
 }

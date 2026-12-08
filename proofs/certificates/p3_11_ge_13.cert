@@ -1,0 +1,10481 @@
+CERT_P3 11 12 4 8 zero_slop 0 1
+SHAPE ((((LL)(LL))((LL)(LL)))((LL)L))
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 CLEAN_KRAFT
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0 DFS_UNSAT 9,6,2,5,0,1,3,4,7,8,10
+B
+N
+B
+N
+B
+B
+N
+N
+P 4 6
+E
+B
+B
+N
+B
+N
+N
+P 2 3
+E
+B
+N
+B
+N
+B
+N
+P 6 7
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+N
+B
+B
+N
+N
+P 2 3
+E
+B
+B
+N
+B
+N
+P 6 7
+E
+P 4 5
+E
+N
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+P 2 3
+E
+N
+B
+N
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+E
+P 4 6
+E
+N
+B
+N
+B
+B
+N
+N
+P 2 3
+E
+B
+B
+N
+B
+N
+P 6 7
+E
+P 4 5
+E
+N
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+P 2 3
+E
+N
+B
+N
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+E
+N
+P 4 6
+E
+P 0 2
+E
+N
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,6,2,5,0,1,3,4,7,8,10
+B
+N
+B
+N
+B
+N
+B
+N
+N
+P 4 6
+E
+N
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 6,9,2,5,0,1,3,4,8,7,10
+B
+N
+B
+N
+B
+N
+B
+N
+P 4 6
+P 4 6
+E
+P 0 2
+P 0 2
+E
+E
+B
+B
+N
+B
+N
+N
+P 4 6
+E
+N
+P 0 2
+E
+B
+N
+B
+N
+B
+B
+N
+P 2 3
+P 2 3
+E
+B
+B
+N
+P 4 5
+P 4 5
+E
+N
+P 2 3
+P 2 3
+E
+N
+P 0 1
+P 0 1
+E
+P 4 6
+P 4 6
+E
+B
+B
+B
+N
+P 2 3
+P 2 3
+E
+B
+B
+N
+P 4 5
+P 4 5
+E
+N
+P 2 3
+P 2 3
+E
+N
+P 0 1
+P 0 1
+E
+B
+B
+N
+P 2 3
+P 2 3
+E
+B
+B
+N
+P 4 5
+P 4 5
+E
+B
+B
+N
+P 6 7
+P 6 7
+E
+N
+P 4 5
+P 4 5
+E
+N
+P 2 3
+P 2 3
+E
+B
+B
+B
+N
+P 6 7
+P 6 7
+E
+N
+P 4 5
+P 4 5
+E
+B
+B
+N
+P 6 7
+P 6 7
+E
+B
+B
+E
+N
+P 6 7
+P 6 7
+E
+N
+P 4 5
+P 4 5
+E
+N
+P 2 3
+P 2 3
+E
+N
+P 0 1
+P 0 1
+E
+P 4 6
+P 4 6
+E
+P 0 2
+P 0 2
+E
+E
+B
+N
+P 0 4
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0 DFS_UNSAT 9,6,2,5,8,0,1,3,4,7,10,11
+B
+B
+N
+B
+N
+N
+B
+N
+N
+E
+E
+E
+B
+B
+P 0 2
+N
+B
+P 4 6
+N
+P 4 6
+E
+P 0 2
+E
+B
+B
+P 4 6
+N
+B
+N
+B
+N
+P 0 1
+N
+P 0 1
+E
+B
+N
+P 0 1
+B
+N
+P 2 3
+P 2 3
+E
+P 0 1
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+N
+N
+P 2 3
+E
+P 0 1
+N
+B
+N
+P 2 3
+N
+P 2 3
+E
+P 0 1
+E
+B
+B
+N
+B
+N
+B
+N
+P 6 7
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+B
+N
+P 2 3
+N
+P 2 3
+E
+B
+B
+N
+B
+N
+P 6 7
+E
+P 4 5
+E
+P 2 3
+N
+B
+B
+N
+P 6 7
+E
+P 4 5
+B
+N
+P 6 7
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+B
+B
+B
+N
+P 4 5
+E
+B
+N
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+B
+B
+N
+P 4 5
+E
+P 2 3
+B
+N
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+N
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+P 2 3
+B
+N
+P 4 5
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+P 6 7
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+E
+P 4 6
+B
+N
+E
+B
+B
+B
+N
+N
+P 2 3
+E
+P 0 1
+N
+B
+N
+P 2 3
+N
+P 2 3
+E
+P 0 1
+E
+B
+N
+B
+N
+N
+P 2 3
+E
+N
+P 0 1
+E
+B
+B
+N
+P 2 3
+N
+P 2 3
+E
+B
+B
+B
+N
+P 6 7
+E
+P 4 5
+B
+N
+P 6 7
+E
+P 4 5
+E
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+P 2 3
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+P 2 3
+E
+B
+N
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+B
+N
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+E
+B
+B
+B
+N
+P 4 5
+E
+P 2 3
+B
+N
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+P 6 7
+E
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+P 2 3
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+P 6 7
+E
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+N
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+B
+N
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+B
+B
+N
+P 4 5
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+P 6 7
+E
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+P 4 5
+E
+B
+N
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+P 2 3
+P 2 3
+E
+P 0 1
+E
+E
+P 4 6
+E
+P 0 2
+B
+N
+B
+N
+E
+P 4 6
+E
+B
+B
+N
+B
+N
+P 0 1
+N
+P 0 1
+E
+B
+N
+P 0 1
+B
+N
+P 2 3
+P 2 3
+E
+P 0 1
+E
+E
+B
+B
+B
+N
+N
+P 2 3
+E
+P 0 1
+N
+B
+N
+P 2 3
+N
+P 2 3
+E
+P 0 1
+E
+B
+N
+B
+N
+N
+P 2 3
+E
+N
+P 0 1
+E
+B
+B
+N
+P 2 3
+N
+P 2 3
+E
+B
+B
+B
+N
+P 6 7
+E
+P 4 5
+B
+N
+P 6 7
+E
+P 4 5
+E
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+P 2 3
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+P 2 3
+E
+B
+N
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+B
+N
+B
+B
+N
+P 6 7
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+E
+B
+B
+B
+N
+P 4 5
+E
+P 2 3
+B
+N
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+P 6 7
+E
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+P 2 3
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+P 6 7
+E
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+N
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+B
+N
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+B
+B
+N
+P 4 5
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+P 6 7
+E
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+P 4 5
+E
+B
+N
+B
+B
+B
+B
+LC 8 9
+E
+E
+B
+B
+LK
+E
+B
+LC 8 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 6 7
+E
+P 4 5
+E
+P 2 3
+P 2 3
+E
+P 0 1
+E
+E
+P 4 6
+B
+N
+B
+N
+B
+N
+N
+P 2 3
+E
+N
+P 0 1
+E
+E
+P 4 6
+E
+P 0 2
+E
+B
+N
+B
+N
+B
+N
+E
+P 4 6
+E
+B
+B
+N
+E
+B
+N
+B
+N
+B
+N
+N
+P 2 3
+E
+N
+P 0 1
+E
+E
+P 4 6
+E
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,6,2,5,8,0,1,3,4,7,10,11
+B
+N
+B
+N
+B
+B
+N
+P 4 6
+N
+P 4 6
+E
+B
+B
+E
+B
+N
+E
+P 4 6
+B
+N
+E
+P 4 6
+E
+B
+N
+B
+N
+E
+N
+P 4 6
+E
+P 0 2
+B
+N
+B
+N
+E
+N
+P 4 6
+E
+P 0 2
+E
+P 0 4
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,6,2,5,8,0,1,3,4,7,10,11
+B
+N
+B
+N
+B
+B
+P 4 6
+N
+P 4 6
+E
+B
+B
+E
+P 4 6
+B
+N
+E
+P 4 6
+E
+P 0 2
+B
+N
+B
+N
+E
+P 4 6
+E
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,6,8,2,5,0,1,3,4,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+B
+P 4 6
+N
+P 4 6
+E
+P 0 2
+B
+P 4 6
+N
+P 4 6
+E
+P 0 2
+E
+E
+P 0 4
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,6,2,5,0,1,3,4,7,8,10
+B
+N
+B
+N
+B
+N
+B
+N
+P 4 6
+E
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,6,2,5,8,0,1,3,4,7,10,11
+B
+N
+B
+N
+B
+B
+P 4 6
+N
+P 4 6
+E
+B
+B
+E
+P 4 6
+B
+N
+E
+P 4 6
+E
+P 0 2
+B
+N
+B
+N
+E
+P 4 6
+E
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,6,8,2,5,0,1,3,4,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+N
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,6,2,5,7,0,1,3,4,8,10,11
+B
+N
+B
+N
+B
+N
+B
+N
+P 4 6
+P 4 6
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,6,2,5,7,8,0,1,3,4,10,11,12
+B
+N
+B
+B
+P 0 2
+P 0 2
+N
+P 0 2
+E
+B
+B
+P 4 6
+P 4 6
+N
+P 4 6
+E
+B
+B
+N
+B
+E
+B
+E
+E
+P 4 6
+P 4 6
+B
+N
+E
+P 4 6
+E
+P 0 2
+P 0 2
+B
+N
+B
+N
+E
+P 4 6
+P 4 6
+E
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,1,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,6,8,2,5,7,0,1,3,4,10,11,12,13
+B
+B
+N
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+N
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SHAPE ((((LL)(LL))((LL)L))(((LL)L)L))
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 CLEAN_KRAFT
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,8,0,1,3,4,6,7,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+N
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,0,1,3,4,6,7,10,11
+B
+N
+B
+N
+B
+B
+P 0 2
+N
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,7,0,1,3,4,6,8,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,7,8,0,1,3,4,6,10,11
+B
+N
+B
+N
+B
+B
+N
+B
+E
+B
+E
+E
+B
+B
+E
+B
+P 7 9
+E
+B
+P 7 9
+E
+B
+P 7 9
+E
+E
+P 0 2
+B
+N
+B
+N
+E
+E
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,7,0,1,3,4,6,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+N
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,4,0,1,3,6,7,8,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,4,8,0,1,3,6,7,10,11
+B
+N
+B
+B
+N
+P 0 2
+N
+P 0 2
+E
+B
+B
+N
+P 4 6
+E
+B
+B
+P 7 10
+E
+B
+N
+E
+P 4 6
+E
+P 0 2
+P 0 2
+B
+N
+B
+N
+P 7 10
+E
+E
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,0,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,4,0,1,3,6,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+B
+P 4 6
+E
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,4,7,0,1,3,6,8,10,11
+B
+N
+B
+B
+N
+P 0 2
+P 0 2
+E
+B
+B
+P 4 6
+E
+B
+B
+P 7 9
+E
+P 4 6
+E
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,4,7,8,0,1,3,6,10,11,12
+B
+B
+N
+E
+B
+B
+B
+P 4 6
+N
+P 4 6
+E
+P 0 2
+P 0 2
+B
+P 4 6
+E
+P 0 2
+E
+B
+B
+P 4 6
+B
+P 7 9
+E
+P 4 6
+E
+B
+B
+P 7 9
+B
+P 7 9
+E
+B
+P 7 9
+E
+B
+P 7 9
+E
+E
+P 4 6
+B
+B
+E
+P 7 9
+E
+P 4 6
+E
+P 0 2
+P 0 2
+P 0 2
+B
+B
+P 7 9
+E
+B
+B
+P 7 10
+E
+P 7 9
+E
+P 4 6
+E
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,1,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,4,7,0,1,3,6,10,11,12,13
+B
+B
+B
+E
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+B
+P 4 6
+P 4 6
+E
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SHAPE ((((LL)(LL))((LL)L))((LL)(LL)))
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 SEALED_VAULT
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0 DFS_UNSAT 9,5,2,8,0,1,3,4,6,7,10
+B
+N
+B
+B
+N
+N
+P 0 2
+E
+B
+B
+N
+N
+B
+N
+B
+N
+N
+P 2 3
+E
+P 0 1
+E
+B
+N
+B
+N
+B
+N
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+E
+B
+B
+N
+B
+N
+N
+P 2 3
+E
+B
+N
+B
+N
+B
+N
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+N
+B
+B
+N
+N
+P 2 3
+E
+B
+B
+N
+B
+N
+P 4 6
+E
+P 4 5
+E
+N
+B
+B
+N
+P 4 6
+E
+N
+P 4 5
+E
+P 2 3
+E
+N
+B
+N
+B
+B
+N
+P 4 6
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+E
+B
+B
+N
+B
+N
+B
+N
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+N
+P 4 6
+E
+B
+N
+B
+N
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+B
+N
+P 4 6
+E
+N
+P 4 5
+E
+B
+B
+N
+B
+N
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 4 6
+E
+N
+B
+B
+N
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+E
+E
+N
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+B
+N
+B
+B
+N
+P 4 6
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+B
+B
+N
+B
+N
+P 4 6
+E
+P 4 5
+E
+B
+B
+N
+B
+N
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 4 6
+E
+N
+B
+B
+N
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+E
+E
+N
+P 4 6
+E
+P 4 5
+E
+N
+B
+B
+N
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+E
+E
+N
+P 4 6
+E
+N
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+B
+B
+B
+N
+P 4 5
+E
+B
+N
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 9
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+B
+B
+N
+P 4 5
+E
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+N
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+B
+B
+N
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 9
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+N
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 9
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LC 7 9
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+E
+N
+B
+N
+B
+B
+N
+N
+P 2 3
+E
+B
+B
+N
+B
+N
+P 4 6
+E
+P 4 5
+E
+N
+B
+B
+N
+P 4 6
+E
+N
+P 4 5
+E
+P 2 3
+E
+N
+B
+N
+B
+B
+N
+P 4 6
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+E
+N
+B
+N
+B
+N
+B
+B
+N
+P 4 6
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+B
+B
+B
+N
+P 4 6
+E
+N
+P 4 5
+E
+B
+B
+N
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+E
+E
+N
+P 4 6
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+N
+P 0 1
+E
+B
+N
+B
+B
+N
+P 4 5
+E
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+N
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+B
+B
+LC 7 8
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 9
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LC 7 9
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LC 7 9
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+B
+N
+B
+N
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+B
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+P 4 6
+E
+B
+B
+N
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LC 7 9
+E
+B
+LK
+E
+E
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+P 4 6
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+E
+P 0 2
+E
+N
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,5,2,8,0,1,3,4,7,6,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+N
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0 DFS_UNSAT 9,5,8,2,0,1,3,4,6,7,10,11
+B
+N
+B
+N
+B
+B
+N
+P 0 2
+N
+P 0 2
+E
+E
+P 0 4
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,8,0,1,3,4,7,6,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0 DFS_UNSAT 9,5,8,2,0,1,3,4,6,7,10,11
+B
+N
+B
+N
+B
+B
+P 0 2
+N
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,7,8,0,1,3,4,6,10,11
+B
+N
+B
+N
+B
+N
+B
+N
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0 DFS_UNSAT 9,5,8,2,7,0,1,3,4,6,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+N
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,0,1,3,4,6,7,10,11
+B
+N
+B
+N
+B
+N
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,7,0,1,3,4,6,10,11,12
+B
+N
+B
+N
+B
+N
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,6,7,0,1,3,4,10,11,12,13
+B
+N
+B
+N
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 5,9,2,4,0,1,3,8,6,7,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+N
+P 0 2
+E
+E
+B
+B
+N
+B
+N
+E
+P 0 2
+P 0 2
+E
+B
+N
+B
+N
+B
+N
+B
+N
+N
+P 2 3
+P 2 3
+E
+N
+P 0 1
+P 0 1
+E
+E
+B
+B
+N
+B
+N
+N
+P 2 3
+P 2 3
+E
+N
+P 0 1
+P 0 1
+E
+B
+N
+B
+N
+B
+B
+P 7 9
+P 7 9
+E
+N
+P 4 5
+P 4 5
+P 4 5
+E
+N
+P 2 3
+P 2 3
+E
+B
+B
+B
+P 7 9
+P 7 9
+E
+N
+P 4 5
+P 4 5
+P 4 5
+E
+B
+B
+P 7 9
+P 7 9
+E
+B
+B
+N
+P 7 8
+P 7 8
+E
+P 7 9
+P 7 9
+E
+B
+N
+B
+N
+B
+B
+LV
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+E
+B
+N
+B
+N
+B
+N
+B
+B
+LV
+E
+E
+E
+E
+E
+P 2 3
+P 2 3
+E
+B
+N
+N
+B
+N
+B
+N
+B
+N
+B
+B
+LV
+E
+E
+E
+E
+E
+E
+P 0 1
+P 0 1
+E
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0 DFS_UNSAT 9,5,2,4,8,0,1,3,6,7,10,11
+B
+B
+N
+B
+P 0 2
+P 0 2
+N
+B
+N
+E
+E
+E
+B
+B
+B
+N
+N
+P 4 6
+E
+P 0 2
+N
+B
+N
+P 4 6
+E
+P 0 2
+E
+B
+B
+N
+B
+P 7 9
+N
+B
+N
+P 0 1
+P 0 1
+N
+P 0 1
+E
+B
+B
+N
+P 2 3
+E
+P 0 1
+P 0 1
+B
+N
+P 2 3
+P 2 3
+P 2 3
+E
+P 0 1
+E
+E
+P 4 6
+E
+B
+B
+P 7 9
+N
+B
+B
+N
+B
+N
+P 4 5
+E
+P 2 3
+E
+P 0 1
+P 0 1
+N
+B
+B
+N
+P 4 5
+E
+P 2 3
+P 2 3
+N
+P 2 3
+E
+P 0 1
+E
+B
+B
+B
+N
+P 4 5
+E
+B
+N
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+P 0 1
+B
+B
+N
+P 4 5
+E
+P 2 3
+P 2 3
+N
+P 2 3
+E
+B
+B
+N
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+P 2 3
+N
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+B
+N
+P 7 8
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+B
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+E
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+P 0 1
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+P 2 3
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+P 2 3
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 7 8
+B
+B
+B
+LC 7 8
+E
+E
+P 9 10
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+P 9 10
+B
+B
+LC 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+E
+E
+B
+N
+P 7 9
+E
+B
+B
+B
+N
+B
+N
+P 4 5
+E
+P 2 3
+E
+P 0 1
+P 0 1
+N
+B
+B
+N
+P 4 5
+E
+P 2 3
+P 2 3
+N
+P 2 3
+E
+P 0 1
+E
+P 7 9
+B
+N
+B
+N
+N
+P 2 3
+P 2 3
+E
+N
+P 0 1
+P 0 1
+E
+B
+B
+B
+N
+P 4 5
+E
+P 2 3
+P 2 3
+N
+P 2 3
+E
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+B
+N
+P 7 8
+E
+P 4 5
+E
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+N
+P 4 5
+E
+P 2 3
+P 2 3
+B
+B
+N
+P 7 8
+E
+N
+P 4 5
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+N
+P 4 5
+E
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+P 0 1
+B
+N
+B
+B
+N
+P 7 8
+E
+N
+P 4 5
+P 4 5
+P 4 5
+E
+N
+P 2 3
+P 2 3
+E
+P 0 1
+E
+B
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+P 2 3
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 7 8
+B
+B
+B
+LC 7 8
+E
+E
+P 9 10
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+P 9 10
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+P 2 3
+B
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 7 8
+B
+B
+B
+LC 7 8
+E
+E
+P 9 10
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+P 9 10
+B
+B
+LC 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+P 0 1
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 7 8
+B
+B
+B
+LC 7 8
+E
+E
+P 9 10
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+P 9 10
+B
+B
+LC 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+P 2 3
+P 2 3
+E
+P 0 1
+E
+E
+P 4 6
+E
+P 0 2
+P 0 2
+B
+N
+B
+N
+P 7 9
+E
+E
+B
+B
+P 7 9
+N
+B
+N
+P 0 1
+P 0 1
+N
+P 0 1
+E
+B
+B
+N
+P 2 3
+E
+P 0 1
+P 0 1
+B
+N
+P 2 3
+P 2 3
+P 2 3
+E
+P 0 1
+E
+E
+B
+B
+B
+N
+B
+N
+P 4 5
+E
+P 2 3
+E
+P 0 1
+P 0 1
+N
+B
+B
+N
+P 4 5
+E
+P 2 3
+P 2 3
+N
+P 2 3
+E
+P 0 1
+E
+P 7 9
+B
+N
+B
+N
+N
+P 2 3
+P 2 3
+E
+N
+P 0 1
+P 0 1
+E
+B
+B
+B
+N
+P 4 5
+E
+P 2 3
+P 2 3
+N
+P 2 3
+E
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+B
+N
+P 7 8
+E
+P 4 5
+E
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+N
+P 4 5
+E
+P 2 3
+P 2 3
+B
+B
+N
+P 7 8
+E
+N
+P 4 5
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+N
+P 4 5
+E
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+N
+P 4 5
+E
+N
+P 2 3
+E
+P 0 1
+P 0 1
+B
+N
+B
+B
+N
+P 7 8
+E
+N
+P 4 5
+P 4 5
+P 4 5
+E
+N
+P 2 3
+P 2 3
+E
+P 0 1
+E
+B
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+P 2 3
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 7 8
+B
+B
+B
+LC 7 8
+E
+E
+P 9 10
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+P 9 10
+B
+B
+LC 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+P 2 3
+B
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 7 8
+B
+B
+B
+LC 7 8
+E
+E
+P 9 10
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+P 9 10
+B
+B
+LC 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+P 2 3
+E
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+E
+P 0 1
+P 0 1
+B
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+B
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+P 7 8
+B
+B
+B
+LC 7 8
+E
+E
+P 9 10
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+P 9 10
+B
+B
+LC 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+P 4 5
+P 4 5
+P 4 5
+E
+B
+B
+N
+B
+B
+B
+LC 7 8
+E
+E
+E
+E
+B
+B
+B
+B
+LC 7 9
+E
+E
+B
+B
+LK
+E
+B
+LC 7 9
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+E
+B
+B
+B
+LC 7 8
+E
+E
+E
+B
+B
+B
+LK
+E
+B
+LC 7 8
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+B
+LK
+E
+E
+B
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LC 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+B
+LK
+P 7 8
+P 7 8
+P 7 8
+P 7 8
+E
+E
+E
+E
+P 4 5
+E
+P 2 3
+P 2 3
+P 2 3
+E
+P 0 1
+E
+E
+B
+N
+B
+N
+B
+N
+N
+P 2 3
+P 2 3
+E
+N
+P 0 1
+P 0 1
+E
+P 7 9
+E
+P 4 6
+E
+P 0 2
+E
+B
+N
+B
+N
+B
+N
+P 7 9
+E
+E
+B
+B
+N
+P 7 9
+E
+B
+N
+B
+N
+B
+N
+N
+P 2 3
+P 2 3
+E
+N
+P 0 1
+P 0 1
+E
+P 7 9
+E
+E
+P 0 2
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,5,2,4,8,0,1,3,7,6,10,11
+B
+N
+B
+B
+N
+P 0 2
+N
+P 0 2
+E
+B
+B
+N
+P 4 6
+E
+B
+B
+P 7 9
+E
+B
+N
+E
+P 4 6
+E
+P 0 2
+P 0 2
+B
+N
+B
+N
+P 7 9
+E
+E
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0 DFS_UNSAT 9,5,8,2,4,0,1,3,6,7,10,11,12
+B
+B
+N
+N
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+B
+N
+P 4 6
+E
+P 0 2
+B
+N
+P 4 6
+E
+P 0 2
+E
+E
+P 0 4
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,4,8,0,1,3,7,6,10,11
+B
+N
+B
+N
+B
+B
+P 4 6
+E
+B
+B
+P 7 10
+E
+P 4 6
+E
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,0,0 DFS_UNSAT 9,5,8,2,4,0,1,3,6,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+B
+P 4 6
+E
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,2,4,7,8,0,1,3,6,10,11,12
+B
+N
+B
+B
+N
+P 0 2
+P 0 2
+P 0 2
+E
+B
+B
+P 4 6
+P 4 6
+E
+B
+B
+P 9 10
+E
+P 4 6
+P 4 6
+E
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,1,0,0,0 DFS_UNSAT 9,5,8,2,4,7,0,1,3,6,10,11,12,13
+B
+B
+B
+E
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+B
+P 4 6
+P 4 6
+E
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,4,0,1,3,6,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,4,7,0,1,3,6,10,11,12,13
+B
+B
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,5,8,2,4,6,7,0,1,3,10,11,12,13,14
+B
+B
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SHAPE ((((LL)(LL))(LL))(((LL)(LL))L))
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 CLEAN_KRAFT
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0 DFS_UNSAT 9,4,2,7,0,1,3,5,6,8,10
+B
+N
+B
+N
+B
+N
+B
+N
+N
+P 6 8
+E
+N
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,2,4,7,8,0,1,5,6,3,10
+B
+N
+B
+N
+B
+N
+B
+N
+N
+B
+P 6 8
+E
+B
+P 6 8
+E
+E
+N
+P 0 4
+E
+B
+B
+N
+N
+B
+P 6 8
+E
+B
+P 6 8
+E
+E
+B
+N
+B
+B
+N
+N
+P 0 1
+E
+E
+N
+B
+P 6 8
+P 6 8
+E
+B
+P 6 8
+P 6 8
+E
+E
+N
+P 0 4
+E
+N
+P 0 2
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0 DFS_UNSAT 9,4,2,7,8,0,1,3,5,6,10,11
+B
+B
+N
+E
+B
+B
+N
+P 0 2
+N
+B
+N
+B
+P 6 8
+E
+B
+P 6 8
+E
+P 6 8
+E
+P 0 2
+E
+B
+B
+N
+B
+P 6 8
+P 6 8
+E
+B
+P 6 8
+P 6 8
+E
+N
+P 6 8
+E
+B
+B
+B
+N
+N
+P 0 1
+E
+P 6 10
+E
+B
+P 6 8
+P 6 8
+P 6 8
+E
+B
+P 6 8
+P 6 8
+P 6 8
+E
+B
+P 6 8
+P 6 8
+P 6 8
+E
+B
+B
+N
+N
+P 0 1
+E
+E
+P 6 8
+E
+B
+N
+B
+B
+N
+N
+P 0 1
+P 0 1
+E
+N
+P 6 10
+E
+N
+P 6 8
+E
+P 0 2
+B
+N
+B
+B
+N
+N
+P 0 1
+E
+E
+N
+B
+P 6 8
+P 6 8
+E
+B
+P 6 8
+P 6 8
+E
+E
+P 0 2
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,4,7,0,1,5,6,3,10,11
+B
+N
+B
+N
+B
+B
+P 0 4
+N
+P 0 4
+E
+B
+B
+P 6 8
+P 6 8
+N
+P 6 8
+P 6 8
+E
+P 0 4
+B
+N
+P 6 8
+P 6 8
+E
+P 0 4
+E
+P 0 2
+B
+N
+B
+N
+P 6 8
+P 6 8
+E
+P 0 4
+E
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,2,0,0,0,1,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,7,0,1,3,5,6,10,11,12
+B
+B
+N
+E
+B
+B
+P 6 10
+E
+B
+B
+P 0 2
+B
+P 6 8
+P 6 8
+N
+P 6 8
+E
+P 0 2
+B
+P 6 8
+P 6 8
+N
+P 6 8
+P 6 8
+E
+P 0 2
+P 0 2
+E
+P 6 10
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,2,7,0,1,3,5,6,8,10
+B
+N
+B
+N
+B
+N
+B
+N
+P 6 8
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,2,7,8,0,1,3,5,6,10,11
+B
+N
+B
+B
+N
+P 0 2
+N
+P 0 2
+E
+B
+B
+P 6 8
+N
+B
+P 6 8
+E
+B
+P 6 8
+E
+E
+B
+B
+P 6 10
+E
+P 6 8
+B
+P 6 8
+P 6 8
+E
+B
+P 6 8
+P 6 8
+E
+B
+P 6 8
+P 6 8
+E
+E
+P 0 2
+P 0 2
+B
+N
+B
+N
+P 6 10
+E
+P 6 8
+E
+P 0 2
+E
+P 0 5
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,7,0,1,3,5,6,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+B
+P 6 8
+P 6 8
+P 6 8
+E
+P 0 2
+E
+E
+P 0 5
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,2,3,7,0,1,5,6,8,10,11
+B
+N
+B
+N
+B
+N
+B
+N
+E
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,2,3,7,8,0,1,5,6,10,11,12
+B
+B
+N
+E
+B
+B
+B
+N
+P 4 5
+E
+P 0 2
+B
+N
+P 4 5
+E
+P 0 2
+N
+P 0 2
+E
+B
+B
+N
+P 4 5
+E
+B
+B
+P 6 8
+P 6 8
+N
+B
+P 6 8
+P 6 8
+E
+B
+P 6 8
+P 6 8
+E
+E
+B
+N
+P 6 8
+P 6 8
+E
+P 4 5
+E
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+B
+N
+B
+N
+P 6 8
+P 6 8
+E
+E
+P 0 2
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,3,7,0,1,5,6,10,11,12,13
+B
+B
+N
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+B
+P 4 5
+E
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SHAPE ((((LL)(LL))L)(((LL)L)((LL)L)))
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 CLEAN_KRAFT
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,7,0,1,3,4,5,6,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,5,7,0,1,3,4,6,10,11
+B
+N
+B
+N
+B
+N
+B
+B
+P 8 10
+P 8 10
+E
+P 5 7
+P 5 7
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,3,0,1,4,5,6,7,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+N
+B
+P 0 2
+P 0 2
+E
+B
+P 0 2
+P 0 2
+E
+E
+P 5 8
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,3,7,0,1,4,5,6,10,11
+B
+N
+B
+B
+N
+B
+P 0 2
+E
+B
+P 0 2
+E
+P 0 2
+E
+B
+B
+P 0 4
+E
+B
+B
+N
+P 8 10
+E
+P 0 4
+E
+B
+N
+P 0 2
+P 0 2
+E
+B
+P 0 2
+P 0 2
+P 0 2
+E
+B
+P 0 2
+P 0 2
+P 0 2
+E
+P 0 2
+E
+P 5 8
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,3,5,7,0,1,4,6,10,11,12
+B
+B
+N
+E
+B
+B
+N
+B
+P 0 2
+P 0 2
+E
+B
+P 0 2
+P 0 2
+E
+P 0 2
+P 0 2
+E
+B
+B
+P 0 4
+P 0 4
+E
+B
+B
+B
+P 8 10
+P 8 10
+E
+P 5 7
+P 5 7
+P 5 7
+E
+P 0 4
+P 0 4
+E
+B
+B
+P 5 7
+P 5 7
+E
+P 0 2
+P 0 2
+P 0 2
+E
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+P 0 2
+P 0 2
+E
+P 5 8
+E
+E
+END_DFS
+SKEL 0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,3,8,2,0,1,4,5,6,7,10,11
+B
+N
+B
+N
+B
+B
+P 0 2
+P 0 2
+N
+P 0 2
+P 0 2
+E
+P 5 8
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,3,8,2,7,0,1,4,5,6,10,11,12
+B
+B
+E
+B
+B
+P 5 8
+E
+B
+B
+P 0 2
+P 0 2
+B
+P 8 10
+E
+P 0 2
+P 0 2
+P 0 2
+E
+P 5 8
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,2,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,3,8,2,5,7,0,1,4,6,10,11,12,13
+B
+B
+E
+B
+B
+P 5 8
+E
+B
+B
+P 0 2
+P 0 2
+B
+P 5 7
+P 5 7
+P 5 7
+E
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+P 5 8
+E
+E
+E
+END_DFS
+SHAPE ((((LL)(LL))(LL))(((LL)L)(LL)))
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 CLEAN_KRAFT
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,8,2,4,0,1,5,6,7,3,10
+B
+N
+B
+N
+B
+N
+B
+B
+N
+N
+P 0 1
+E
+N
+P 0 4
+E
+N
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0 DFS_UNSAT 9,4,2,8,0,1,3,5,6,7,10
+B
+N
+B
+N
+B
+N
+B
+B
+N
+N
+P 0 1
+P 0 1
+E
+N
+P 6 9
+E
+N
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0 DFS_UNSAT 9,4,8,2,0,1,3,5,6,7,10,11
+B
+B
+N
+E
+B
+B
+P 6 9
+E
+B
+B
+N
+P 0 2
+P 0 2
+N
+P 0 2
+E
+P 6 9
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,4,0,1,5,6,7,3,10
+B
+N
+B
+N
+B
+N
+B
+N
+P 0 4
+E
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,0,1,3,5,6,7,10,11
+B
+N
+B
+N
+B
+B
+P 0 2
+N
+P 0 2
+P 0 2
+E
+P 6 10
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,4,7,0,1,5,6,3,10,11
+B
+N
+B
+N
+B
+N
+B
+B
+E
+P 0 4
+P 0 4
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,7,0,1,3,5,6,10,11,12
+B
+B
+E
+B
+B
+P 6 9
+E
+B
+B
+P 0 2
+P 0 2
+N
+P 0 2
+P 0 2
+E
+P 6 9
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,2,4,6,8,0,1,5,3,7,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+P 0 4
+E
+B
+B
+N
+E
+B
+N
+B
+N
+E
+E
+P 0 4
+E
+P 0 2
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,8,2,4,6,0,1,5,7,3,10,11
+B
+N
+B
+N
+B
+B
+P 0 4
+N
+P 0 4
+E
+B
+B
+N
+P 6 8
+P 6 8
+E
+P 0 4
+B
+N
+E
+P 0 4
+E
+P 0 2
+B
+N
+B
+N
+E
+P 0 4
+E
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0 DFS_UNSAT 9,4,2,6,8,0,1,3,5,7,10,11
+B
+N
+B
+B
+P 0 2
+N
+B
+P 6 8
+E
+P 0 2
+E
+B
+B
+N
+P 6 8
+E
+B
+B
+N
+P 6 9
+E
+B
+N
+E
+P 6 8
+E
+P 0 2
+B
+N
+B
+N
+E
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0 DFS_UNSAT 9,4,8,2,6,0,1,3,5,7,10,11,12
+B
+B
+N
+E
+B
+B
+P 6 9
+E
+B
+B
+P 0 2
+B
+N
+P 6 8
+P 6 8
+E
+P 0 2
+P 0 2
+B
+N
+P 6 8
+E
+P 0 2
+E
+P 6 9
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,4,6,0,1,5,7,3,10,11
+B
+N
+B
+N
+B
+N
+B
+B
+P 6 8
+P 6 8
+E
+P 0 4
+P 0 4
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,6,0,1,3,5,7,10,11,12
+B
+B
+E
+B
+B
+P 6 10
+E
+B
+B
+P 0 2
+P 0 2
+B
+P 6 8
+P 6 8
+E
+P 0 2
+P 0 2
+E
+P 6 10
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,8,2,4,6,7,0,1,5,3,10,11,12
+B
+N
+B
+N
+B
+B
+P 0 4
+P 0 4
+P 0 4
+E
+B
+B
+P 6 8
+P 6 8
+P 6 8
+P 6 8
+E
+P 0 4
+P 0 4
+P 0 4
+E
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,6,7,0,1,3,5,10,11,12,13
+B
+B
+E
+B
+B
+P 6 9
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+B
+P 6 8
+P 6 8
+P 6 8
+P 6 8
+E
+P 0 2
+P 0 2
+E
+P 6 9
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,2,8,0,1,3,5,6,7,10
+B
+N
+B
+N
+B
+N
+B
+N
+P 6 9
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,2,0,1,3,5,6,7,10,11
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+N
+P 0 2
+E
+E
+P 0 5
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,0,1,3,5,6,7,10,11
+B
+N
+B
+N
+B
+B
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,7,0,1,3,5,6,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,2,6,8,0,1,3,5,7,10,11
+B
+N
+B
+N
+B
+B
+P 6 8
+E
+B
+B
+P 6 9
+E
+P 6 8
+E
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,2,6,0,1,3,5,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+B
+P 6 8
+E
+P 0 2
+E
+E
+P 0 5
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,6,0,1,3,5,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,6,7,0,1,3,5,10,11,12,13
+B
+B
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,2,3,8,0,1,5,6,7,10,11
+B
+N
+B
+N
+B
+N
+B
+N
+E
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,2,3,0,1,5,6,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+N
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,3,0,1,5,6,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,3,7,0,1,5,6,10,11,12,13
+B
+B
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,2,3,6,8,0,1,5,7,10,11,12
+B
+N
+B
+B
+B
+P 4 5
+E
+P 0 2
+B
+P 4 5
+E
+P 0 2
+P 0 2
+E
+B
+B
+P 4 5
+E
+B
+B
+P 6 8
+P 6 8
+E
+P 4 5
+E
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,2,3,6,0,1,5,7,10,11,12,13
+B
+B
+B
+E
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+B
+P 4 5
+E
+P 0 2
+E
+E
+P 0 4
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,3,6,0,1,5,7,10,11,12,13
+B
+B
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,1,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,2,3,6,7,0,1,5,10,11,12,13,14
+B
+B
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SHAPE ((((LL)L)((LL)L))(((LL)L)(LL)))
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 CLEAN_KRAFT
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,0,1,2,3,5,6,7,10
+B
+N
+B
+N
+B
+N
+E
+P 0 3
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,0,1,2,3,5,6,7,10
+B
+N
+B
+N
+B
+N
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,7,0,1,2,3,5,6,10,11
+B
+N
+B
+N
+B
+N
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,6,8,0,1,2,3,5,7,10
+B
+N
+B
+N
+B
+N
+B
+N
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,6,0,1,2,3,5,7,10,11
+B
+N
+B
+B
+E
+B
+B
+N
+P 6 8
+P 6 8
+E
+E
+P 0 3
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,6,0,1,2,3,5,7,10,11
+B
+N
+B
+N
+B
+N
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,6,7,0,1,2,3,5,10,11,12
+B
+N
+B
+N
+B
+B
+P 6 8
+P 6 8
+P 6 8
+P 6 8
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,3,8,0,1,2,5,6,7,10
+B
+N
+B
+N
+B
+N
+B
+N
+P 6 9
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,3,0,1,2,5,6,7,10,11
+B
+N
+B
+B
+E
+B
+B
+N
+P 3 5
+E
+E
+P 0 3
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,3,0,1,2,5,6,7,10,11
+B
+N
+B
+N
+B
+B
+P 3 5
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,3,7,0,1,2,5,6,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 3 5
+P 3 5
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,3,6,8,0,1,2,5,7,10,11
+B
+N
+B
+B
+P 3 5
+E
+B
+B
+P 6 8
+E
+B
+B
+P 6 9
+E
+P 6 8
+E
+P 3 5
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,3,6,0,1,2,5,7,10,11,12
+B
+B
+N
+E
+B
+B
+E
+B
+B
+P 3 5
+B
+P 6 8
+E
+P 3 5
+E
+E
+P 0 3
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,3,6,0,1,2,5,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 3 5
+P 3 5
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,0,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,3,6,7,0,1,2,5,10,11,12,13
+B
+B
+E
+B
+B
+E
+B
+B
+P 3 5
+P 3 5
+P 3 5
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,1,3,8,0,2,5,6,7,10,11
+B
+N
+B
+N
+B
+N
+B
+N
+P 3 5
+P 3 5
+E
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,1,3,0,2,5,6,7,10,11,12
+B
+B
+N
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+B
+P 3 5
+P 3 5
+E
+P 0 2
+E
+E
+P 0 3
+E
+E
+END_DFS
+SKEL 0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,1,3,0,2,5,6,7,10,11,12
+B
+N
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,1,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,1,3,7,0,2,5,6,10,11,12,13
+B
+B
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,1,3,6,8,0,2,5,7,10,11,12
+B
+B
+E
+B
+B
+B
+P 3 5
+E
+P 0 2
+P 0 2
+E
+B
+B
+P 3 5
+P 3 5
+P 3 5
+E
+B
+B
+P 6 8
+P 6 8
+E
+P 3 5
+P 3 5
+P 3 5
+E
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+END_DFS
+SKEL 0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0 DFS_UNSAT 9,4,8,1,3,6,0,2,5,7,10,11,12,13
+B
+B
+B
+E
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+B
+P 3 5
+P 3 5
+P 3 5
+E
+P 0 2
+E
+E
+P 0 3
+E
+E
+END_DFS
+SKEL 0,0,1,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,1,3,6,0,2,5,7,10,11,12,13
+B
+B
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+SKEL 0,0,1,0,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0 DFS_UNSAT 9,4,8,1,3,6,7,0,2,5,10,11,12,13,14
+B
+B
+E
+B
+B
+E
+B
+B
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+P 0 2
+E
+E
+E
+E
+END_DFS
+END_CERT 7 125

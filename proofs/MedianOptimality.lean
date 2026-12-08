@@ -249,6 +249,73 @@ theorem net_stdDual_commute {n : Nat} (net : Net n) (hneq : ∀ c ∈ net, c.lo 
     applyNet (net.map CE.stdDual) (revCompVec v) = revCompVec (applyNet net v) :=
   applyNet_commute CE.stdDual revCompVec ce_stdDual_commute net hneq v
 
+/-! ### Theorem 6b: Bijectivity and Exact Semantic Equivalence of `stdTail` -/
+
+private theorem ce_flip_eq_swap_any {n : Nat} (c : CE n) (v : Fin n → Bool) :
+    c.rev.apply v = permVec (swapFin c.lo c.hi) (c.apply v) := by
+  funext w; unfold CE.apply CE.rev permVec swapFin; grind
+
+private theorem stdTailAux_perm_inv {n : Nat} :
+    ∀ (fuel : Nat) (net : Net n),
+      ∃ inv : Fin n → Fin n,
+        (∀ w, inv ((stdTailAux fuel net).2 w) = w) ∧
+        (∀ w, (stdTailAux fuel net).2 (inv w) = w)
+  | 0, _ => ⟨id, fun _ => rfl, fun _ => rfl⟩
+  | _ + 1, [] => ⟨id, fun _ => rfl, fun _ => rfl⟩
+  | fuel + 1, c :: cs => by
+    unfold stdTailAux; split
+    · exact stdTailAux_perm_inv fuel cs
+    · let sw := swapFin c.lo c.hi
+      rcases stdTailAux_perm_inv fuel (cs.map (CE.permute sw)) with ⟨pInv, h1, h2⟩
+      exact ⟨fun w => sw (pInv w),
+             fun w => by dsimp only; rw [h1 (sw w)]; exact swapFin_involutive c.lo c.hi w,
+             fun w => by dsimp only; rw [swapFin_involutive c.lo c.hi (pInv w), h2 w]⟩
+
+/-- The output wire map `(stdTail net).2` has an explicit two-sided inverse. -/
+theorem stdTail_perm_inv {n : Nat} (net : Net n) :
+    ∃ inv : Fin n → Fin n,
+      (∀ w, inv ((stdTail net).2 w) = w) ∧
+      (∀ w, (stdTail net).2 (inv w) = w) :=
+  stdTailAux_perm_inv net.length net
+
+/-- The output wire map `(stdTail net).2` is bijective (injective and surjective). -/
+theorem stdTail_perm_bijective {n : Nat} (net : Net n) :
+    (∀ x y, (stdTail net).2 x = (stdTail net).2 y → x = y) ∧
+    (∀ y, ∃ x, (stdTail net).2 x = y) := by
+  rcases stdTail_perm_inv net with ⟨inv, h1, h2⟩
+  exact ⟨fun x y h => by simpa [h1] using congrArg inv h, fun y => ⟨inv y, h2 y⟩⟩
+
+private theorem stdTailAux_equiv {n : Nat} :
+    ∀ (fuel : Nat) (net : Net n), net.length = fuel →
+      ∀ (v : Fin n → Bool) (w : Fin n),
+        applyNet (stdTailAux fuel net).1 v ((stdTailAux fuel net).2 w) = applyNet net v w
+  | 0, [], _, _, _ => rfl
+  | 0, _ :: _, h, _, _ => nomatch h
+  | _ + 1, [], h, _, _ => nomatch h
+  | fuel + 1, c :: cs, h, v, w => by
+    have hcs : cs.length = fuel := Nat.succ.inj h
+    unfold stdTailAux; split
+    · simp only [applyNet]
+      exact stdTailAux_equiv fuel cs hcs (c.apply v) w
+    · let sw := swapFin c.lo c.hi
+      have hlen' : (cs.map (CE.permute sw)).length = fuel := by simp [List.length_map, hcs]
+      simp only [applyNet]
+      rw [ce_flip_eq_swap_any c v,
+          stdTailAux_equiv fuel (cs.map (CE.permute sw)) hlen' (permVec sw (c.apply v)) (sw w),
+          net_permute_commute sw sw (swapFin_involutive c.lo c.hi) (swapFin_involutive c.lo c.hi) cs (c.apply v)]
+      simp only [permVec, sw, swapFin_involutive]
+
+/-- Exact semantic equivalence of left-to-right tail standardization:
+    evaluating `(stdTail net).1` on any input `v` and reading wire `(stdTail net).2 w`
+    yields the exact output of `net` on wire `w`. -/
+theorem stdTail_equiv {n : Nat} (net : Net n) (v : Fin n → Bool) (w : Fin n) :
+    applyNet (stdTail net).1 v ((stdTail net).2 w) = applyNet net v w :=
+  stdTailAux_equiv net.length net rfl v w
+
+#print axioms stdTail_perm_inv
+#print axioms stdTail_perm_bijective
+#print axioms stdTail_equiv
+
 end MedianOptimality
 
 

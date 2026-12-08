@@ -38,7 +38,7 @@
 \maketitle
 
 \begin{abstract}
-Let $S(n)$ be the minimum size of an $n$-wire sorting network. Lower bounds above $n = 17$ use pruning recurrences $S(n) \ge S(n - k) + P(k, n)$, yet $k \le 2$ steps stall at $15$ comparators from $17$ to $20$ and $16$ from $24$ to $27$. We introduce a nested binary-rounded Kraft potential $\PhiThree$ that is monotone under every comparator, together with closed-antichain and vault bounds on the Red-Blue comparator skeleton. These prove $P(3, 11) \ge 13$, $P(3, 16) \ge 14$, $P(3, 20) \ge 16$, $P(3, 27) \ge 17$, and the non-power-of-two value $P(3, 15) = 14$, improving $S(n)$ on ten sizes from $20$ to $32$, including $S(20) \ge 82$, $S(27) \ge 121$, and $S(32) \ge 151$.
+Let $S(n)$ be the minimum size of an $n$-wire sorting network. Lower bounds above $n = 17$ use pruning recurrences $S(n) \ge S(n - k) + P(k, n)$, yet $k \le 2$ steps stall at $15$ comparators from $17$ to $20$ and $16$ from $24$ to $27$. We introduce a nested binary-rounded Kraft potential $\PhiThree$ that is monotone under every comparator, together with closed-antichain and vault bounds on the Red-Blue comparator skeleton. These prove $P(3, 11) \ge 13$, $P(3, 16) \ge 14$, $P(3, 20) \ge 16$, $P(3, 27) \ge 17$, and the non-power-of-two value $P(3, 15) = 14$, improving $S(n)$ on ten sizes from $20$ to $32$, including $S(20) \ge 82$, $S(27) \ge 121$, and $S(32) \ge 151$. The end-to-end three-element pruning recurrence $S(n) \ge S(n - 3) + P(3, n)$ and potential monotonicity are machine-checked in pure-core Lean~4, and all five $P(3, n)$ refutations are checked by a standalone independent certificate verifier.
 \end{abstract}
 
 \medskip
@@ -64,7 +64,7 @@ P(1, 18) + P(2, 20) = 5 + 10 = 15, \qquad P(2, 19) + P(1, 20) = 10 + 5 = 15,
 \]
 capping $S(20)$ at $81$ (or $78$). Similarly, stepping from $24$ to $27$ via $k \le 2$ yields $P(1, 25) + P(2, 27) = P(2, 26) + P(1, 27) = 16$, and stepping through odd sizes from $17$ to $27$ gives $10 + 11 + 11 + 11 + 11 = 54$, capping $S(27)$ at $120$. Advancing past these ceilings requires super-additive three-element bounds: $P(3, 20) \ge 16$ and $P(3, 27) \ge 17$. The same gap appears earlier at $n = 11$ ($P(3, 11) \ge 13 > 4 + 8$) and $n = 15$ ($P(3, 15) = 14 > 4 + 9$).
 
-This paper develops the formal and computational machinery to prove unconditional $k = 3$ lower bounds. Section~\ref{sec:pruning} proves the exact three-element pruning reduction $S(n) \ge S(n - 3) + P(3, n)$. Section~\ref{sec:phi3} introduces the nested binary-rounded Kraft potential $\PhiThree$, proves that it is non-decreasing under every comparator, and derives zero-search bounds including $P(3, 3) \ge 3$, $P(3, 4) \ge 5$, $P(3, 11) \ge 12$, and the two-element parallel $P(2, 19) \ge 10$. Section~\ref{sec:vault} analyzes the Red-Blue comparator skeleton through closed-antichain and sealed-vault bounds, establishing $P(3, 11) \ge 13$, $P(3, 16) \ge 14$, $P(3, 20) \ge 16$, and $P(3, 27) \ge 17$. Section~\ref{sec:slop} extends the vault method to nonzero Kraft slop $\varepsilon_0 = 1 - F(N)/2^{P(2, N)} > 0$, proving the first non-power-of-two exact $k = 3$ bound $P(3, 15) = 14$ ($F(15) = 480 < 512$). Section~\ref{sec:records} chains these bounds with $P(2, m)$ to improve $S(n)$ on ten sizes from $n = 20$ through $n = 32$, and Section~\ref{sec:verify} separates the pure-core Lean~4.35.0 proofs from the standalone C++17 exhaustive refutation provers and empirical network audits.
+This paper develops the formal and computational machinery to prove unconditional $k = 3$ lower bounds. Section~\ref{sec:pruning} proves the exact three-element pruning reduction $S(n) \ge S(n - 3) + P(3, n)$, formalized end-to-end in pure-core Lean~4. Section~\ref{sec:phi3} introduces the nested binary-rounded Kraft potential $\PhiThree$, proves that it is non-decreasing under every comparator, and derives zero-search bounds including $P(3, 3) \ge 3$, $P(3, 4) \ge 5$, $P(3, 11) \ge 12$, and the two-element parallel $P(2, 19) \ge 10$. Section~\ref{sec:vault} analyzes the Red-Blue comparator skeleton through closed-antichain and sealed-vault bounds, establishing $P(3, 11) \ge 13$, $P(3, 16) \ge 14$, $P(3, 20) \ge 16$, and $P(3, 27) \ge 17$. Section~\ref{sec:slop} extends the vault method to nonzero Kraft slop $\varepsilon_0 = 1 - F(N)/2^{P(2, N)} > 0$, proving the first non-power-of-two exact $k = 3$ bound $P(3, 15) = 14$ ($F(15) = 480 < 512$). Section~\ref{sec:records} chains these bounds with $P(2, m)$ to improve $S(n)$ on ten sizes from $n = 20$ through $n = 32$, and Section~\ref{sec:verify} details the pure-core Lean~4.35.0 formalization together with the independent proof-certificate verification of all five $P(3, N)$ refutations.
 
 \subsection{Related Work}
 \label{sec:related}
@@ -103,6 +103,8 @@ For all $n \ge 4$, $S(n) \ge S(n - 3) + P(3, n)$.
 \begin{proof}
 Take a minimum-size sorting network $\mathcal{N}$ of size $S(n)$ and omit any degenerate self-comparators. Then $\mathcal{N}$ is Top-$3$ correct for $(n - 1, n - 2, n - 3)$, so some distinct triple $(x, y, z)$ has $\tau(\mathcal{N}, e_{x,y,z}) \ge P(3, n)$. By Theorem~\ref{thm:prune-agree}, $\mathcal{N}_{\mathrm{pr}}$ acts exclusively on the $n - 3$ wires $\{w : e_{x,y,z}(w) = 0\}$ and sorts every input $u$ on those wires (setting $M = \max u$ and $u = M + e_{x,y,z}$ on $\{x, y, z\}$), up to the fixed output bijection $\pi$. Relabeling those $n - 3$ wires gives an $(n - 3)$-wire sorting network of size $|\mathcal{N}_{\mathrm{pr}}| \le S(n) - P(3, n)$.
 \end{proof}
+
+Both Theorem~\ref{thm:prune-agree} and the complete end-to-end reduction of Corollary~\ref{cor:s-prune} are unconditionally machine-checked for every $n \ge 3$ in \code{proofs/\allowbreak TripleKraft.lean} via \code{isSortNet\us top3Correct} and \code{bose\us nelson\us triple\us pruning}, including degenerate-gate filtering, wire reindexing onto $\Fin(n - 3)$, and sortedness of the pruned network.
 
 \section{The Nested Triple-Kraft Potential}
 \label{sec:phi3}
@@ -348,9 +350,9 @@ $32$ & $2{,}560$ & $12$ & $0.3750$ & $150$ & $\mathbf{151}$ & $147$ & $\mathbf{1
 \section{Formal Verification and Artifacts}
 \label{sec:verify}
 
-All formal proofs, standalone C++17 provers, archived refutation logs, and optimal-network audit inputs are publicly available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). Verification separates into two distinct components.
+All formal proofs, standalone C++17 provers, the independent proof-certificate verifier, committed certificates, verification audit ledger, and optimal-network audit inputs are publicly available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). Verification separates into two components: pure-core Lean~4 formalization of the pruning reduction and potential theory, and independent certificate verification of the five exhaustive refutations.
 
-First, pure-core Lean~4.35.0~\cite{demoura2021} (\code{proofs/\allowbreak TripleKraft.lean}, zero external imports, zero \code{sorry}, using only the standard axioms \code{[propext, Classical.choice, Quot.sound]}, and zero axioms for \code{phi2\us init\us 19\us gt}) machine-checks the permutation-threaded pruning reduction (Theorem~\ref{thm:prune-agree}; Corollary~\ref{cor:s-prune} follows by wire relabeling), Kraft-layer lifting (Lemma~\ref{lem:kraft-lift}), nested Kraft monotonicity (Theorem~\ref{thm:phi3-mono}), realizability, closure soundness, and the root bound (Theorem~\ref{thm:closure}), the zero-search bounds $P(3, 3) \ge 3$, $P(3, 4) \ge 5$, and $P(3, 11) \ge 12$, the root inequality $2^9 < \PhiTwo(19)$ (\code{phi2\us init\us 19\us gt}), and the conditional arithmetic cascades of Theorem~\ref{thm:bn-records} (\code{bose\us nelson\us all\us 10\us records} and \code{bose\us nelson\us v6\us all\us 10\us records}, taking the base values and pruning step inequalities as hypotheses). Table~\ref{tab:lean-p2} maps these results to their Lean declarations.
+First, pure-core Lean~4.35.0~\cite{demoura2021} (\code{proofs/\allowbreak TripleKraft.lean}, zero external imports, zero \code{sorry}, using only the standard axioms \code{[propext, Classical.choice, Quot.sound]}, and zero axioms for \code{phi2\us init\us 19\us gt}) unconditionally machine-checks the permutation-threaded pruning reduction (Theorem~\ref{thm:prune-agree}), the full end-to-end three-element Bose--Nelson recurrence $S(n) \ge S(n - 3) + P(3, n)$ for every $n \ge 3$ (Corollary~\ref{cor:s-prune}, via \code{isSortNet\us top3Correct} and \code{bose\us nelson\us triple\us pruning}, which construct an $(n - 3)$-wire sorting network $\mathcal{N}'$ with $|\mathcal{N}'| + B \le |\mathcal{N}|$), Kraft-layer lifting (Lemma~\ref{lem:kraft-lift}), nested Kraft monotonicity (Theorem~\ref{thm:phi3-mono}), realizability, closure soundness, and the root bound (Theorem~\ref{thm:closure}), the zero-search bounds $P(3, 3) \ge 3$, $P(3, 4) \ge 5$, and $P(3, 11) \ge 12$, the root inequality $2^9 < \PhiTwo(19)$ (\code{phi2\us init\us 19\us gt}), and the conditional arithmetic cascades of Theorem~\ref{thm:bn-records} (\code{bose\us nelson\us all\us 10\us records} and \code{bose\us nelson\us v6\us all\us 10\us records}, taking the base values and pruning step inequalities as hypotheses). Table~\ref{tab:lean-p2} maps these results to their Lean declarations.
 
 \begin{table}[t]
 \centering
@@ -358,11 +360,12 @@ First, pure-core Lean~4.35.0~\cite{demoura2021} (\code{proofs/\allowbreak Triple
 \label{tab:lean-p2}
 \smallskip
 \footnotesize
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.60\linewidth}@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.58\linewidth}@{}}
 \toprule
 Paper Result & Lean~4.35.0 Declarations \\
 \midrule
 Theorem~\ref{thm:prune-agree} (Pruning reduction) & \code{pruneNetPerm\us length\us add}, \code{pruneNetPerm\us zero\us invariant}, \code{pruneNetPerm\us agrees\us on\us low} \\
+Corollary~\ref{cor:s-prune} (End-to-end recurrence) & \code{isSortNet\us top3Correct}, \code{bose\us nelson\us triple\us pruning} \\
 Lemma~\ref{lem:kraft-lift} (Kraft-layer lifting) & \code{sumFin\us nextPow2\us step}, \code{sumFin\us nextPow2\us double} \\
 Theorem~\ref{thm:phi3-mono} (Monotonicity) & \code{phi3\us fstep3\us mono}, \code{phi3\us runF3\us mono} \\
 Theorem~\ref{thm:closure} (Closure and root) & \code{runF3\us realizable}, \code{phi3\us goal\us le}, \code{closure3\us sound}, \code{phi3\us p3\us bound} \\
@@ -372,7 +375,30 @@ Theorem~\ref{thm:bn-records} (Ten bounds) & \code{bose\us nelson\us all\us 10\us
 \end{tabular}
 \end{table}
 
-Second, the Red-Blue skeleton inequalities (Theorems~\ref{thm:closed-antichain} and~\ref{thm:sealed-vault}) and slop-tolerant extensions (Section~\ref{sec:slop}) are proved mathematically in this paper, and the five exhaustive refutations of Theorems~\ref{thm:zero-slop} and~\ref{thm:p3-15} are produced outside Lean by the standalone C++17 provers \code{k3\us lower\us bound\us prover.cpp} and \code{math\us k3\us slop\us prover.cpp} in \code{scripts/}, with full logs archived under \code{proofs/\allowbreak certificates/} (\code{p3\us 15\us ge\us 14.done}, \code{p3\us 20\us ge\us 16.done}, and \code{p3\us 27\us ge\us 17.done}). As an empirical soundness audit, both provers include a \code{--verify-real-nets} mode that extracts the true Red skeleton of any sorting network, evaluates all $N(N - 1)(N - 2)$ triples, and tests every prover inequality on every pair $(x, y)$. Across all $21$ optimal sorting networks in \code{records/\allowbreak optimal\us sort/} (\code{Sort\us 3} through \code{Sort\us 16}, including \code{Sort\us 15\us 56\us 10.json} and \code{Sort\us 15\us 57\us 9.json}, plus \code{Sort\us 32}), both provers report $21/21$ networks checked with zero violations. Everything reproduces directly from the repository root:
+Second, the Red-Blue skeleton inequalities (Theorems~\ref{thm:closed-antichain} and~\ref{thm:sealed-vault}) and slop-tolerant extensions (Section~\ref{sec:slop}) are proved mathematically in this paper, and all five exhaustive refutations of Theorems~\ref{thm:zero-slop} and~\ref{thm:p3-15} are checked by an independent proof-certificate pipeline rather than relying on the search provers alone. Both standalone C++17 provers (\code{scripts/\allowbreak k3\us lower\us bound\us prover.cpp} and \code{scripts/\allowbreak math\us k3\us slop\us prover.cpp}) emit complete, self-contained refutation certificates in human-readable text format (\code{--emit-cert}, format \code{CERT\us P3}) and streaming binary format (\code{--bin-cert}, format \code{P3CB}). A standalone, zero-dependency verifier (\code{scripts/\allowbreak verify\us p3\us cert.cpp}) checks parameter soundness ($H = L - P(2, N - 1)$ and $L_{12} = L - \lceil \log_2(N - 2) \rceil$), independently enumerates $100\%$ of canonical $(\text{shape}, k\text{-seg})$ skeletons from scratch modulo tree isomorphism (including shard partitioning), and rejects if any canonical skeleton is missing, duplicated, or out of shard. On every skeleton it independently recomputes path depths, antichain capacities, and port costs and verifies every refutation witness: direct skeleton refutations (\code{CLEAN\us KRAFT}, \code{SEALED\us VAULT}, \code{SLOP\us VAULT}) and full DFS branching-tree witnesses, enforcing $100\%$ legal child coverage at each branch node, \code{NEED\us GT\us CAP} capacity bounds, single-pair $(x, y)$ cycle, \code{L12}, and closed-antichain Kraft (\code{LK3}) witnesses, leaf Kraft checks, and global/slop vault checks.
+
+Table~\ref{tab:cert-audit} reports the exact audited counts from \code{proofs/\allowbreak certificates/\allowbreak p3\us cert\us audit.json} for all five headline bounds. The three compact text certificates (\code{p3\us 16\us ge\us 14.cert}, \code{p3\us 15\us ge\us 14.cert}, and \code{p3\us 11\us ge\us 13.cert}) are committed directly under \code{proofs/\allowbreak certificates/}, while the multi-shard proofs of $P(3, 20) \ge 16$ ($2.47$~GB across $8$ shards) and $P(3, 27) \ge 17$ ($243.2$~MB across $8$ shards, with exact verified total $54{,}760{,}874$ DFS nodes) were streamed in \code{P3CB} binary format directly into \code{verify\us p3\us cert}, with per-shard SHA-256 digests and counts archived in \code{p3\us cert\us audit.json}. To audit the verifier itself, a $9$-case negative mutation test suite injects corrupted headers (\code{H} mismatch), dropped or duplicated skeletons, false \code{NEED\us GT\us CAP} claims, disallowed \code{SLOP\us VAULT} tags in zero-slop mode, false \code{CLEAN\us KRAFT} claims, mismatched leaf witness tags, truncated binary streams, and single-byte flips; \code{verify\us p3\us cert} rejects $9/9$ mutations. As an additional empirical check, both provers retain a \code{--verify-real-nets} mode that extracts the true Red skeleton of any sorting network, evaluates all $N(N - 1)(N - 2)$ triples, and tests every prover inequality on every pair $(x, y)$; across all $21$ optimal sorting networks in \code{records/\allowbreak optimal\us sort/} (\code{Sort\us 3} through \code{Sort\us 16}, including \code{Sort\us 15\us 56\us 10.json} and \code{Sort\us 15\us 57\us 9.json}, plus \code{Sort\us 32}), both provers report $21/21$ networks checked with zero violations. Everything reproduces directly from the repository root:
+
+\begin{table}[t]
+\centering
+\caption{Independent proof-certificate verification summary from \code{proofs/\allowbreak certificates/\allowbreak p3\us cert\us audit.json} (\code{scripts/\allowbreak verify\us p3\us cert.cpp}, all five \code{VERIFIED\us OK}).}
+\label{tab:cert-audit}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Theorem & Shapes & Skeletons & DFS nodes & DFS leaves & Certificate \\
+\midrule
+$P(3, 16) \ge 14$ & $1$ & $1$ & $0$ & $0$ & $178$~B (committed \code{CERT\us P3}) \\
+$P(3, 15) \ge 14$ & $1$ & $2$ & $2{,}051$ & $448$ & $14.4$~KB (committed \code{CERT\us P3}) \\
+$P(3, 11) \ge 13$ & $7$ & $125$ & $5{,}261$ & $1{,}281$ & $41.9$~KB (committed \code{CERT\us P3}) \\
+$P(3, 20) \ge 16$ & $201$ & $102{,}739$ & $221{,}580{,}491$ & $53{,}751{,}866$ & $2.47$~GB (\code{P3CB}, $8$ shards) \\
+$P(3, 27) \ge 17$ & $26$ & $509$ & $54{,}760{,}874$ & $15{,}499{,}746$ & $243.2$~MB (\code{P3CB}, $8$ shards) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \par\smallskip\noindent\begin{minipage}{\linewidth}
 \begin{small}
 \begin{verbatim}
@@ -381,21 +407,29 @@ g++ -O3 -std=c++17 -Wall -Wextra -Werror \
     scripts/k3_lower_bound_prover.cpp -o k3_prover
 g++ -O3 -std=c++17 -Wall -Wextra -Werror \
     scripts/math_k3_slop_prover.cpp -o k3_slop_prover
+g++ -O3 -std=c++17 -Wall -Wextra -Werror \
+    scripts/verify_p3_cert.cpp -o verify_p3_cert
+./verify_p3_cert proofs/certificates/p3_16_ge_14.cert
+./verify_p3_cert proofs/certificates/p3_15_ge_14.cert
+./verify_p3_cert proofs/certificates/p3_11_ge_13.cert
+for s in 0 1 2 3 4 5 6 7; do
+  ./k3_prover 20 15 $s 8 --bin-cert - | ./verify_p3_cert -
+done
+for s in 0 1 2 3 4 5 6 7; do
+  ./k3_prover 27 16 $s 8 --bin-cert - | ./verify_p3_cert -
+done
 ./k3_prover --verify-real-nets records/optimal_sort
 ./k3_slop_prover --verify-real-nets records/optimal_sort
-./k3_prover 11 12 && ./k3_slop_prover 15 13 && ./k3_prover 16 13
-for s in 0 1 2 3 4 5 6 7; do ./k3_prover 20 15 $s 8; done
-for s in 0 1 2 3 4 5 6 7; do ./k3_prover 27 16 $s 8; done
 \end{verbatim}
 \end{small}
 \end{minipage}\par\smallskip
 
-\paragraph{AI Disclosure.} AI tools assisted with search-heuristic exploration, Lean~4 tactic drafting, and prose editing. The core pruning and potential theorems ($\PhiThree$ monotonicity, realizability, closure soundness, three-element pruning, and the ten conditional lower-bound arithmetic derivations) are independently checked by the pure-core Lean~4.35.0 kernel with zero external imports and zero \code{sorry}, while all five $P(3, N)$ refutations are produced by standalone C++17 provers audited with zero violations across all $21$ known optimal sorting networks.
+\paragraph{AI Disclosure.} AI tools assisted with search-heuristic exploration, Lean~4 tactic drafting, and prose editing. The core pruning and potential theorems (including the end-to-end Bose--Nelson reduction \code{bose\us nelson\us triple\us pruning}, $\PhiThree$ monotonicity, realizability, closure soundness, and the ten conditional lower-bound arithmetic derivations) are independently checked by the pure-core Lean~4.35.0 kernel with zero external imports and zero \code{sorry}. All five $P(3, N)$ refutations emit complete proof certificates independently verified by \code{scripts/\allowbreak verify\us p3\us cert.cpp} (passing a $9/9$ mutation-rejection suite), alongside a zero-violation audit across all $21$ known optimal sorting networks.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Breaking the $k \le 2$ pruning ceiling for sorting-network size lower bounds requires tracking both nested Kraft mass and the topological coupling between the three largest elements. The binary-rounded potential $\PhiThree$ is unconditionally monotone under every comparator and yields zero-search bounds directly, while closed-antichain, sealed-vault, and slop-tolerant bounds on the Red-Blue skeleton establish $P(3, 11) \ge 13$, $P(3, 15) = 14$, $P(3, 16) \ge 14$, $P(3, 20) \ge 16$, and $P(3, 27) \ge 17$. Chaining these $k = 3$ steps with $P(2, m)$ raises $S(n)$ by $+1$ on ten sizes from $n = 20$ through $n = 32$ under both baselines, reaching $S(20) \ge 82$, $S(27) \ge 121$, and $S(32) \ge 151$. Extending multi-level slop search to interval-depth $m \ge 1$ pass-through configurations is the direct path toward resolving the next frontier at $N = 19$ and $N = 25$.
+Breaking the $k \le 2$ pruning ceiling for sorting-network size lower bounds requires tracking both nested Kraft mass and the topological coupling between the three largest elements. The binary-rounded potential $\PhiThree$ is unconditionally monotone under every comparator and yields zero-search bounds directly, while closed-antichain, sealed-vault, and slop-tolerant bounds on the Red-Blue skeleton establish $P(3, 11) \ge 13$, $P(3, 15) = 14$, $P(3, 16) \ge 14$, $P(3, 20) \ge 16$, and $P(3, 27) \ge 17$. The end-to-end three-element pruning recurrence is machine-checked in pure-core Lean~4, and all five exhaustive refutations are independently verified via self-contained proof certificates. Chaining these $k = 3$ steps with $P(2, m)$ raises $S(n)$ by $+1$ on ten sizes from $n = 20$ through $n = 32$ under both baselines, reaching $S(20) \ge 82$, $S(27) \ge 121$, and $S(32) \ge 151$. Extending multi-level slop search to interval-depth $m \ge 1$ pass-through configurations is the direct path toward resolving the next frontier at $N = 19$ and $N = 25$.
 
 {\small
 \begin{thebibliography}{10}

@@ -583,20 +583,27 @@ theorem applyNetNat_congr_zero {n : Nat} (pnet : Net n) (v u1 u2 : Fin n → Nat
     unfold CE.applyNat; grind
 
 /-- Unified pruning specification proved in a single structural induction over `net`:
-    establishes length identity, zero-wire invariant, and functional agreement on `v`-zero wires. -/
+    establishes length identity, wire-bijection inverse law, exact zero-wire equivalence,
+    and functional agreement on `v`-zero wires. -/
 private theorem pruneNetAux_spec {n : Nat} (net : Net n) :
-    ∀ (pi piInv : Fin n → Fin n) (_ : ∀ x y, pi x = pi y → x = y) (v : Fin n → Nat),
+    ∀ (pi piInv : Fin n → Fin n)
+      (_ : ∀ w, piInv (pi w) = w) (_ : ∀ w, pi (piInv w) = w)
+      (v : Fin n → Nat),
       let res := pruneNetAux pi piInv net v
       (res.1.length + touchedCount net (permVecNat pi v) = net.length) ∧
       (∀ d ∈ res.1, v d.lo = 0 ∧ v d.hi = 0) ∧
-      (∀ w : Fin n, applyNetNat net (permVecNat pi v) w = 0 → v (res.2.1 w) = 0) ∧
+      (∀ w : Fin n, applyNetNat net (permVecNat pi v) w = 0 ↔ v (res.2.1 w) = 0) ∧
       (∀ (M : Nat) (u : Fin n → Nat), Dominates M v u →
         ∀ w : Fin n, applyNetNat net (permVecNat pi v) w = 0 →
-          applyNetNat res.1 u (res.2.1 w) = applyNetNat net (permVecNat pi u) w) := by
+          applyNetNat res.1 u (res.2.1 w) = applyNetNat net (permVecNat pi u) w) ∧
+      ((∀ w, res.2.2 (res.2.1 w) = w) ∧ (∀ w, res.2.1 (res.2.2 w) = w)) := by
   induction net with
-  | nil => intro _ _ _ _; exact ⟨rfl, (fun _ hd => nomatch hd), fun _ hw => hw, fun _ _ _ _ _ => rfl⟩
+  | nil =>
+    intro _ _ hinv1 hinv2 _
+    exact ⟨rfl, (fun _ hd => nomatch hd), fun _ => Iff.rfl, fun _ _ _ _ _ => rfl, hinv1, hinv2⟩
   | cons c cs ih =>
-    intro pi piInv hpi v
+    intro pi piInv hinv1 hinv2 v
+    have hpi : ∀ x y, pi x = pi y → x = y := fun x y h => by simpa [hinv1] using congrArg piInv h
     have hstep := ce_applyNat_permVecNat hpi c v
     have ht_eq : c.touched (permVecNat pi v) = (c.permute pi).touched v := rfl
     simp only [pruneNetAux, touchedCount, applyNetNat, ht_eq, List.length_cons]
@@ -605,32 +612,35 @@ private theorem pruneNetAux_spec {n : Nat} (net : Net n) :
       split
       · rename_i hswap
         have hv_sw := ce_applyNat_permVecNat_swap hpi c v (by omega)
-        have ⟨hlen, honly, hzero, hag⟩ := ih _ (fun w => piInv (swapFin (c.permute pi).lo (c.permute pi).hi w))
-          (fun x y h => hpi x y (swapFin_inj (c.permute pi).lo (c.permute pi).hi h)) v
-        refine ⟨by rw [hv_sw]; omega, honly, fun w hw => hzero w (hv_sw ▸ hw), ?_⟩
+        have ⟨hlen, honly, hzero, hag, hbi⟩ := ih
+          (fun w => swapFin (c.permute pi).lo (c.permute pi).hi (pi w))
+          (fun w => piInv (swapFin (c.permute pi).lo (c.permute pi).hi w))
+          (fun w => by simp only [swapFin_involutive, hinv1])
+          (fun w => by simp only [hinv2, swapFin_involutive]) v
+        refine ⟨by rw [hv_sw]; omega, honly, fun w => by rw [hv_sw]; exact hzero w, ?_, hbi⟩
         intro M u hdom w hw
         have := (hdom (c.permute pi).lo).2 hswap.1; have := (hdom (c.permute pi).hi).1 hswap.2
         rw [ce_applyNat_permVecNat_swap hpi c u (by omega)]; exact hag M u hdom w (hv_sw ▸ hw)
       · rename_i hnoswap
-        have ⟨hlen, honly, hzero, hag⟩ := ih pi piInv hpi ((c.permute pi).applyNat v)
+        have ⟨hlen, honly, hzero, hag, hbi⟩ := ih pi piInv hinv1 hinv2 ((c.permute pi).applyNat v)
         have hiff : ∀ x, (c.permute pi).applyNat v x = 0 ↔ v x = 0 := fun x => by unfold CE.applyNat; grind
         refine ⟨by rw [hstep]; omega,
                 fun d hd => ⟨(hiff d.lo).mp (honly d hd).1, (hiff d.hi).mp (honly d hd).2⟩,
-                fun w hw => (hiff _).mp (hzero w (hstep ▸ hw)), ?_⟩
+                fun w => by rw [hstep]; exact (hzero w).trans (hiff _), ?_, hbi⟩
         intro M u hdom w hw
         have hag0 : ∀ x, (c.permute pi).applyNat v x = 0 → u x = (c.permute pi).applyNat u x := by
           intro x hx; have := hdom (c.permute pi).lo; have := hdom (c.permute pi).hi
           unfold CE.touched at ht; unfold CE.applyNat at hx ⊢; grind
         rw [ce_applyNat_permVecNat hpi c u]
-        exact (applyNetNat_congr_zero _ _ u _ honly hag0 _ (hzero w (hstep ▸ hw))).trans
+        exact (applyNetNat_congr_zero _ _ u _ honly hag0 _ ((hzero w).mp (hstep ▸ hw))).trans
           (hag M _ (dominates_step M _ v u hdom) w (hstep ▸ hw))
     · rename_i hnt
       have h0 : v (c.permute pi).lo = 0 ∧ v (c.permute pi).hi = 0 := by unfold CE.touched at hnt; grind
       have hv_eq : (c.permute pi).applyNat v = v := by rw [ce_applyNat_eq_ite_swap]; simp [h0.1, h0.2]
-      have ⟨hlen, honly, hzero, hag⟩ := ih pi piInv hpi ((c.permute pi).applyNat v)
+      have ⟨hlen, honly, hzero, hag, hbi⟩ := ih pi piInv hinv1 hinv2 ((c.permute pi).applyNat v)
       refine ⟨by rw [hstep]; simp only [List.length_cons, Nat.zero_add]; omega,
               fun d hd => (List.mem_cons.mp hd).elim (fun h => h ▸ h0) (fun h => by simpa [hv_eq] using honly d h),
-              fun w hw => by simpa [hv_eq] using hzero w (hstep ▸ hw), ?_⟩
+              fun w => by rw [hstep]; simpa [hv_eq] using hzero w, ?_, hbi⟩
       intro M u hdom w hw
       rw [ce_applyNat_permVecNat hpi c u]
       exact hag M _ (dominates_step M _ v u hdom) w (hstep ▸ hw)
@@ -639,12 +649,13 @@ private theorem pruneNetAux_spec {n : Nat} (net : Net n) :
     Deleting all comparators touched by `v` reduces network size by `touchedCount net v`. -/
 theorem pruneNetPerm_length_add {n : Nat} (net : Net n) (v : Fin n → Nat) :
     (pruneNetPerm net v).1.length + touchedCount net v = net.length :=
-  (pruneNetAux_spec net id id (fun _ _ h => h) v).1
+  (pruneNetAux_spec net id id (fun _ => rfl) (fun _ => rfl) v).1
 
 theorem pruneNetPerm_zero_invariant {n : Nat} (net : Net n) (v : Fin n → Nat) :
     (∀ d ∈ (pruneNetPerm net v).1, v d.lo = 0 ∧ v d.hi = 0) ∧
     (∀ w : Fin n, applyNetNat net v w = 0 → v ((pruneNetPerm net v).2.1 w) = 0) :=
-  let h := pruneNetAux_spec net id id (fun _ _ h => h) v; ⟨h.2.1, h.2.2.1⟩
+  let h := pruneNetAux_spec net id id (fun _ => rfl) (fun _ => rfl) v
+  ⟨h.2.1, fun w hw => (h.2.2.1 w).mp hw⟩
 
 /-- **THEOREM 6 (Exact 3-Value Pruning Functional Equivalence — Bose-Nelson Recurrence):**
     For EVERY network `net`, probe `v`, threshold `M`, and input `u` satisfying `Dominates M v u`,
@@ -654,7 +665,255 @@ theorem pruneNetPerm_agrees_on_low {n : Nat} (net : Net n)
     (hdom : Dominates M v u) :
     ∀ w : Fin n, applyNetNat net v w = 0 →
       applyNetNat (pruneNetPerm net v).1 u ((pruneNetPerm net v).2.1 w) = applyNetNat net u w :=
-  (pruneNetAux_spec net id id (fun _ _ h => h) v).2.2.2 M u hdom
+  (pruneNetAux_spec net id id (fun _ => rfl) (fun _ => rfl) v).2.2.2.1 M u hdom
+
+/-! ### Part 8b: End-to-End Bose-Nelson Triple-Pruning Reduction (`IsSortNet` → `Net (n - 3)`) -/
+
+private def countGe {n : Nat} (k : Nat) (v : Fin n → Nat) : Nat :=
+  sumFin (fun w => if k ≤ v w then 1 else 0)
+
+private theorem countGe_ce_applyNat {n : Nat} (k : Nat) (c : CE n) (v : Fin n → Nat) :
+    countGe k (c.applyNat v) = countGe k v := by
+  rw [ce_applyNat_eq_ite_swap]; split
+  · exact sumFin_swap c.lo c.hi (fun w => if k ≤ v w then 1 else 0)
+  · rfl
+
+private theorem countGe_applyNetNat {n : Nat} (k : Nat) (net : Net n) (v : Fin n → Nat) :
+    countGe k (applyNetNat net v) = countGe k v := by
+  induction net generalizing v with
+  | nil => rfl
+  | cons c cs ih => exact (ih (c.applyNat v)).trans (countGe_ce_applyNat k c v)
+
+private theorem sumList_map {α β : Type} (g : β → Nat) (f : α → β) :
+    ∀ l : List α, sumList g (l.map f) = sumList (fun x => g (f x)) l
+  | [] => rfl
+  | x :: xs => by simp only [List.map_cons, sumList, sumList_map g f xs]
+
+private theorem sumFin_ge : ∀ (n t : Nat), t ≤ n →
+    sumFin (fun w : Fin n => if t ≤ w.val then 1 else 0) = n - t
+  | 0, t, ht => by
+    have : t = 0 := by omega
+    subst this; rfl
+  | n + 1, 0, _ => by
+    unfold sumFin
+    rw [List.finRange_succ]
+    simp only [sumList, Nat.zero_le, ↓reduceIte, sumList_map]
+    have ih := sumFin_ge n 0 (Nat.zero_le n)
+    unfold sumFin at ih
+    simp only [Nat.zero_le, ↓reduceIte] at ih
+    omega
+  | n + 1, t + 1, ht => by
+    unfold sumFin
+    rw [List.finRange_succ]
+    simp only [sumList, Fin.val_zero, show ¬ (t + 1 ≤ 0) by omega, ↓reduceIte, Nat.zero_add,
+               sumList_map, Fin.val_succ]
+    have ih := sumFin_ge n t (by omega)
+    unfold sumFin at ih
+    rw [show (fun x : Fin n => if t + 1 ≤ x.val + 1 then 1 else 0) =
+             (fun x : Fin n => if t ≤ x.val then 1 else 0) from funext fun x => by
+               simp only [Nat.add_le_add_iff_right]]
+    omega
+
+private theorem sorted_ge_iff_countGe {n : Nat} (u : Fin n → Nat)
+    (hsort : ∀ i j : Fin n, i.val ≤ j.val → u i ≤ u j) (k : Nat) (w : Fin n) :
+    k ≤ u w ↔ n - countGe k u ≤ w.val := by
+  constructor
+  · intro hkw
+    have hle : n - w.val ≤ countGe k u := by
+      rw [← sumFin_ge n w.val (by omega)]
+      exact sumFin_mono _ _ fun j => by
+        split
+        · rename_i hge
+          have := hsort w j hge
+          simp only [show k ≤ u j by omega, ↓reduceIte]; exact Nat.le_refl 1
+        · exact Nat.zero_le _
+    omega
+  · intro hw
+    apply Classical.byContradiction
+    intro hlt
+    have hle : countGe k u ≤ n - (w.val + 1) := by
+      rw [← sumFin_ge n (w.val + 1) (by omega)]
+      exact sumFin_mono _ _ fun j => by
+        split
+        · rename_i hkj
+          have hjw : w.val + 1 ≤ j.val := by
+            apply Classical.byContradiction; intro hle'
+            have := hsort j w (by omega); omega
+          simp only [hjw, ↓reduceIte]; exact Nat.le_refl 1
+        · exact Nat.zero_le _
+    omega
+
+private theorem countGe_probe3 {n : Nat} (x y z : Fin n)
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) (k : Nat) (hk : 1 ≤ k) :
+    countGe k (probe3 x y z) =
+      (if k ≤ 3 then 1 else 0) + (if k ≤ 2 then 1 else 0) + (if k ≤ 1 then 1 else 0) := by
+  unfold countGe
+  rw [sumFin_split_two x y hxy, sumFin_split_one z]
+  have hz0 : sumFin (fun i => if i = z then 0 else if i = x ∨ i = y then 0 else
+      if k ≤ probe3 x y z i then 1 else 0) = 0 :=
+    sumFin_zero_of fun i => by unfold probe3; grind
+  rw [hz0, Nat.add_zero]
+  simp only [show ¬ (z = x ∨ z = y) from by grind, ↓reduceIte]
+  have hx : probe3 x y z x = 3 := by unfold probe3; grind
+  have hy : probe3 x y z y = 2 := by unfold probe3; grind
+  have hz : probe3 x y z z = 1 := by unfold probe3; grind
+  rw [hx, hy, hz]
+
+private theorem isSortNet_probe3_vals {n : Nat} (hn : 3 ≤ n) (net : Net n) (hsort : IsSortNet net)
+    (x y z : Fin n) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    let out := applyNetNat net (probe3 x y z)
+    (∀ w : Fin n, out w = 0 ↔ w.val < n - 3) ∧
+    out ⟨n - 1, by omega⟩ = 3 ∧ out ⟨n - 2, by omega⟩ = 2 ∧ out ⟨n - 3, by omega⟩ = 1 := by
+  intro out
+  have hge : ∀ k, 1 ≤ k → ∀ w : Fin n, k ≤ out w ↔
+      n - ((if k ≤ 3 then 1 else 0) + (if k ≤ 2 then 1 else 0) + (if k ≤ 1 then 1 else 0)) ≤ w.val := by
+    intro k hk w
+    rw [sorted_ge_iff_countGe out (hsort (probe3 x y z)) k w,
+        countGe_applyNetNat k net (probe3 x y z), countGe_probe3 x y z hxy hxz hyz k hk]
+  have h1 := fun w => hge 1 (by omega) w
+  have h2 := fun w => hge 2 (by omega) w
+  have h3 := fun w => hge 3 (by omega) w
+  have h4 := fun w => hge 4 (by omega) w
+  refine ⟨fun w => ?_, ?_, ?_, ?_⟩
+  · have := h1 w; simp only [Nat.le_refl, ↓reduceIte, show (1 : Nat) ≤ 3 by omega,
+                              show (1 : Nat) ≤ 2 by omega] at this
+    omega
+  · have a3 := h3 ⟨n - 1, by omega⟩; have a4 := h4 ⟨n - 1, by omega⟩
+    simp at a3 a4; omega
+  · have a2 := h2 ⟨n - 2, by omega⟩; have a3 := h3 ⟨n - 2, by omega⟩
+    simp at a2 a3; omega
+  · have a1 := h1 ⟨n - 3, by omega⟩; have a2 := h2 ⟨n - 3, by omega⟩
+    simp at a1 a2; omega
+
+/-- Every sorting network on `n ≥ 3` wires is `Top3Correct` on its top 3 output wires
+    `(n - 1, n - 2, n - 3)` (receiving values `3, 2, 1` respectively). -/
+theorem isSortNet_top3Correct {n : Nat} (hn : 3 ≤ n) (net : Net n) (hsort : IsSortNet net) :
+    Top3Correct net ⟨n - 1, by omega⟩ ⟨n - 2, by omega⟩ ⟨n - 3, by omega⟩ :=
+  fun x y z hxy hxz hyz => (isSortNet_probe3_vals hn net hsort x y z hxy hxz hyz).2
+
+private theorem applyNetNat_filter_ne {n : Nat} (net : Net n) (v : Fin n → Nat) :
+    applyNetNat (net.filter (fun c => decide (c.lo ≠ c.hi))) v = applyNetNat net v := by
+  induction net generalizing v with
+  | nil => rfl
+  | cons c cs ih =>
+    by_cases h : c.lo = c.hi
+    · have hnoop : c.applyNat v = v := by funext w; unfold CE.applyNat; grind
+      simp only [List.filter_cons, h, ne_eq, not_true_eq_false, decide_false, Bool.false_eq_true,
+                 ↓reduceIte, applyNetNat, hnoop]
+      exact ih v
+    · simp only [List.filter_cons, decide_eq_true h, ↓reduceIte, applyNetNat]
+      exact ih (c.applyNat v)
+
+private def reindexNet {n m : Nat} {v : Fin n → Nat}
+    (proj : (x : Fin n) → v x = 0 → Fin m) :
+    (pnet : Net n) → (∀ d ∈ pnet, v d.lo = 0 ∧ v d.hi = 0) → Net m
+  | [], _ => []
+  | d :: ds, h =>
+    let hd := h d (List.mem_cons_self ..)
+    ⟨proj d.lo hd.1, proj d.hi hd.2⟩ :: reindexNet proj ds (fun e he => h e (List.mem_cons_of_mem d he))
+
+private theorem reindexNet_length {n m : Nat} {v : Fin n → Nat}
+    (proj : (x : Fin n) → v x = 0 → Fin m) :
+    ∀ (pnet : Net n) (h : ∀ d ∈ pnet, v d.lo = 0 ∧ v d.hi = 0),
+      (reindexNet proj pnet h).length = pnet.length
+  | [], _ => rfl
+  | d :: ds, h => by
+    simp only [reindexNet, List.length_cons]
+    exact congrArg Nat.succ (reindexNet_length proj ds _)
+
+private theorem reindexNet_applyNat {n m : Nat} {v : Fin n → Nat}
+    (emb : Fin m → Fin n) (hemb_zero : ∀ k, v (emb k) = 0)
+    (proj : (x : Fin n) → v x = 0 → Fin m)
+    (hproj_emb : ∀ k, proj (emb k) (hemb_zero k) = k)
+    (hemb_proj : ∀ x (hx : v x = 0), emb (proj x hx) = x) :
+    ∀ (pnet : Net n) (h : ∀ d ∈ pnet, v d.lo = 0 ∧ v d.hi = 0)
+      (u : Fin n → Nat) (u0 : Fin m → Nat),
+      (∀ k : Fin m, u (emb k) = u0 k) →
+      ∀ k : Fin m, applyNetNat pnet u (emb k) = applyNetNat (reindexNet proj pnet h) u0 k
+  | [], _, _, _, hag, k => hag k
+  | d :: ds, h, u, u0, hag, k => by
+    simp only [applyNetNat, reindexNet]
+    have hd := h d (List.mem_cons_self ..)
+    have hstep : ∀ j : Fin m,
+        d.applyNat u (emb j) = (CE.mk (proj d.lo hd.1) (proj d.hi hd.2)).applyNat u0 j := by
+      intro j
+      have hlo_iff : emb j = d.lo ↔ j = proj d.lo hd.1 :=
+        ⟨fun heq => by rw [← hproj_emb j]; simp only [heq],
+         fun heq => by rw [heq, hemb_proj d.lo hd.1]⟩
+      have hhi_iff : emb j = d.hi ↔ j = proj d.hi hd.2 :=
+        ⟨fun heq => by rw [← hproj_emb j]; simp only [heq],
+         fun heq => by rw [heq, hemb_proj d.hi hd.2]⟩
+      have ulo : u d.lo = u0 (proj d.lo hd.1) := by rw [← hag, hemb_proj d.lo hd.1]
+      have uhi : u d.hi = u0 (proj d.hi hd.2) := by rw [← hag, hemb_proj d.hi hd.2]
+      unfold CE.applyNat
+      simp only [hlo_iff, hhi_iff, ulo, uhi, hag j]
+    exact reindexNet_applyNat emb hemb_zero proj hproj_emb hemb_proj ds
+      (fun e he => h e (List.mem_cons_of_mem d he)) (d.applyNat u) _ hstep k
+
+/-- **THEOREM 7 (End-to-End Bose-Nelson Triple-Pruning Reduction):**
+    Given ANY sorting network `net` on `n ≥ 3` wires and any lower bound `P3AtLeast n B`,
+    there exists a sorting network `net'` on `n - 3` wires with `net'.length + B ≤ net.length`. -/
+theorem bose_nelson_triple_pruning {n : Nat} (hn : 3 ≤ n) (net : Net n) (hsort : IsSortNet net)
+    (B : Nat) (hP3 : P3AtLeast n B) :
+    ∃ net' : Net (n - 3), IsSortNet net' ∧ net'.length + B ≤ net.length := by
+  let net0 : Net n := net.filter (fun c => decide (c.lo ≠ c.hi))
+  have hnet0_eq : ∀ u, applyNetNat net0 u = applyNetNat net u := applyNetNat_filter_ne net
+  have hsort0 : IsSortNet net0 := fun u i j hij => by rw [hnet0_eq u]; exact hsort u i j hij
+  have hneq0 : ∀ c ∈ net0, c.lo ≠ c.hi := fun c hc => of_decide_eq_true (List.mem_filter.mp hc).2
+  have hlen0 : net0.length ≤ net.length := List.length_filter_le _ _
+  have ho12 : (⟨n - 1, by omega⟩ : Fin n) ≠ ⟨n - 2, by omega⟩ := fun h => by
+    have := congrArg Fin.val h; dsimp only at this; omega
+  have ho13 : (⟨n - 1, by omega⟩ : Fin n) ≠ ⟨n - 3, by omega⟩ := fun h => by
+    have := congrArg Fin.val h; dsimp only at this; omega
+  have ho23 : (⟨n - 2, by omega⟩ : Fin n) ≠ ⟨n - 3, by omega⟩ := fun h => by
+    have := congrArg Fin.val h; dsimp only at this; omega
+  rcases hP3 net0 ⟨n - 1, by omega⟩ ⟨n - 2, by omega⟩ ⟨n - 3, by omega⟩ hneq0 ho12 ho13 ho23
+      (isSortNet_top3Correct hn net0 hsort0) with ⟨i1, i2, i3, h12, h13, h23, hB⟩
+  let v := probe3 i1 i2 i3
+  have hBv : B ≤ touchedCount net0 v := hB
+  have hzero_out : ∀ w : Fin n, applyNetNat net0 v w = 0 ↔ w.val < n - 3 :=
+    (isSortNet_probe3_vals hn net0 hsort0 i1 i2 i3 h12 h13 h23).1
+  have hspec := pruneNetAux_spec net0 id id (fun _ => rfl) (fun _ => rfl) v
+  let res := pruneNetPerm net0 v
+  let pnet := res.1
+  let pi := res.2.1
+  let piInv := res.2.2
+  have hplen : pnet.length + touchedCount net0 v = net0.length := hspec.1
+  have honly : ∀ d ∈ pnet, v d.lo = 0 ∧ v d.hi = 0 := hspec.2.1
+  have hzero_pi : ∀ w : Fin n, applyNetNat net0 v w = 0 ↔ v (pi w) = 0 := hspec.2.2.1
+  have hag : ∀ (M : Nat) (u : Fin n → Nat), Dominates M v u →
+      ∀ w : Fin n, applyNetNat net0 v w = 0 →
+        applyNetNat pnet u (pi w) = applyNetNat net0 u w := hspec.2.2.2.1
+  have hinv1 : ∀ w : Fin n, piInv (pi w) = w := hspec.2.2.2.2.1
+  have hinv2 : ∀ w : Fin n, pi (piInv w) = w := hspec.2.2.2.2.2
+  let emb : Fin (n - 3) → Fin n := fun k => pi ⟨k.val, by omega⟩
+  have hemb_zero : ∀ k : Fin (n - 3), v (emb k) = 0 := fun k =>
+    (hzero_pi ⟨k.val, by omega⟩).mp ((hzero_out ⟨k.val, by omega⟩).mpr k.isLt)
+  let proj : (x : Fin n) → v x = 0 → Fin (n - 3) := fun x hx =>
+    ⟨(piInv x).val, (hzero_out (piInv x)).mp ((hzero_pi (piInv x)).mpr (by rw [hinv2]; exact hx))⟩
+  have hproj_emb : ∀ k : Fin (n - 3), proj (emb k) (hemb_zero k) = k := fun k => by
+    apply Fin.ext; simp only [proj, emb, hinv1]
+  have hemb_proj : ∀ x (hx : v x = 0), emb (proj x hx) = x := fun x hx => by
+    simp only [emb, proj, hinv2]
+  let net' : Net (n - 3) := reindexNet proj pnet honly
+  refine ⟨net', ?_, by rw [reindexNet_length proj pnet honly]; omega⟩
+  intro u0 i j hij
+  let M : Nat := sumFin u0
+  let u : Fin n → Nat := fun x => if hx : v x = 0 then u0 (proj x hx) else M + v x
+  have hdom : Dominates M v u := fun x => by
+    constructor
+    · intro hx
+      simp only [u, hx, ↓reduceDIte, M]
+      rw [sumFin_split_one (proj x hx) u0]; omega
+    · intro hx
+      simp only [u, hx, ↓reduceDIte]
+  have hu_emb : ∀ k : Fin (n - 3), u (emb k) = u0 k := fun k => by
+    simp only [u, hemb_zero k, ↓reduceDIte, hproj_emb k]
+  have heval : ∀ k : Fin (n - 3), applyNetNat net' u0 k = applyNetNat net0 u ⟨k.val, by omega⟩ := fun k => by
+    rw [← reindexNet_applyNat emb hemb_zero proj hproj_emb hemb_proj pnet honly u u0 hu_emb k]
+    exact hag M u hdom ⟨k.val, by omega⟩ ((hzero_out ⟨k.val, by omega⟩).mpr k.isLt)
+  rw [heval i, heval j]
+  exact hsort0 u ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ hij
 
 /-! ### Part 9: `k = 2` Double-Kraft Potential `Phi2` and Bose-Nelson World-Record Cascade -/
 
@@ -689,6 +948,8 @@ theorem bose_nelson_v6_all_10_records (S : Nat → Nat)
 #print axioms p3_11_ge_12
 #print axioms pruneNetPerm_length_add
 #print axioms pruneNetPerm_agrees_on_low
+#print axioms isSortNet_top3Correct
+#print axioms bose_nelson_triple_pruning
 #print axioms phi2_init_19_gt
 #print axioms bose_nelson_all_10_records
 #print axioms bose_nelson_v6_all_10_records

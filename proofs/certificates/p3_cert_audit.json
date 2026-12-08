@@ -1,0 +1,772 @@
+{
+  "verifier": "scripts/verify_p3_cert.cpp",
+  "compiler": "g++ -O3 -std=c++17 -Wall -Wextra -Werror",
+  "all_five_verified": true,
+  "real_optimal_networks_checked": 21,
+  "real_optimal_networks_violations": 0,
+  "mutation_rejection_tests": {
+    "passed": 9,
+    "total": 9,
+    "all_rejected": true,
+    "cases": [
+      {
+        "test": "bad_header_H",
+        "rejected": true,
+        "exit_code": 1,
+        "reason": "CERT REJECTED: H mismatch: cert=5 expected=4"
+      },
+      {
+        "test": "dropped_skeleton_with_adjusted_footer",
+        "rejected": true,
+        "exit_code": 1,
+        "reason": "CERT REJECTED: Incomplete skeleton coverage on shape ((((LL)(LL))((LL)(LL)))((LL)L)): 1 canonical skeletons missing"
+      },
+      {
+        "test": "duplicate_skeleton",
+        "rejected": true,
+        "exit_code": 1,
+        "reason": "CERT REJECTED: Duplicate or invalid canonical skeleton: k0(k0(k0(k0(k0L,k0L),k0(k0L,k0L)),k0(k0(k0L,k0L),k0(k0L,k0L))),k0(k0(k0L,k0L),k0L)) on shape ((((LL)(LL))((LL)(LL)))((LL)L))"
+      },
+      {
+        "test": "false_need_gt_cap",
+        "rejected": true,
+        "exit_code": 1,
+        "reason": "CERT REJECTED: DFS_NEED claimed when needMass <= capacity"
+      },
+      {
+        "test": "slop_vault_in_zero_slop_mode",
+        "rejected": true,
+        "exit_code": 1,
+        "reason": "CERT REJECTED: SLOP_VAULT not permitted in zero_slop mode"
+      },
+      {
+        "test": "false_clean_kraft_on_p3_16",
+        "rejected": true,
+        "exit_code": 1,
+        "reason": "CERT REJECTED: CLEAN_KRAFT sum <= 1"
+      },
+      {
+        "test": "wrong_leaf_witness_tag_LC_to_L12",
+        "rejected": true,
+        "exit_code": 1,
+        "reason": "CERT REJECTED: LEAF_L12 witness fails to route"
+      },
+      {
+        "test": "truncated_binary_cert",
+        "rejected": true,
+        "exit_code": 1,
+        "reason": "CERT REJECTED: Unexpected EOF in binary stream"
+      },
+      {
+        "test": "flipped_byte_in_binary_cert",
+        "rejected": true,
+        "exit_code": 1,
+        "reason": "CERT REJECTED: Unexpected, duplicate, or out-of-shard shape: ((((LM)(LL))((LL)(LL)))((LL)L))"
+      }
+    ]
+  },
+  "theorems": [
+    {
+      "theorem": "P(3, 16) >= 14",
+      "status": "VERIFIED_OK",
+      "prover": "scripts/k3_lower_bound_prover.cpp",
+      "N": 16,
+      "L_refuted": 13,
+      "H": 4,
+      "L12": 9,
+      "mode": "zero_slop",
+      "nshards": 1,
+      "committed_text_cert": "proofs/certificates/p3_16_ge_14.cert",
+      "text_cert_sha256": "ac237638872df318b977e2060a6d3611ac9f12ebddafd0bd2c665f87d1d71049",
+      "text_cert_bytes": 178,
+      "text_verifier_wall_seconds": 0.002,
+      "bin_cert_sha256": "48b0a69ccb27e5dba42cb374483d82e14cb6aefa4e563e285f1d5e8b4c186207",
+      "bin_cert_bytes": 107,
+      "bin_verifier_wall_seconds": 0.003,
+      "shapes": 1,
+      "skeletons": 1,
+      "refutations": {
+        "slack_neg": 0,
+        "p1_kraft": 0,
+        "clean_cap_neg": 0,
+        "clean_kraft": 0,
+        "sealed_vault": 1,
+        "slop_vault": 0,
+        "no_valid_root": 0,
+        "dfs_unsat": 0
+      },
+      "dfs": {
+        "nodes": 0,
+        "need_gt_cap": 0,
+        "branch": 0,
+        "partial_l12": 0,
+        "leaves": 0,
+        "leaf_kraft": 0,
+        "leaf_cycle": 0,
+        "leaf_l12": 0,
+        "leaf_k3": 0,
+        "leaf_vault": 0
+      }
+    },
+    {
+      "theorem": "P(3, 15) >= 14",
+      "status": "VERIFIED_OK",
+      "prover": "scripts/math_k3_slop_prover.cpp",
+      "N": 15,
+      "L_refuted": 13,
+      "H": 4,
+      "L12": 9,
+      "mode": "slop",
+      "nshards": 1,
+      "committed_text_cert": "proofs/certificates/p3_15_ge_14.cert",
+      "text_cert_sha256": "fb561c8c0fead01d29443336ee5016689a2431da9850c545ec042fbc34023bf8",
+      "text_cert_bytes": 14375,
+      "text_verifier_wall_seconds": 0.048,
+      "bin_cert_sha256": "3bb256fe19e07006168d5e362de72abdd18a7908acca83429dd15da40677b187",
+      "bin_cert_bytes": 6667,
+      "bin_verifier_wall_seconds": 0.043,
+      "shapes": 1,
+      "skeletons": 2,
+      "refutations": {
+        "slack_neg": 0,
+        "p1_kraft": 0,
+        "clean_cap_neg": 0,
+        "clean_kraft": 0,
+        "sealed_vault": 0,
+        "slop_vault": 1,
+        "no_valid_root": 0,
+        "dfs_unsat": 1
+      },
+      "dfs": {
+        "nodes": 2051,
+        "need_gt_cap": 612,
+        "branch": 991,
+        "partial_l12": 1159,
+        "leaves": 448,
+        "leaf_kraft": 259,
+        "leaf_cycle": 0,
+        "leaf_l12": 0,
+        "leaf_k3": 0,
+        "leaf_vault": 189
+      }
+    },
+    {
+      "theorem": "P(3, 11) >= 13",
+      "status": "VERIFIED_OK",
+      "prover": "scripts/k3_lower_bound_prover.cpp",
+      "N": 11,
+      "L_refuted": 12,
+      "H": 4,
+      "L12": 8,
+      "mode": "zero_slop",
+      "nshards": 1,
+      "committed_text_cert": "proofs/certificates/p3_11_ge_13.cert",
+      "text_cert_sha256": "fabbaebe23137e45d8c03be9089c9c791d28a6de519f220c65d7343e6acd19b9",
+      "text_cert_bytes": 41888,
+      "text_verifier_wall_seconds": 0.02,
+      "bin_cert_sha256": "59566c5810d2007007e9b7afce2e2501877a42ef8da1e943b3bf3b1e916af60e",
+      "bin_cert_bytes": 19083,
+      "bin_verifier_wall_seconds": 0.013,
+      "shapes": 7,
+      "skeletons": 125,
+      "refutations": {
+        "slack_neg": 0,
+        "p1_kraft": 0,
+        "clean_cap_neg": 0,
+        "clean_kraft": 6,
+        "sealed_vault": 1,
+        "slop_vault": 0,
+        "no_valid_root": 0,
+        "dfs_unsat": 118
+      },
+      "dfs": {
+        "nodes": 5261,
+        "need_gt_cap": 813,
+        "branch": 3167,
+        "partial_l12": 1801,
+        "leaves": 1281,
+        "leaf_kraft": 954,
+        "leaf_cycle": 324,
+        "leaf_l12": 0,
+        "leaf_k3": 0,
+        "leaf_vault": 3
+      }
+    },
+    {
+      "theorem": "P(3, 20) >= 16",
+      "status": "VERIFIED_OK",
+      "prover": "scripts/k3_lower_bound_prover.cpp",
+      "N": 20,
+      "L_refuted": 15,
+      "H": 5,
+      "L12": 10,
+      "mode": "zero_slop",
+      "nshards": 8,
+      "streaming_format": "binary_P3CB_v1",
+      "total_stream_bytes": 2471968209,
+      "parallel_8core_wall_seconds": 1241.448,
+      "shapes": 201,
+      "skeletons": 102739,
+      "refutations": {
+        "slack_neg": 0,
+        "p1_kraft": 0,
+        "clean_cap_neg": 0,
+        "clean_kraft": 200,
+        "sealed_vault": 1,
+        "slop_vault": 0,
+        "no_valid_root": 0,
+        "dfs_unsat": 102538
+      },
+      "dfs": {
+        "nodes": 221580491,
+        "need_gt_cap": 9853150,
+        "branch": 157975475,
+        "partial_l12": 693412589,
+        "leaves": 53751866,
+        "leaf_kraft": 51019381,
+        "leaf_cycle": 2732485,
+        "leaf_l12": 0,
+        "leaf_k3": 0,
+        "leaf_vault": 0
+      },
+      "shards": [
+        {
+          "shard": 0,
+          "sha256": "c3e833b8a2006a345639a6d0897e4d3d6f65dc3cc975447893b80c2ed6f19e54",
+          "cert_bytes": 1496396,
+          "pipeline_wall_seconds": 5.019,
+          "verifier_wall_seconds": 5.0,
+          "shapes": 26,
+          "skeletons": 12777,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 26,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 12751
+          },
+          "dfs": {
+            "nodes": 150758,
+            "need_gt_cap": 47751,
+            "branch": 103007,
+            "partial_l12": 136174,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 1,
+          "sha256": "992da07525e4f38908786e890ce4e2297f6aeb80335247d35a8721fed030873b",
+          "cert_bytes": 1754005,
+          "pipeline_wall_seconds": 5.796,
+          "verifier_wall_seconds": 5.765,
+          "shapes": 25,
+          "skeletons": 12744,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 25,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 12719
+          },
+          "dfs": {
+            "nodes": 199888,
+            "need_gt_cap": 70865,
+            "branch": 128712,
+            "partial_l12": 197785,
+            "leaves": 311,
+            "leaf_kraft": 180,
+            "leaf_cycle": 131,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 2,
+          "sha256": "8acc23c66ac67a1194a217862df6d1f8f432d1d267055a2cc73328d2d1c95b1d",
+          "cert_bytes": 1544928,
+          "pipeline_wall_seconds": 5.737,
+          "verifier_wall_seconds": 5.724,
+          "shapes": 25,
+          "skeletons": 14065,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 25,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 14040
+          },
+          "dfs": {
+            "nodes": 144014,
+            "need_gt_cap": 41161,
+            "branch": 102853,
+            "partial_l12": 126028,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 3,
+          "sha256": "fcb3bd2fe8747bfdebf78cc1918bcbf7799c4ae4eb82af221d86116e62ad161b",
+          "cert_bytes": 1456046,
+          "pipeline_wall_seconds": 5.243,
+          "verifier_wall_seconds": 5.226,
+          "shapes": 25,
+          "skeletons": 15105,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 25,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 15080
+          },
+          "dfs": {
+            "nodes": 121229,
+            "need_gt_cap": 28841,
+            "branch": 92388,
+            "partial_l12": 84906,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 4,
+          "sha256": "f264b8325a68c89ea967d2343970598630e57e9ec1c0c0a23fbb08efa2447280",
+          "cert_bytes": 1041007,
+          "pipeline_wall_seconds": 4.773,
+          "verifier_wall_seconds": 4.75,
+          "shapes": 25,
+          "skeletons": 10498,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 25,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 10473
+          },
+          "dfs": {
+            "nodes": 89308,
+            "need_gt_cap": 20502,
+            "branch": 68806,
+            "partial_l12": 66060,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 5,
+          "sha256": "3e2fa13783e8c2d20819d15a559478dfb671f9366eccf2a54a313cf44873ced4",
+          "cert_bytes": 1288158,
+          "pipeline_wall_seconds": 4.046,
+          "verifier_wall_seconds": 4.025,
+          "shapes": 25,
+          "skeletons": 11916,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 25,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 11891
+          },
+          "dfs": {
+            "nodes": 124901,
+            "need_gt_cap": 36314,
+            "branch": 88587,
+            "partial_l12": 99243,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 6,
+          "sha256": "f12eed1ca61a747576e0de8181b85a3f42aa23d07759e2373fe0f2f8269518e2",
+          "cert_bytes": 2461996929,
+          "pipeline_wall_seconds": 1241.36,
+          "verifier_wall_seconds": 1241.347,
+          "shapes": 25,
+          "skeletons": 12777,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 24,
+            "sealed_vault": 1,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 12752
+          },
+          "dfs": {
+            "nodes": 220622171,
+            "need_gt_cap": 9570494,
+            "branch": 157300122,
+            "partial_l12": 692591975,
+            "leaves": 53751555,
+            "leaf_kraft": 51019201,
+            "leaf_cycle": 2732354,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 7,
+          "sha256": "d001dcdabf3526f7c5af6e7be097a4b14ebcc8c1d90e4ed7c96cc96a7a647939",
+          "cert_bytes": 1390740,
+          "pipeline_wall_seconds": 3.621,
+          "verifier_wall_seconds": 3.585,
+          "shapes": 25,
+          "skeletons": 12857,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 25,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 12832
+          },
+          "dfs": {
+            "nodes": 128222,
+            "need_gt_cap": 37222,
+            "branch": 91000,
+            "partial_l12": 110418,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        }
+      ]
+    },
+    {
+      "theorem": "P(3, 27) >= 17",
+      "status": "VERIFIED_OK",
+      "prover": "scripts/k3_lower_bound_prover.cpp",
+      "N": 27,
+      "L_refuted": 16,
+      "H": 5,
+      "L12": 11,
+      "mode": "zero_slop",
+      "nshards": 8,
+      "streaming_format": "binary_P3CB_v1",
+      "total_stream_bytes": 243191499,
+      "parallel_8core_wall_seconds": 153.887,
+      "shapes": 26,
+      "skeletons": 509,
+      "refutations": {
+        "slack_neg": 0,
+        "p1_kraft": 0,
+        "clean_cap_neg": 0,
+        "clean_kraft": 24,
+        "sealed_vault": 2,
+        "slop_vault": 0,
+        "no_valid_root": 0,
+        "dfs_unsat": 483
+      },
+      "dfs": {
+        "nodes": 54760874,
+        "need_gt_cap": 7573466,
+        "branch": 31687662,
+        "partial_l12": 51824087,
+        "leaves": 15499746,
+        "leaf_kraft": 14886358,
+        "leaf_cycle": 613300,
+        "leaf_l12": 0,
+        "leaf_k3": 0,
+        "leaf_vault": 88
+      },
+      "shards": [
+        {
+          "shard": 0,
+          "sha256": "f373213e857e34b319cca6a0b16630f453ee9898277772f26981eae0369ce5bc",
+          "cert_bytes": 124470952,
+          "pipeline_wall_seconds": 153.781,
+          "verifier_wall_seconds": 153.752,
+          "shapes": 4,
+          "skeletons": 63,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 3,
+            "sealed_vault": 1,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 59
+          },
+          "dfs": {
+            "nodes": 27335579,
+            "need_gt_cap": 3134419,
+            "branch": 16304258,
+            "partial_l12": 26733744,
+            "leaves": 7896902,
+            "leaf_kraft": 7584631,
+            "leaf_cycle": 312194,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 77
+          }
+        },
+        {
+          "shard": 1,
+          "sha256": "ab28c74b153168e89b35fcd4a8ecae320ef2e2ec48e2c189fafd1ad7f385a33c",
+          "cert_bytes": 6143261,
+          "pipeline_wall_seconds": 9.971,
+          "verifier_wall_seconds": 9.954,
+          "shapes": 4,
+          "skeletons": 74,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 4,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 70
+          },
+          "dfs": {
+            "nodes": 1024765,
+            "need_gt_cap": 540812,
+            "branch": 483953,
+            "partial_l12": 1542709,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 2,
+          "sha256": "162a753651a0383c766509911d9958111c902d4d99bb579991b63cee150cf9cc",
+          "cert_bytes": 88712901,
+          "pipeline_wall_seconds": 116.732,
+          "verifier_wall_seconds": 116.719,
+          "shapes": 3,
+          "skeletons": 78,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 2,
+            "sealed_vault": 1,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 75
+          },
+          "dfs": {
+            "nodes": 22406906,
+            "need_gt_cap": 1777809,
+            "branch": 13026253,
+            "partial_l12": 17556942,
+            "leaves": 7602844,
+            "leaf_kraft": 7301727,
+            "leaf_cycle": 301106,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 11
+          }
+        },
+        {
+          "shard": 3,
+          "sha256": "30628f57a22e01ec190ee9f1cd84679cf8f1bd60773880cc9a2c0ad8fc9d9d8f",
+          "cert_bytes": 6104525,
+          "pipeline_wall_seconds": 11.354,
+          "verifier_wall_seconds": 11.327,
+          "shapes": 3,
+          "skeletons": 56,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 3,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 53
+          },
+          "dfs": {
+            "nodes": 1068134,
+            "need_gt_cap": 572510,
+            "branch": 495624,
+            "partial_l12": 1511968,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 4,
+          "sha256": "205e816ca8dfa1a9620a42ad9087968208f49a7ce97599dbfcc0cbe03b509a73",
+          "cert_bytes": 5575880,
+          "pipeline_wall_seconds": 7.163,
+          "verifier_wall_seconds": 7.151,
+          "shapes": 3,
+          "skeletons": 65,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 3,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 62
+          },
+          "dfs": {
+            "nodes": 912618,
+            "need_gt_cap": 482965,
+            "branch": 429653,
+            "partial_l12": 1409331,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 5,
+          "sha256": "5b6e25e44fc9e3d82de33ec46985669461a130214d1280d8015f1489c19dfc4a",
+          "cert_bytes": 4089131,
+          "pipeline_wall_seconds": 7.85,
+          "verifier_wall_seconds": 7.832,
+          "shapes": 3,
+          "skeletons": 68,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 3,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 65
+          },
+          "dfs": {
+            "nodes": 704118,
+            "need_gt_cap": 375391,
+            "branch": 328727,
+            "partial_l12": 1016805,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 6,
+          "sha256": "4fe65f712c07e6d8758fdad9fbea72724c617874a6ed473e7c6335d027baecbe",
+          "cert_bytes": 5146071,
+          "pipeline_wall_seconds": 10.82,
+          "verifier_wall_seconds": 10.789,
+          "shapes": 3,
+          "skeletons": 60,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 3,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 57
+          },
+          "dfs": {
+            "nodes": 854319,
+            "need_gt_cap": 453127,
+            "branch": 401192,
+            "partial_l12": 1295121,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        },
+        {
+          "shard": 7,
+          "sha256": "b2244d8f2bbd6523d65c1246f08aed5d0305e11284670681be03bd9f9d9d19ef",
+          "cert_bytes": 2948778,
+          "pipeline_wall_seconds": 3.702,
+          "verifier_wall_seconds": 3.668,
+          "shapes": 3,
+          "skeletons": 45,
+          "refutations": {
+            "slack_neg": 0,
+            "p1_kraft": 0,
+            "clean_cap_neg": 0,
+            "clean_kraft": 3,
+            "sealed_vault": 0,
+            "slop_vault": 0,
+            "no_valid_root": 0,
+            "dfs_unsat": 42
+          },
+          "dfs": {
+            "nodes": 454435,
+            "need_gt_cap": 236433,
+            "branch": 218002,
+            "partial_l12": 757467,
+            "leaves": 0,
+            "leaf_kraft": 0,
+            "leaf_cycle": 0,
+            "leaf_l12": 0,
+            "leaf_k3": 0,
+            "leaf_vault": 0
+          }
+        }
+      ]
+    }
+  ]
+}

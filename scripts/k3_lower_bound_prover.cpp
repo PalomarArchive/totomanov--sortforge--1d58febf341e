@@ -30,7 +30,7 @@
 //
 // Usage:
 //   ./k3_lower_bound_prover --verify-real-nets [records/optimal_sort]
-//   ./k3_lower_bound_prover <N> <L> [shard nshards]
+//   ./k3_lower_bound_prover <N> <L> [shard nshards] [--emit-cert <path|->] [--bin-cert <path|->]
 //
 // Examples:
 //   ./k3_lower_bound_prover 11 12       # Proves P(3, 11) >= 13 in < 0.02s
@@ -255,6 +255,234 @@ static int run_verify_real_nets(const string& dir) {
 static constexpr int MAX_D = 16;
 static constexpr uint64_t KRAFT_ONE = (1ULL << MAX_D);
 
+enum CertMode { CERT_NONE = 0, CERT_TEXT = 1, CERT_BIN = 2 };
+
+struct CertWriter {
+    CertMode mode = CERT_NONE;
+    FILE* fp = nullptr;
+    bool owned = false;
+    static constexpr size_t BUFSZ = 1 << 20;
+    vector<uint8_t> buf;
+    size_t pos = 0;
+    uint32_t shapesWritten = 0;
+    uint64_t skelsWritten = 0;
+
+    void open(CertMode m, const string& path) {
+        mode = m;
+        if (mode == CERT_NONE) return;
+        buf.resize(BUFSZ);
+        pos = 0;
+        if (path == "-") {
+            fp = stdout;
+            owned = false;
+        } else {
+            fp = fopen(path.c_str(), "wb");
+            if (!fp) { fprintf(stderr, "ERROR: cannot open cert output %s\n", path.c_str()); exit(1); }
+            owned = true;
+        }
+    }
+
+    inline void flush() {
+        if (pos > 0 && fp) {
+            if (fwrite(buf.data(), 1, pos, fp) != pos) {
+                fprintf(stderr, "ERROR: certificate write failed\n");
+                exit(1);
+            }
+            pos = 0;
+        }
+    }
+
+    void close() {
+        if (mode == CERT_NONE) return;
+        flush();
+        if (fp) fflush(fp);
+        if (owned && fp) fclose(fp);
+        fp = nullptr;
+        owned = false;
+    }
+
+    inline void putU8(uint8_t b) {
+        if (pos == BUFSZ) flush();
+        buf[pos++] = b;
+    }
+
+    inline void putU16(uint16_t v) {
+        putU8((uint8_t)(v & 0xFF));
+        putU8((uint8_t)((v >> 8) & 0xFF));
+    }
+
+    inline void putU32(uint32_t v) {
+        for (int i = 0; i < 4; ++i) putU8((uint8_t)((v >> (8 * i)) & 0xFF));
+    }
+
+    inline void putU64(uint64_t v) {
+        for (int i = 0; i < 8; ++i) putU8((uint8_t)((v >> (8 * i)) & 0xFF));
+    }
+
+    inline void putRaw(const void* data, size_t n) {
+        const uint8_t* p = (const uint8_t*)data;
+        if (pos + n <= BUFSZ) {
+            memcpy(buf.data() + pos, p, n);
+            pos += n;
+            return;
+        }
+        flush();
+        if (n >= BUFSZ) {
+            if (fwrite(p, 1, n, fp) != n) { fprintf(stderr, "ERROR: cert write failed\n"); exit(1); }
+        } else {
+            memcpy(buf.data(), p, n);
+            pos = n;
+        }
+    }
+
+    inline void putStr(const char* s) { putRaw(s, strlen(s)); }
+    inline void putStr(const string& s) { putRaw(s.data(), s.size()); }
+
+    inline void putIntText(int v) {
+        char tmp[16];
+        int n = snprintf(tmp, sizeof(tmp), "%d", v);
+        putRaw(tmp, (size_t)n);
+    }
+
+    void writeHeader(int N_, int L_, int H_, int L12_, int shard_, int nshards_) {
+        if (mode == CERT_NONE) return;
+        if (mode == CERT_BIN) {
+            putRaw("P3CB\x01", 5);
+            putU8((uint8_t)N_); putU8((uint8_t)L_); putU8((uint8_t)H_); putU8((uint8_t)L12_);
+            putU8(0); // zero_slop
+            putU8((uint8_t)shard_); putU8((uint8_t)nshards_);
+        } else {
+            char line[128];
+            int n = snprintf(line, sizeof(line), "CERT_P3 %d %d %d %d zero_slop %d %d\n",
+                             N_, L_, H_, L12_, shard_, nshards_);
+            putRaw(line, (size_t)n);
+        }
+    }
+
+    void writeShape(const string& s) {
+        if (mode == CERT_NONE) return;
+        shapesWritten++;
+        if (mode == CERT_BIN) {
+            putU8(0x01);
+            putU16((uint16_t)s.size());
+            putStr(s);
+        } else {
+            putStr("SHAPE ");
+            putStr(s);
+            putU8('\n');
+        }
+    }
+
+    void writeSkelPrefix(const vector<int>& kv) {
+        skelsWritten++;
+        if (mode == CERT_BIN) {
+            putU8(0x02);
+            for (int v : kv) putU8((uint8_t)v);
+        } else {
+            putStr("SKEL ");
+            for (size_t i = 0; i < kv.size(); ++i) {
+                if (i) putU8(',');
+                putIntText(kv[i]);
+            }
+            putU8(' ');
+        }
+    }
+
+    void writeSlackNeg(const vector<int>& kv, int c, int x, int y) {
+        if (mode == CERT_NONE) return;
+        writeSkelPrefix(kv);
+        if (mode == CERT_BIN) { putU8(0x10); putU8((uint8_t)c); putU8((uint8_t)x); putU8((uint8_t)y); }
+        else { char b[64]; int n = snprintf(b, sizeof(b), "SLACK_NEG %d %d %d\n", c, x, y); putRaw(b, (size_t)n); }
+    }
+
+    void writeP1Kraft(const vector<int>& kv, int x) {
+        if (mode == CERT_NONE) return;
+        writeSkelPrefix(kv);
+        if (mode == CERT_BIN) { putU8(0x11); putU8((uint8_t)x); }
+        else { char b[48]; int n = snprintf(b, sizeof(b), "P1_KRAFT %d\n", x); putRaw(b, (size_t)n); }
+    }
+
+    void writeCleanCapNeg(const vector<int>& kv, int c, int x, int y) {
+        if (mode == CERT_NONE) return;
+        writeSkelPrefix(kv);
+        if (mode == CERT_BIN) { putU8(0x12); putU8((uint8_t)c); putU8((uint8_t)x); putU8((uint8_t)y); }
+        else { char b[64]; int n = snprintf(b, sizeof(b), "CLEAN_CAP_NEG %d %d %d\n", c, x, y); putRaw(b, (size_t)n); }
+    }
+
+    void writeCleanKraft(const vector<int>& kv) {
+        if (mode == CERT_NONE) return;
+        writeSkelPrefix(kv);
+        if (mode == CERT_BIN) { putU8(0x13); }
+        else { putStr("CLEAN_KRAFT\n"); }
+    }
+
+    void writeSealedVault(const vector<int>& kv) {
+        if (mode == CERT_NONE) return;
+        writeSkelPrefix(kv);
+        if (mode == CERT_BIN) { putU8(0x14); }
+        else { putStr("SEALED_VAULT\n"); }
+    }
+
+    void writeNoValidRoot(const vector<int>& kv, int c) {
+        if (mode == CERT_NONE) return;
+        writeSkelPrefix(kv);
+        if (mode == CERT_BIN) { putU8(0x16); putU8((uint8_t)c); }
+        else { char b[48]; int n = snprintf(b, sizeof(b), "NO_VALID_ROOT %d\n", c); putRaw(b, (size_t)n); }
+    }
+
+    void writeDfsStart(const vector<int>& kv, const vector<int>& order) {
+        if (mode == CERT_NONE) return;
+        writeSkelPrefix(kv);
+        if (mode == CERT_BIN) {
+            putU8(0x17);
+            for (int s : order) putU8((uint8_t)s);
+        } else {
+            putStr("DFS_UNSAT ");
+            for (size_t i = 0; i < order.size(); ++i) {
+                if (i) putU8(',');
+                putIntText(order[i]);
+            }
+            putU8('\n');
+        }
+    }
+
+    void writeDfsEnd() {
+        if (mode == CERT_TEXT) putStr("END_DFS\n");
+    }
+
+    inline void emitDfsOp(uint8_t binOp, const char* txt) {
+        if (mode == CERT_BIN) putU8(binOp);
+        else if (mode == CERT_TEXT) putStr(txt);
+    }
+
+    inline void emitDfsXY(uint8_t binOp, const char* txtPrefix, int x, int y) {
+        if (mode == CERT_BIN) { putU8(binOp); putU8((uint8_t)x); putU8((uint8_t)y); }
+        else if (mode == CERT_TEXT) {
+            char b[32];
+            int n = snprintf(b, sizeof(b), "%s %d %d\n", txtPrefix, x, y);
+            putRaw(b, (size_t)n);
+        }
+    }
+
+    void writeEnd() {
+        if (mode == CERT_NONE) return;
+        if (mode == CERT_BIN) {
+            putU8(0xFF);
+            putU32(shapesWritten);
+            putU64(skelsWritten);
+        } else {
+            char b[96];
+            int n = snprintf(b, sizeof(b), "END_CERT %u %llu\n",
+                             shapesWritten, (unsigned long long)skelsWritten);
+            putRaw(b, (size_t)n);
+        }
+        close();
+    }
+};
+
+static CertWriter cert;
+static FILE* logOut = stdout;
+
 static int N, L, H, L12;
 static int TOT, NB, NS, NP;
 
@@ -326,6 +554,7 @@ static vector<vector<int>> ptOnSeg, portCostTbl, escNodeTbl;
 static vector<int> srcComp, rootOf, depOf;
 static vector<vector<int>> slackCX, maxdSR;
 static vector<int> capDirect;
+static vector<pair<int, int>> capDirectWit;
 
 static int preF_calc(int y, int c) {
     int cnt = 0, v = y;
@@ -383,9 +612,11 @@ static uint64_t closedAntichainKraft(const char* node_marked, int* outSubH = nul
 
 static void computeCapDirect() {
     capDirect.assign(TOT, 1000);
+    capDirectWit.assign(TOT, {-1, -1});
     char nm[64];
     for (int c = N; c < TOT; ++c) {
         int cap = 1000;
+        pair<int, int> wit = {-1, -1};
         for (int side = 0; side < 2; ++side) {
             int A = side ? T.rc[c] : T.lc[c];
             int Bn = side ? T.lc[c] : T.rc[c];
@@ -400,11 +631,12 @@ static void computeCapDirect() {
                     int d3 = 0;
                     while ((1ULL << d3) < ks) d3++;
                     int sl = L - delta[x] - preFTbl[y][c] - d3;
-                    if (sl < cap) cap = sl;
+                    if (sl < cap) { cap = sl; wit = {x, y}; }
                 }
             }
         }
         capDirect[c] = cap;
+        capDirectWit[c] = wit;
     }
 }
 
@@ -450,14 +682,18 @@ static int lbRoute(int s) {
     return lbMemo[s] = r;
 }
 
-static bool partialOK() {
+static bool partialOK(int* wx = nullptr, int* wy = nullptr) {
     for (int x = 0; x < N; ++x) {
         lbX = x;
         fill(lbMemo, lbMemo + NS, -1);
         for (int y = 0; y < N; ++y) {
             if (y == x) continue;
             int c = lcaTbl[x][y];
-            if (delta[x] + preFTbl[y][c] + lbRoute(c - N) > L12) return false;
+            if (delta[x] + preFTbl[y][c] + lbRoute(c - N) > L12) {
+                if (wx) *wx = x;
+                if (wy) *wy = y;
+                return false;
+            }
         }
     }
     return true;
@@ -494,7 +730,7 @@ static void markRouteClimbsAndSegs(int s, int x, char* nm, char* segM) {
     }
 }
 
-static bool evalK3(int& maxL12, int& maxLB3) {
+static bool evalK3(int& maxL12, int& maxLB3, int* failKind = nullptr, int* wx = nullptr, int* wy = nullptr) {
     maxL12 = 0; maxLB3 = 0;
     for (int x = 0; x < N; ++x) {
         curX = x;
@@ -504,9 +740,9 @@ static bool evalK3(int& maxL12, int& maxLB3) {
             if (y == x) continue;
             int c = lcaTbl[x][y];
             int r = route(c - N);
-            if (bad) return false;
+            if (bad) { if (failKind) *failKind = 1; if (wx) *wx = x; if (wy) *wy = y; return false; }
             int e12 = delta[x] + preFTbl[y][c] + r;
-            if (e12 > L12) return false;
+            if (e12 > L12) { if (failKind) *failKind = 2; if (wx) *wx = x; if (wy) *wy = y; return false; }
             if (e12 > maxL12) maxL12 = e12;
         }
     }
@@ -527,7 +763,7 @@ static bool evalK3(int& maxL12, int& maxLB3) {
             int d3 = 0;
             while ((1ULL << d3) < ks) d3++;
             int lb3 = e12 + d3;
-            if (lb3 > L) return false;
+            if (lb3 > L) { if (failKind) *failKind = 3; if (wx) *wx = x; if (wy) *wy = y; return false; }
             if (lb3 > maxLB3) maxLB3 = lb3;
         }
     }
@@ -848,26 +1084,53 @@ static uint64_t capacity() {
 
 static void finish() {
     totalLeaves++;
-    if (memCnt[0] == 0 || kraft[0] != KRAFT_ONE) return;
-    for (int r = 1; r <= NP; ++r) {
-        if (memCnt[r] > 0 && kraft[r] != KRAFT_ONE) return;
-        if (memCnt[r] == 0 && rootOf[NB + (r - 1)] != -1) return;
+    if (memCnt[0] == 0 || kraft[0] != KRAFT_ONE) {
+        if (cert.mode != CERT_NONE) cert.emitDfsOp(0x21, "LK\n");
+        return;
     }
-    int ml12, mlb3;
-    if (!evalK3(ml12, mlb3)) return;
-    if (!checkGlobalVaultNP()) return;
+    for (int r = 1; r <= NP; ++r) {
+        if (memCnt[r] > 0 && kraft[r] != KRAFT_ONE) {
+            if (cert.mode != CERT_NONE) cert.emitDfsOp(0x21, "LK\n");
+            return;
+        }
+        if (memCnt[r] == 0 && rootOf[NB + (r - 1)] != -1) {
+            if (cert.mode != CERT_NONE) cert.emitDfsOp(0x21, "LK\n");
+            return;
+        }
+    }
+    int ml12, mlb3, fk = 0, wx = 0, wy = 0;
+    if (!evalK3(ml12, mlb3, &fk, &wx, &wy)) {
+        if (cert.mode != CERT_NONE) {
+            if (fk == 1) cert.emitDfsXY(0x22, "LC", wx, wy);
+            else if (fk == 2) cert.emitDfsXY(0x23, "L12", wx, wy);
+            else cert.emitDfsXY(0x24, "LK3", wx, wy);
+        }
+        return;
+    }
+    if (!checkGlobalVaultNP()) {
+        if (cert.mode != CERT_NONE) cert.emitDfsOp(0x25, "LV\n");
+        return;
+    }
     totalFeasible++;
     if (totalFeasible <= 5) {
-        printf("  FEASIBLE #%lld: shape=%s NP=%d maxL12=%d maxLB3=%d\n",
-               totalFeasible, curShape.c_str(), NP, ml12, mlb3);
-        fflush(stdout);
+        fprintf(logOut, "  FEASIBLE #%lld: shape=%s NP=%d maxL12=%d maxLB3=%d\n",
+                totalFeasible, curShape.c_str(), NP, ml12, mlb3);
+        fflush(logOut);
+    }
+    if (cert.mode != CERT_NONE) {
+        fprintf(stderr, "ERROR: feasible configuration encountered; cannot emit refutation cert\n");
+        exit(2);
     }
 }
 
 static void dfs(int idx) {
     totalNodes++;
-    if (needMass(idx) > capacity()) return;
+    if (needMass(idx) > capacity()) {
+        if (cert.mode != CERT_NONE) cert.emitDfsOp(0x20, "N\n");
+        return;
+    }
     if (idx == NS) { finish(); return; }
+    if (cert.mode != CERT_NONE) cert.emitDfsOp(0x26, "B\n");
     int s = srcOrder[idx];
     bool isPt = (s >= NB);
     if (isPt) {
@@ -890,11 +1153,14 @@ static void dfs(int idx) {
             bool wasClosed = closedR[r];
             if (kraft[r] == KRAFT_ONE) closedR[r] = 1;
             if (r > 0) adjR[comp].push_back(TOT + (r - 1));
-            if (partialOK()) dfs(idx + 1);
+            int wx = 0, wy = 0;
+            if (partialOK(&wx, &wy)) dfs(idx + 1);
+            else if (cert.mode != CERT_NONE) cert.emitDfsXY(0x27, "P", wx, wy);
             if (r > 0) adjR[comp].pop_back();
             closedR[r] = wasClosed; kraft[r] -= w; memCnt[r]--; rootOf[s] = -1;
         }
     }
+    if (cert.mode != CERT_NONE) cert.emitDfsOp(0x28, "E\n");
 }
 
 static set<string> seenCfg;
@@ -933,13 +1199,16 @@ static void runConfig() {
         for (int side = 0; side < 2; ++side) {
             int A = side ? T.rc[c] : T.lc[c];
             int Bn = side ? T.lc[c] : T.rc[c];
-            int maxpre = 0;
+            int maxpre = -1, maxpreY = -1;
             for (int y = 0; y < N; ++y)
-                if (isAnc[Bn][y]) maxpre = max(maxpre, preFTbl[y][c]);
+                if (isAnc[Bn][y] && preFTbl[y][c] > maxpre) { maxpre = preFTbl[y][c]; maxpreY = y; }
             for (int x = 0; x < N; ++x)
                 if (isAnc[A][x]) {
                     slackCX[c][x] = L12 - delta[x] - maxpre;
-                    if (slackCX[c][x] < 0) return;
+                    if (slackCX[c][x] < 0) {
+                        cert.writeSlackNeg(kseg, c, x, maxpreY);
+                        return;
+                    }
                 }
         }
     }
@@ -963,7 +1232,11 @@ static void runConfig() {
                 sum += (KRAFT_ONE >> min(slackCX[v][x], MAX_D));
                 prev = v; v = T.par[v];
             }
-            if (clean && sum > KRAFT_ONE) { totalP1Killed++; return; }
+            if (clean && sum > KRAFT_ONE) {
+                totalP1Killed++;
+                cert.writeP1Kraft(kseg, x);
+                return;
+            }
         }
     }
 
@@ -976,24 +1249,38 @@ static void runConfig() {
         depOf.assign(NS, 0);
         uint64_t ksum = 0;
         bool ok = true;
+        int badC = -1;
         for (int c = N; c < TOT; ++c) {
             int cap = capDirect[c];
             for (int x = 0; x < N; ++x)
                 if (slackCX[c][x] < cap) cap = slackCX[c][x];
-            if (cap < 0) { ok = false; break; }
+            if (cap < 0) { ok = false; badC = c; break; }
             depOf[c - N] = cap;
             ksum += (KRAFT_ONE >> min(cap, MAX_D));
         }
-        if (!ok || ksum > KRAFT_ONE) { totalCleanKilled++; return; }
+        if (!ok || ksum > KRAFT_ONE) {
+            totalCleanKilled++;
+            if (!ok) cert.writeCleanCapNeg(kseg, badC, capDirectWit[badC].first, capDirectWit[badC].second);
+            else cert.writeCleanKraft(kseg);
+            return;
+        }
         if (ksum == KRAFT_ONE) {
             memCnt.assign(1, NB);
-            if (!checkGlobalVaultNP()) { totalSealedCleanKilled++; return; }
+            if (!checkGlobalVaultNP()) {
+                totalSealedCleanKilled++;
+                cert.writeSealedVault(kseg);
+                return;
+            }
         }
         totalFeasible++;
         if (totalFeasible <= 5) {
-            printf("  FEASIBLE CLEAN #%lld: shape=%s ksum=%.6f\n",
-                   totalFeasible, curShape.c_str(), (double)ksum / (double)KRAFT_ONE);
-            fflush(stdout);
+            fprintf(logOut, "  FEASIBLE CLEAN #%lld: shape=%s ksum=%.6f\n",
+                    totalFeasible, curShape.c_str(), (double)ksum / (double)KRAFT_ONE);
+            fflush(logOut);
+        }
+        if (cert.mode != CERT_NONE) {
+            fprintf(stderr, "ERROR: feasible clean skeleton encountered; cannot emit refutation cert\n");
+            exit(2);
         }
         return;
     }
@@ -1048,14 +1335,19 @@ static void runConfig() {
     for (int c = N; c < TOT; ++c) {
         int bestd = -1;
         for (int r = 0; r <= NP; ++r) bestd = max(bestd, maxdSR[c - N][r]);
-        if (bestd < 0) return;
+        if (bestd < 0) {
+            cert.writeNoValidRoot(kseg, c);
+            return;
+        }
         bs.push_back({bestd, c - N});
     }
     sort(bs.begin(), bs.end());
     for (auto& b : bs) srcOrder.push_back(b.second);
     for (int p = 0; p < NP; ++p) srcOrder.push_back(NB + p);
 
+    cert.writeDfsStart(kseg, srcOrder);
     dfs(0);
+    cert.writeDfsEnd();
 }
 
 static void enumK(int v) {
@@ -1080,26 +1372,47 @@ int main(int argc, char** argv) {
         string dir = (argc >= 3) ? argv[2] : "records/optimal_sort";
         return run_verify_real_nets(dir);
     }
-    if (argc < 3) {
-        fprintf(stderr, "Usage:\n  %s --verify-real-nets [records/optimal_sort]\n  %s <N> <L> [shard nshards]\n",
+    vector<string> posArgs;
+    CertMode reqCertMode = CERT_NONE;
+    string certPath;
+    for (int i = 1; i < argc; ++i) {
+        if ((strcmp(argv[i], "--emit-cert") == 0 || strcmp(argv[i], "--text-cert") == 0) && i + 1 < argc) {
+            reqCertMode = CERT_TEXT;
+            certPath = argv[++i];
+        } else if (strcmp(argv[i], "--bin-cert") == 0 && i + 1 < argc) {
+            reqCertMode = CERT_BIN;
+            certPath = argv[++i];
+        } else {
+            posArgs.push_back(argv[i]);
+        }
+    }
+    if (posArgs.size() < 2) {
+        fprintf(stderr, "Usage:\n  %s --verify-real-nets [records/optimal_sort]\n"
+                        "  %s <N> <L> [shard nshards] [--emit-cert <path|->] [--bin-cert <path|->]\n",
                 argv[0], argv[0]);
         return 1;
     }
-    N = atoi(argv[1]);
-    L = atoi(argv[2]);
-    int shard = (argc >= 5) ? atoi(argv[3]) : 0;
-    int nshards = (argc >= 5) ? atoi(argv[4]) : 1;
+    N = atoi(posArgs[0].c_str());
+    L = atoi(posArgs[1].c_str());
+    int shard = (posArgs.size() >= 4) ? atoi(posArgs[2].c_str()) : 0;
+    int nshards = (posArgs.size() >= 4) ? atoi(posArgs[3].c_str()) : 1;
+    if (reqCertMode != CERT_NONE) {
+        if (certPath == "-") logOut = stderr;
+        cert.open(reqCertMode, certPath);
+    }
     H = L - P2_LB(N - 1);
     L12 = L - ceil_log2(N - 2);
-    printf("=== k=3 Global-Vault Prover: N=%d L=%d | H=%d L12=%d (shard %d/%d) ===\n",
-           N, L, H, L12, shard, nshards);
+    fprintf(logOut, "=== k=3 Global-Vault Prover: N=%d L=%d | H=%d L12=%d (shard %d/%d) ===\n",
+            N, L, H, L12, shard, nshards);
+    cert.writeHeader(N, L, H, L12, shard, nshards);
     if (H < 1 || L12 < P2_LB(N)) {
-        printf("INSTANT PROOF AT ROOT! => P(3, %d) >= %d\n", N, L + 1);
+        cert.writeEnd();
+        fprintf(logOut, "INSTANT PROOF AT ROOT! => P(3, %d) >= %d\n", N, L + 1);
         return 0;
     }
     auto S = shapes(N, H);
-    printf("Binary shapes with H<=%d: %zu\n", H, S.size());
-    fflush(stdout);
+    fprintf(logOut, "Binary shapes with H<=%d: %zu\n", H, S.size());
+    fflush(logOut);
     int si = -1;
     for (auto& s : S) {
         si++;
@@ -1107,6 +1420,7 @@ int main(int argc, char** argv) {
         T = build(s);
         TOT = 2 * N - 1;
         curShape = s;
+        cert.writeShape(s);
         isAnc.assign(TOT, vector<char>(TOT, 0));
         for (int v = 0; v < TOT; ++v) {
             int u = v;
@@ -1123,10 +1437,11 @@ int main(int argc, char** argv) {
         seenCfg.clear();
         enumK(0);
     }
-    printf("RESULT N=%d L=%d: configs=%lld P1Killed=%lld cleanKilled=%lld sealedClean=%lld vaultKilled=%lld vaultUnsealed=%lld leaves=%lld nodes=%lld FEASIBLE=%lld\n",
-           N, L, totalConfigs, totalP1Killed, totalCleanKilled, totalSealedCleanKilled, totalVaultKilled, totalVaultUnsealed, totalLeaves, totalNodes, totalFeasible);
+    cert.writeEnd();
+    fprintf(logOut, "RESULT N=%d L=%d: configs=%lld P1Killed=%lld cleanKilled=%lld sealedClean=%lld vaultKilled=%lld vaultUnsealed=%lld leaves=%lld nodes=%lld FEASIBLE=%lld\n",
+            N, L, totalConfigs, totalP1Killed, totalCleanKilled, totalSealedCleanKilled, totalVaultKilled, totalVaultUnsealed, totalLeaves, totalNodes, totalFeasible);
     if (totalFeasible == 0 && nshards == 1) {
-        printf(">>> UNCONDITIONALLY PROVED: P(3, %d) >= %d <<<\n", N, L + 1);
+        fprintf(logOut, ">>> UNCONDITIONALLY PROVED: P(3, %d) >= %d <<<\n", N, L + 1);
     }
     return 0;
 }

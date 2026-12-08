@@ -1,0 +1,4 @@
+CERT_P3 16 13 4 9 zero_slop 0 1
+SHAPE ((((LL)(LL))((LL)(LL)))(((LL)(LL))((LL)(LL))))
+SKEL 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 SEALED_VAULT
+END_CERT 1 1
