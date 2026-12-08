@@ -2,26 +2,41 @@
 version: "v0.4"
 
 project:
-  name: "Structural Symmetry, Duality, Output Pinning, and Tail Standardization for Median Selection Networks"
+  name: "Lossless Search Reductions, Layered Standardization, and Double-Deletion Monotonicity for Median Selection Networks"
   description: >-
-    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of structural
-    theorems for Boolean comparator networks used to justify symmetry breaking and output
-    reductions in median-selection search. Establishes: (1) componentwise monotonicity of
-    every comparator network (net_monotone); (2) 0 <-> 1 complement duality for any
-    non-degenerate network (net_comp_dual, requiring c.lo != c.hi); (3) sorted-vector fixed
-    point for any standard network (net_sorted_fix, requiring isStandardNet net); (4) median
-    output wire pinning for standard networks on odd 2k + 1 wires (odd_median_wire_pinned)
-    and even 2k wires with 1 <= k and distinct outputs m1 != m2 (even_median_wires_pinned)
-    from their evaluations on sortedVec; (5) preservation of all-false and all-true pairs on
-    {a, b} across a comparator <a, b> with a != b (even_last_layer_mid_redundant);
-    (6) single-comparator flip-to-swap identity for c.lo != c.hi (ce_flip_eq_swap), together
-    with length preservation (stdTail_length) and output standardness for non-degenerate
-    networks (stdTail_isStandard) of left-to-right tail standardization stdTail;
-    (7) wire-permutation equivariance for any bijection (pi, piInv) on Fin n
-    (net_permute_commute); and (8) standard-dual orientation preservation (ce_stdDual_isStandard)
-    and network-level complement-reversal equivariance for non-degenerate networks
-    (net_stdDual_commute). Concrete SAT refutations, parallel depth bounds D_M(N), and
-    median-network constructions in the companion manuscript are external to this Lean bundle.
+    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of complete
+    search-space reduction and structural monotonicity theorems for Boolean odd- and
+    even-median selection networks under both parallel depth and comparator-count cost
+    measures. Formalizes exact Boolean median specifications (IsOddMedianNet on 2k + 1
+    wires and unordered IsEvenMedianNet on 2k wires) and wire-disjoint layered networks
+    (IsDisjointLayeredNet), and establishes: (1) full soundness of sequential left-to-right
+    tail standardization stdTail — comparator-count preservation (stdTail_length), output
+    standardness for non-degenerate networks (stdTail_isStandard), bijectivity of the
+    output wire map (stdTail_perm_bijective), and exact semantic evaluation equivalence
+    through that map (stdTail_equiv); (2) layered left-to-right standardization
+    (stdLayered_sound) for any wire-disjoint, non-degenerate layered network L, preserving
+    both parallel depth L.length and total comparator count (flattenLayers L).length,
+    preserving layer disjointness, converting every gate to standard orientation, and
+    preserving exact Boolean evaluation through a bijective output wire map; (3) complete
+    lossless canonical search reductions showing that any wire-disjoint, non-degenerate
+    layered odd-median network on arbitrary wire m reduces to a standard layered network of
+    identical depth and size pinned to wire k (odd_median_canonical_reduction), and any
+    even-median network on 2k wires (1 <= k) and arbitrary distinct pair {m1, m2} reduces
+    to a standard layered network of identical depth and size pinned to {k - 1, k}
+    (even_median_canonical_reduction); (4) exact final-layer dead-edge and off-target
+    elimination for even-median networks showing that deleting a trailing comparator on
+    {m1, m2} (even_median_drop_last_mid) or disjoint from {m1, m2}
+    (even_median_drop_last_disjoint) preserves IsEvenMedianNet while strictly reducing
+    comparator count; (5) layerwise self-dual symmetry soundness via CE.stdDual preserving
+    depth, size, disjointness, standardness, and pinned median correctness for odd and even
+    sizes (odd_median_stdDual_preserves, even_median_stdDual_preserves); and
+    (6) unconditional double-deletion monotonicity via pruneBoundaryLayered showing that
+    any standard wire-disjoint layered median network on 2(k + 1) + 1 or 2(k + 1) wires
+    (1 <= k) yields one on 2k + 1 or 2k wires of equal depth and at most as many
+    comparators (odd_median_double_deletion, even_median_double_deletion), certifying
+    monotonicity of optimal depth and size across parity steps. Concrete SAT refutations
+    and fixed-n depth/size values D_M(N) and M_D(N) in the companion manuscript are
+    external to this Lean bundle.
   authors:
     - name: "Anton Totomanov"
       github: "totomanov"
@@ -56,9 +71,9 @@ sources:
     note: >-
       Original mathematical development and companion manuscript (Paper 3 in the Sortforge
       archive, Zenodo v0.1.0 DOI 10.5281/zenodo.24969641, concept DOI 10.5281/zenodo.24969640);
-      this Lean bundle formalizes the structural comparator-network reduction, pinning,
-      standardization, and duality theorems, while SAT refutations and depth-optimality
-      computations are external.
+      this Lean bundle formalizes the lossless layered standardization, canonical output
+      pinning, final-layer dead-edge elimination, self-dual symmetry, and double-deletion
+      monotonicity theorems, while fixed-n SAT/DRAT/LRAT refutations are external.
   - title: "Optimal-Depth Sorting Networks"
     authors:
       - "Daniel Bundala"
@@ -89,13 +104,12 @@ related_formalizations: []
 
 status:
   scope: >-
-    Complete zero-sorry, zero-external-dependency formalization of all 12 structural
-    theorems in proofs/MedianOptimality.lean, matched against
-    palomar/MedianOptimality/Challenge.lean via palomar/MedianOptimality/comparator.json.
-    All theorems compile cleanly under leanprover/lean4:v4.35.0 using only standard axioms
-    (propext, Quot.sound, Classical.choice). Concrete depth optimality bounds D_M(N) and
-    M_7(12) >= 29 rely on external SAT refutations in the companion manuscript and are not
-    claimed as Lean-proved in this submission.
+    Complete zero-sorry, zero-external-dependency formalization of all 13 headline theorems
+    in proofs/MedianOptimality.lean, matched against palomar/MedianOptimality/Challenge.lean
+    via palomar/MedianOptimality/comparator.json. All theorems compile cleanly under
+    leanprover/lean4:v4.35.0 using only standard axioms (propext, Quot.sound,
+    Classical.choice). Concrete fixed-n SAT refutations for D_M(N) and M_7(12) >= 29 in the
+    companion manuscript are external and are not claimed as Lean-proved here.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -111,86 +125,93 @@ automation:
         Human-directed mathematical formulation and Lean 4 formalization using Antigravity
         agents and Lean 4.35.0 compiler feedback (pure core Lean, zero external dependencies).
       prompting_notes: >-
-        The human author formulated the structural symmetry, output-pinning, dead-edge,
-        left-to-right tail standardization, and self-dual equivariance theorems supporting
-        the median-network search reductions. AI agents assisted with drafting and
-        refactoring Lean 4 tactic proofs under compiler feedback, and preparing
-        Challenge.lean docstrings and formalization.yaml metadata. All 12 selected theorems
-        are proved algebraically for arbitrary wire counts n (or k).
+        The human author conceived the layered standardization, canonical median output
+        pinning, final-layer dead-edge elimination, self-dual symmetry, and double-deletion
+        monotonicity theorems for odd and even median selection networks. AI agents assisted
+        with drafting and refactoring Lean 4 tactic proofs under compiler feedback, and
+        preparing Challenge.lean docstrings and formalization.yaml metadata. All 13 headline
+        theorems are proved algebraically for arbitrary wire counts n (or k).
 
 review:
   status: "self-assessed"
   reviewers:
     - "Anton Totomanov"
   notes: >-
-    The author reviewed all definitions, hypotheses, and 12 theorem statements in
-    palomar/MedianOptimality/Challenge.lean (including non-degeneracy premises c.lo != c.hi,
-    isStandardNet net, 1 <= k and m1 != m2 in even_median_wires_pinned, bijection hypotheses
-    in net_permute_commute, and exclusion of abstract omega monotonicity wrappers and
-    unformalized SAT depth claims), verified verbatim correspondence with
-    proofs/MedianOptimality.lean, and audited #print axioms output under Lean 4.35.0.
-    No independent external human peer review has been conducted yet.
+    The author reviewed all definitions, hypotheses, and 13 theorem statements in
+    palomar/MedianOptimality/Challenge.lean (including exact Boolean odd/even median
+    specifications via countOnes, wire-disjointness IsDisjointLayeredNet, non-degeneracy
+    c.lo != c.hi, 1 <= k in even-median theorems, structural Nat-fuel definitions of
+    stdTailAux/stdTail and stdLayeredAux/stdLayered, and standard orientation
+    IsStandardLayeredNet for double-deletion pruning), verified verbatim correspondence
+    with proofs/MedianOptimality.lean, checked lake comparator --paranoid locally across
+    all 6 kernels, and audited #print axioms output under Lean 4.35.0. No independent
+    external human peer review has been conducted yet.
 
 alignment:
   namespace: "MedianOptimality"
   statements:
-    - source: "Network Monotonicity"
-      lean: "MedianOptimality.net_monotone"
-      module: "MedianOptimality"
-      status: "proved"
-      note: "For any comparator network net and Boolean vectors u, v satisfying leVec u v, leVec (applyNet net u) (applyNet net v)."
-    - source: "Complement Duality (0 <-> 1)"
-      lean: "MedianOptimality.net_comp_dual"
-      module: "MedianOptimality"
-      status: "proved"
-      note: "For any non-degenerate network net (all c.lo != c.hi) and vector v, applyNet (revNet net) (compVec v) = compVec (applyNet net v)."
-    - source: "Sorted-Vector Fixed Point"
-      lean: "MedianOptimality.net_sorted_fix"
-      module: "MedianOptimality"
-      status: "proved"
-      note: "For any standard network net (isStandardNet net) and t : Nat, applyNet net (sortedVec n t) = sortedVec n t."
-    - source: "Odd Median Wire Pinning"
-      lean: "MedianOptimality.odd_median_wire_pinned"
-      module: "MedianOptimality"
-      status: "proved"
-      note: "For any standard network net on 2k + 1 wires and wire m evaluating to false on sortedVec (2k + 1) (k + 1) and true on sortedVec (2k + 1) k, m.val = k."
-    - source: "Even Median Wire Pinning"
-      lean: "MedianOptimality.even_median_wires_pinned"
-      module: "MedianOptimality"
-      status: "proved"
-      note: "For 1 <= k, any standard network net on 2k wires, and distinct wires m1 != m2 both evaluating to false on sortedVec (2k) (k + 1) and true on sortedVec (2k) (k - 1), {m1.val, m2.val} = {k - 1, k}."
-    - source: "Even Final-Layer Dead-Edge Invariance"
-      lean: "MedianOptimality.even_last_layer_mid_redundant"
-      module: "MedianOptimality"
-      status: "proved"
-      note: "For distinct wires a != b and any Boolean vector v, comparator <a, b> preserves both all-false and all-true states on {a, b}."
-    - source: "Single-Comparator Flip-to-Swap Identity"
-      lean: "MedianOptimality.ce_flip_eq_swap"
-      module: "MedianOptimality"
-      status: "proved"
-      note: "For any non-degenerate comparator c (c.lo != c.hi) and vector v, c.rev.apply v = permVec (swapFin c.lo c.hi) (c.apply v)."
-    - source: "Tail Standardization Length Preservation"
+    - source: "Sequential Tail Standardization Length Preservation"
       lean: "MedianOptimality.stdTail_length"
       module: "MedianOptimality"
       status: "proved"
       note: "For every network net, (stdTail net).1.length = net.length."
-    - source: "Tail Standardization Standardness"
+    - source: "Sequential Tail Standardization Standardness"
       lean: "MedianOptimality.stdTail_isStandard"
       module: "MedianOptimality"
       status: "proved"
       note: "For every non-degenerate network net (all c.lo != c.hi), (stdTail net).1 satisfies isStandardNet."
-    - source: "Channel-Permutation Equivariance"
-      lean: "MedianOptimality.net_permute_commute"
+    - source: "Sequential Tail Standardization Wire-Map Bijectivity"
+      lean: "MedianOptimality.stdTail_perm_bijective"
       module: "MedianOptimality"
       status: "proved"
-      note: "For any bijection (pi, piInv) on Fin n, network net, and vector v, applyNet (net.map (CE.permute pi)) (permVec piInv v) = permVec piInv (applyNet net v)."
-    - source: "Standard-Dual Orientation Preservation"
-      lean: "MedianOptimality.ce_stdDual_isStandard"
+      note: "For every network net, the output wire-tracking map (stdTail net).2 is injective and surjective on Fin n."
+    - source: "Sequential Tail Standardization Semantic Equivalence"
+      lean: "MedianOptimality.stdTail_equiv"
       module: "MedianOptimality"
       status: "proved"
-      note: "For any standard comparator c (c.isStandard), c.stdDual is standard."
-    - source: "Self-Dual Complement-Reversal Equivariance"
-      lean: "MedianOptimality.net_stdDual_commute"
+      note: "For every network net, Boolean input v, and wire w, applyNet (stdTail net).1 v ((stdTail net).2 w) = applyNet net v w."
+    - source: "Layered Standardization Soundness"
+      lean: "MedianOptimality.stdLayered_sound"
       module: "MedianOptimality"
       status: "proved"
-      note: "For any non-degenerate network net (all c.lo != c.hi) and vector v, applyNet (net.map CE.stdDual) (revCompVec v) = revCompVec (applyNet net v)."
+      note: "For any wire-disjoint, non-degenerate layered network L, stdLayered L preserves parallel depth L.length, total comparator count (flattenLayers L).length, and layer disjointness, yields a standard layered network, and preserves exact Boolean evaluation through a bijective wire map."
+    - source: "Odd Median Canonical Search Reduction"
+      lean: "MedianOptimality.odd_median_canonical_reduction"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "Any wire-disjoint, non-degenerate layered odd-median network L on 2k + 1 wires with arbitrary output wire m reduces via stdLayered to a standard, wire-disjoint layered network of identical depth and comparator count computing the odd median on the central wire oddMid k."
+    - source: "Even Median Canonical Search Reduction"
+      lean: "MedianOptimality.even_median_canonical_reduction"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For 1 <= k, any wire-disjoint, non-degenerate layered even-median network L on 2k wires with arbitrary distinct output pair {m1, m2} reduces via stdLayered to a standard, wire-disjoint layered network of identical depth and comparator count computing the unordered even median on {evenMidLo hk, evenMidHi hk}."
+    - source: "Even Median Final-Layer Mid-Edge Elimination"
+      lean: "MedianOptimality.even_median_drop_last_mid"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "Deleting a trailing comparator connecting {m1, m2} from an even-median network preserves IsEvenMedianNet (strictly reducing comparator count)."
+    - source: "Even Median Final-Layer Off-Target Elimination"
+      lean: "MedianOptimality.even_median_drop_last_disjoint"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "Deleting a trailing comparator whose endpoints are disjoint from {m1, m2} from an even-median network preserves IsEvenMedianNet (strictly reducing comparator count)."
+    - source: "Odd Median Self-Dual Symmetry Soundness"
+      lean: "MedianOptimality.odd_median_stdDual_preserves"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "Applying CE.stdDual layerwise to a wire-disjoint, standard layered odd-median network pinned to oddMid k preserves depth, comparator count, disjointness, standard orientation, and pinned odd-median correctness."
+    - source: "Even Median Self-Dual Symmetry Soundness"
+      lean: "MedianOptimality.even_median_stdDual_preserves"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For 1 <= k, applying CE.stdDual layerwise to a wire-disjoint, standard layered even-median network pinned to {evenMidLo hk, evenMidHi hk} preserves depth, comparator count, disjointness, standard orientation, and pinned even-median correctness."
+    - source: "Odd Median Unconditional Double-Deletion Monotonicity"
+      lean: "MedianOptimality.odd_median_double_deletion"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "Pruning boundary wires 0 and 2k + 2 via pruneBoundaryLayered maps any wire-disjoint, standard layered odd-median network on 2(k + 1) + 1 wires (pinned to oddMid (k + 1)) to one on 2k + 1 wires (pinned to oddMid k) with equal depth L.length and comparator count at most (flattenLayers L).length."
+    - source: "Even Median Unconditional Double-Deletion Monotonicity"
+      lean: "MedianOptimality.even_median_double_deletion"
+      module: "MedianOptimality"
+      status: "proved"
+      note: "For 1 <= k, pruning boundary wires 0 and 2k + 1 via pruneBoundaryLayered maps any wire-disjoint, standard layered even-median network on 2(k + 1) wires (pinned to {k, k + 1}) to one on 2k wires (pinned to {k - 1, k}) with equal depth L.length and comparator count at most (flattenLayers L).length."
