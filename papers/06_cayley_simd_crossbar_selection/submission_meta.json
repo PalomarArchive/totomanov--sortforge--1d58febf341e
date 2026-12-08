@@ -17,5 +17,7 @@
   "humanUnderstanding": "all",
   "provenance": "https://github.com/totomanov/sortforge",
   "targetJournal": "Hexagon Math + Zenodo DOI",
-  "leanFile": "proofs/CayleyTopL.lean"
+  "leanFile": "proofs/CayleyTopL.lean",
+  "zenodoDoi": "10.5281/zenodo.24969641",
+  "zenodoConceptDoi": "10.5281/zenodo.24969640"
 }

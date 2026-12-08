@@ -18,5 +18,7 @@
   "humanUnderstanding": "all",
   "provenance": "https://github.com/totomanov/sortforge",
   "targetJournal": "ACM Transactions on Algorithms",
-  "leanFile": "proofs/AntipodalModK.lean, proofs/DpxOptimality.lean"
+  "leanFile": "proofs/AntipodalModK.lean, proofs/DpxOptimality.lean",
+  "zenodoDoi": "10.5281/zenodo.24969641",
+  "zenodoConceptDoi": "10.5281/zenodo.24969640"
 }

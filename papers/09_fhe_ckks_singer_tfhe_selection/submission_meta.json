@@ -50,5 +50,7 @@
       "scripts/heir_mlir_lowering.py",
       "scripts/fhe_pillar4_synth.cpp"
     ]
-  }
+  },
+  "zenodoDoi": "10.5281/zenodo.24969641",
+  "zenodoConceptDoi": "10.5281/zenodo.24969640"
 }

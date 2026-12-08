@@ -2,6 +2,8 @@
 
 **9 publication-ready pdfLaTeX manuscripts (100 compiled pages total, 10–13 pages each at standard `11pt` with `1.25in` margins)** by **Anton Totomanov** (ORCID `0009-0006-9055-602X`), backed by **10 pure-core Lean 4.35.0 proof modules** (`proofs/*.lean`, zero external dependencies, zero `sorry`, standard axioms only), machine-checked SAT/UNSAT certificates, and 680+ formally verified circuits in `records/`.
 
+**Zenodo Archive (`v0.1.0`):** [`10.5281/zenodo.24969641`](https://doi.org/10.5281/zenodo.24969641) · **Concept DOI (all versions):** [`10.5281/zenodo.24969640`](https://doi.org/10.5281/zenodo.24969640)
+
 Every paper directory contains:
 - `main.tex`: pure pdfLaTeX source (standard TeX Live packages only, Hexagon Math & IACR ePrint ready)
 - `main.pdf`: 2-pass compiled PDF (`0` errors, `0` undefined references/citations, `0` overfull hboxes)

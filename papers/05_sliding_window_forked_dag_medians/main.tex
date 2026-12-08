@@ -402,7 +402,9 @@ $7\times 7$ & \textbf{Joint-2 ($L=170, D=21$)} & \textbf{171.0} & \textbf{505.3}
 \section{Formal Verification and Artifacts}
 \label{sec:repro}
 
-The pure core Lean~4.35.0~\cite{demoura2021} file \texttt{proofs/WindowOptimality.lean} (495 lines, zero external imports, zero \texttt{sorry}, zero warnings) machine-checks every theorem in Sections~\ref{sec:wire-conservation}--\ref{sec:forked-dag}. Table~\ref{tab:lean-map} maps each paper result to its exported Lean declaration; \texttt{\#print axioms} reports only standard core axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}, with \texttt{pruned\_eval\_eq\_full\_eval} and \texttt{readOnceMed\_correct} constructive).
+All proofs, verified records, and benchmarks are hosted at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo (DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}}, concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}).
+
+The pure core Lean~4.35.0~\cite{demoura2021} file \texttt{proofs/\allowbreak WindowOptimality.lean} (495 lines, zero external imports, zero \texttt{sorry}, zero warnings) machine-checks every theorem in Sections~\ref{sec:wire-conservation}--\ref{sec:forked-dag}. Table~\ref{tab:lean-map} maps each paper result to its exported Lean declaration; \texttt{\#print axioms} reports only standard core axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}, with \texttt{pruned\_\allowbreak eval\_\allowbreak eq\_\allowbreak full\_\allowbreak eval} and \texttt{readOnceMed\_\allowbreak correct} constructive).
 
 \begin{table}[t]
 \centering

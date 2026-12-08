@@ -20,5 +20,7 @@
   "provenance": "AI tools assisted with search-heuristic exploration, Lean 4 tactic drafting, and prose editing; core mathematical theorems are independently machine-checked in pure-core Lean 4.35.0 (zero imports, zero sorry, standard axioms only), and all five P(3, N) refutations are produced by standalone C++17 provers audited with zero violations across all 21 optimal sorting networks. Repository: https://github.com/totomanov/sortforge",
   "targetJournal": "Hexagon Math",
   "leanFile": "proofs/TripleKraft.lean",
-  "repository": "https://github.com/totomanov/sortforge"
+  "repository": "https://github.com/totomanov/sortforge",
+  "zenodoDoi": "10.5281/zenodo.24969641",
+  "zenodoConceptDoi": "10.5281/zenodo.24969640"
 }

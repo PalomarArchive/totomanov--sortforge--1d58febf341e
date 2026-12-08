@@ -334,7 +334,9 @@ Primitive & Theory $2F{+}H$ & Emitted \texttt{vpmin/max} & \texttt{jcc} & \textb
 \section{Formal Verification and Artifacts}
 \label{sec:repro}
 
-The pure core Lean~4.35.0~\cite{demoura2021} file \texttt{proofs/CayleyTopL.lean} (478 lines, zero external imports, zero \texttt{sorry}, zero warnings) machine-checks every theorem in Sections~\ref{sec:model} and~\ref{sec:cayley}. Table~\ref{tab:lean-map} lists each exported theorem; all entries depend solely on the standard core axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+All proofs, verified records, and benchmarks are hosted at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo (DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}}, concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}).
+
+The pure core Lean~4.35.0~\cite{demoura2021} file \texttt{proofs/\allowbreak CayleyTopL.lean} (478 lines, zero external imports, zero \texttt{sorry}, zero warnings) machine-checks every theorem in Sections~\ref{sec:model} and~\ref{sec:cayley}. Table~\ref{tab:lean-map} lists each exported theorem; all entries depend solely on the standard core axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 
 \begin{table}[t]
 \centering

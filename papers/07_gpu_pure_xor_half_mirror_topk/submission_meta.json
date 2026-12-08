@@ -9,11 +9,16 @@
   ],
   "abstract": "Selecting the largest K keys across a GPU warp or wavefront sits on the critical path of MoE routing, speculative decoding, sparse attention, and vector search, where full bitonic sorting wastes register shuffles. Interleaving bitwise half-mirror masks 2^s-1 with bitonic cleanups merges M=2^a sorted runs of length K=2^b into unordered Top-K in (a-1)b+a uniform-mask shuffles and sorted Top-K in a(b+1) shuffles, machine-checked in Lean 4. Combined with register halving, float-only thresholds, bounded-slack streaming, and dual-issue scheduling, this cuts shuffles up to 26.67x on 64-lane wavefronts. On NVIDIA Hopper GPUs, these register-only kernels run up to 15.77x faster than CUB warp merge sort and reach 313.8M queries/s in 20-hop vector search.",
   "venue": "Hexagon Math + Zenodo DOI",
-  "categories": ["cs.DS", "cs.DM"],
+  "categories": [
+    "cs.DS",
+    "cs.DM"
+  ],
   "license": "CC-BY-4.0",
   "authorshipMode": "mixed",
   "humanUnderstanding": "all",
   "provenance": "https://github.com/totomanov/sortforge",
   "targetJournal": "PPoPP / SC / MLSys / SPAA",
-  "leanFile": "proofs/HalfMirrorMerge.lean"
+  "leanFile": "proofs/HalfMirrorMerge.lean",
+  "zenodoDoi": "10.5281/zenodo.24969641",
+  "zenodoConceptDoi": "10.5281/zenodo.24969640"
 }

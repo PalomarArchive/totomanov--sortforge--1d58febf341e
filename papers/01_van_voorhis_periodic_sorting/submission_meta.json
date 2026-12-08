@@ -8,7 +8,7 @@
       "affiliation": "Independent Researcher"
     }
   ],
-  "abstract": "Let S(N) be the minimum size of an N-input sorting network. For constructive families of size (1/4) N (log_2 N)^2 + c N log_2 N + O(N), Van Voorhis's 1974 bounds S(256) <= 3,651 and c ≈ -0.395367 have stood unimproved. Pairing higher-shift periodic merge templates with a parity quarter-split of 16x16 binary Young diagrams reduces the four-quadrant merge from 867 to 835 comparators via exact corner constraints. This gives S(256) <= 3,639 at depth 41 and an explicit N = 16^k family with c = -617/1536 ≈ -0.401693. We also prove a diagonal-clamp periodic merger strictly beating the classical two-step quarter-split on every power-of-two grid.",
+  "abstract": "Let S(N) be the minimum size of an N-input sorting network. For constructive families of size (1/4) N (log_2 N)^2 + c N log_2 N + O(N), Van Voorhis's 1974 bounds S(256) <= 3,651 and c \u2248 -0.395367 have stood unimproved. Pairing higher-shift periodic merge templates with a parity quarter-split of 16x16 binary Young diagrams reduces the four-quadrant merge from 867 to 835 comparators via exact corner constraints. This gives S(256) <= 3,639 at depth 41 and an explicit N = 16^k family with c = -617/1536 \u2248 -0.401693. We also prove a diagonal-clamp periodic merger strictly beating the classical two-step quarter-split on every power-of-two grid.",
   "primarySubject": "math.CO",
   "secondarySubjects": [
     "cs.DS"
@@ -19,5 +19,7 @@
   "provenance": "AI tools assisted with search-heuristic exploration, Lean 4 tactic drafting, and prose editing; all mathematical theorems are independently verified by pure-core Lean 4.35.0 (zero imports, zero sorry, standard axioms only), standalone CaDiCaL Tseitin UNSAT proofs, and exhaustive poset verifiers. Repository: https://github.com/totomanov/sortforge",
   "targetJournal": "Hexagon Math",
   "leanFile": "proofs/PeriodicMerge.lean",
-  "repository": "https://github.com/totomanov/sortforge"
+  "repository": "https://github.com/totomanov/sortforge",
+  "zenodoDoi": "10.5281/zenodo.24969641",
+  "zenodoConceptDoi": "10.5281/zenodo.24969640"
 }
