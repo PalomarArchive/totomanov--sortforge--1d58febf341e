@@ -8,7 +8,8 @@ project:
     merge cleanup networks for comparator-based multiway merging. Establishes: (1) the
     exact finite comparator count formula |I(g, R, P)| + sigma_g(P) = |P| * R for g > 0
     and R >= max delta; (2) double-sided constant-padding soundness preserving exact zero
-    counts (Z <= W); (3) a shift-invariance reduction showing that for g > 0 and any
+    counts (Z <= W) for standard-oriented comparator networks in which every compare-exchange
+    gate sends its minimum output to the lower-index wire (a < b); (3) a shift-invariance reduction showing that for g > 0 and any
     well-formed periodic template list (every template starting in row 0 with positive
     stride, u < g and s > 0), verifying normalized monotone profiles at R = d certifies
     ValidPeriodic g d net for all row counts R; (4) the Row-Stride Composition Theorem
@@ -129,6 +130,7 @@ review:
   notes: >-
     The author personally reviewed all definitions, hypotheses, and 17 theorem statements
     in Challenge.lean (including the Z <= W exact-zero-count condition in IsSortedWithZeros,
+    the standard gate-orientation premise p.1 < p.2 in doubleSidedPad_sorts,
     template well-formedness premises, and the 2^k <= 2g bound in colDoubleLift_sigma),
     verified correspondence with proofs/PeriodicMerge.lean and the companion manuscript,
     audited #print axioms output, and verified the full submission with lake comparator
@@ -147,7 +149,7 @@ alignment:
       lean: "PeriodicMerge.doubleSidedPad_sorts"
       module: "Solution"
       status: "proved"
-      note: "Pruning comparators touching kTop leading false wires or kBot trailing true wires preserves sortedness and exact zero count z <= N."
+      note: "Requires every compare-exchange gate (a, b) to be standard-oriented (a < b, sending its minimum output to the lower-index wire); under this gate-orientation assumption, pruning comparators touching kTop leading false wires or kBot trailing true wires preserves sortedness and exact zero count z <= N."
     - source: "Shift-Invariance Reduction"
       lean: "PeriodicMerge.validPeriodic_of_bounded"
       module: "Solution"

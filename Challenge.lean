@@ -181,7 +181,9 @@ theorem instantiate_length (g R : Nat) (hg : 0 < g) (net : List PGate)
     (instantiate g R net).length + sigma g net = net.length * R := by
   sorry
 
-/-- Double-sided `(kTop, kBot)` constant-padding soundness theorem (preserving `z ≤ N` and sortedness). -/
+/-- Double-sided `(kTop, kBot)` constant-padding soundness theorem: requires every compare-exchange
+    gate `(a, b)` to be standard-oriented (`a < b`, sending its minimum output to the lower-index
+    wire), and shows that pruning gates touching padded wires preserves `z ≤ N` and sortedness. -/
 theorem doubleSidedPad_sorts (N kTop kBot z : Nat) (net : List (Nat × Nat))
     (hstd : ∀ p ∈ net, p.1 < p.2) (v : Nat → Bool)
     (hsorts : IsSortedWithZeros (kTop + N + kBot) (kTop + z) (applyCEs net (padVec N kTop v))) :
