@@ -1,0 +1,48 @@
+{
+  "name": "MMA_4x16_Top8",
+  "model": "mma-quad-restricted-fragnet",
+  "family": "quad-cascade",
+  "task": "Top-8",
+  "lanes": 4,
+  "regs_per_lane": 16,
+  "N": 64,
+  "k": 8,
+  "allowed_xor_masks": [1, 2],
+  "mma_fragment_layout": "col(t,k) = 2*t + (k&1) + 8*(k>>1)",
+  "output_layout": "4-lane r[0..1] (2 winners/lane)",
+  "output_wires": [0,1,16,17,32,33,48,49],
+  "stage_depth_S": 3,
+  "total_shuffles_SHFL": 6,
+  "fminmax_ops_per_thread": 156,
+  "dpx3_ops_per_thread": 128,
+  "dpx3_blocks_per_thread": 14,
+  "shared_memory_bytes": 0,
+  "syncthreads": 0,
+  "baseline_stsm_smem_bytes_per_warp": 2048,
+  "baseline_syncthreads": 2,
+  "baseline_bitonic_stages": 21,
+  "baseline_naive_quad_shfl": 16,
+  "shfl_speedup_vs_naive_quad": 2.667,
+  "stage_speedup_vs_bitonic": 7.000,
+  "verification": {
+    "swar_2n_exact": false,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^64",
+    "cadical_sec": 0.092,
+    "cadical_vars": 895,
+    "cadical_clauses": 3526
+  },
+  "lower_bound_proofs": [
+    {"label": "Top8_4x16_4lane_SHFL5", "metric": "SHFL", "impossible_at": 5, "method": "Information-Theoretic-Cut", "proven_unsat": true, "sec": 0.000, "vars": 0, "clauses": 0, "model": "info-cut-(8,0,0,0)-needs-6-exits"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 2, "slots": [0,0,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 1, "stage": 0, "xor_mask": 2, "slots": [1,1,1,1], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 2, "stage": 1, "xor_mask": 1, "slots": [0,0,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 3, "stage": 1, "xor_mask": 1, "slots": [1,1,1,1], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 4, "stage": 2, "xor_mask": 2, "slots": [0,0,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 5, "stage": 2, "xor_mask": 2, "slots": [1,1,1,1], "pair_modes": ["SWAP", "SWAP"]}
+  ],
+  "notes": "Local Top8-of-16 pre-reduction (0 shuffles) + Quad-Cascade m=2 (S=3, SHFL=6, exact global minimum, 2.67x vs naive 16)."
+}

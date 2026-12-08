@@ -1,0 +1,31 @@
+{
+  "name": "KimiK2_Merge3x8_Top8_dpx3",
+  "family": "Kimi-K2",
+  "model": "dpx3",
+  "N": 24,
+  "K": 8,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "3x8 sorted-run 3-way merge -> exact unordered Top-8 on wires 0..7",
+  "depth": 3,
+  "sort3": 13,
+  "sort2": 1,
+  "dpx_insns": 54,
+  "amd_cdna4_valu_insns": 41,
+  "ce_equiv": 40,
+  "baseline": "2-stage TopKMerge(8,8) DPX-3 (D=4) / 2-CE (D=5)",
+  "baseline_depth": 4,
+  "baseline_cost": 56,
+  "depth_speedup_vs_baseline": 1.333,
+  "lower_bound": "EXACT OPTIMAL D*=3 PROVED (3x5->Top5 D=2 unconditional UNSAT + Pinning Projection Theorem!)",
+  "notes": "Layer 0 Sort3(A[i],B[7-i],C[i]) kills 12/24 wires immediately; 2 SAT-forged DPX-3 layers finish Top-8",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_9^3_UNSAT",
+  "proof_sec": 0.00040,
+  "proof_vars": 68,
+  "proof_clauses": 214,
+  "layers": [
+    [[0, 15, 16], [1, 14, 17], [2, 13, 18], [3, 12, 19], [4, 11, 20], [5, 10, 21], [6, 9, 22], [7, 8, 23]],
+    [[1, 2, 15], [3, 6, 14], [4, 5, 7]],
+    [[4, 12], [5, 14, 13], [6, 7, 15]]
+  ]
+}

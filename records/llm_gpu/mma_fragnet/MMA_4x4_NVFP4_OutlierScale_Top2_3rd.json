@@ -1,0 +1,49 @@
+{
+  "name": "MMA_4x4_NVFP4_OutlierScale_Top2_3rd",
+  "model": "mma-quad-restricted-fragnet",
+  "family": "pipelined-opt-shfl",
+  "task": "NVFP4 OutlierScale (Top-2 + exact 3rd-max)",
+  "lanes": 4,
+  "regs_per_lane": 4,
+  "N": 16,
+  "k": 3,
+  "allowed_xor_masks": [1, 2],
+  "mma_fragment_layout": "col(t,k) = 2*t + (k&1) + 8*(k>>1)",
+  "output_layout": "Lane 0 r[0..1]=Top-2, r[2]=exact 3rd-max",
+  "output_wires": [0,1,2],
+  "stage_depth_S": 4,
+  "total_shuffles_SHFL": 4,
+  "fminmax_ops_per_thread": 24,
+  "dpx3_ops_per_thread": 19,
+  "dpx3_blocks_per_thread": 3,
+  "shared_memory_bytes": 0,
+  "syncthreads": 0,
+  "baseline_stsm_smem_bytes_per_warp": 512,
+  "baseline_syncthreads": 2,
+  "baseline_bitonic_stages": 10,
+  "baseline_naive_quad_shfl": 6,
+  "shfl_speedup_vs_naive_quad": 1.500,
+  "stage_speedup_vs_bitonic": 2.500,
+  "verification": {
+    "swar_2n_exact": true,
+    "swar_sec": 0.002,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^16",
+    "cadical_sec": 0.001,
+    "cadical_vars": 174,
+    "cadical_clauses": 607
+  },
+  "lower_bound_proofs": [
+    {"label": "NVFP4_single(2+1@t0)_SHFL3", "metric": "SHFL", "impossible_at": 3, "method": "CaDiCaL-CEGAR-UNSAT", "proven_unsat": true, "sec": 0.015, "vars": 8006, "clauses": 38535, "model": "arbitrary-3layer-local-ops+arbitrary-slot-and-mode+xor-in-{1,2}"},
+    {"label": "NVFP4_2lane(2@t0,3rd@t2)_SHFL3", "metric": "SHFL", "impossible_at": 3, "method": "CaDiCaL-CEGAR-UNSAT", "proven_unsat": true, "sec": 0.278, "vars": 10822, "clauses": 52383, "model": "arbitrary-3layer-local-ops+arbitrary-slot-and-mode+xor-in-{1,2}"},
+    {"label": "NVFP4_2lane(1+1@t0,1@t2)_SHFL3", "metric": "SHFL", "impossible_at": 3, "method": "CaDiCaL-CEGAR-UNSAT", "proven_unsat": true, "sec": 0.383, "vars": 10822, "clauses": 52393, "model": "arbitrary-3layer-local-ops+arbitrary-slot-and-mode+xor-in-{1,2}"},
+    {"label": "NVFP4_3lane(1@t0,1@t1,3rd@t2)_SHFL3", "metric": "SHFL", "impossible_at": 3, "method": "CaDiCaL-CEGAR-UNSAT", "proven_unsat": true, "sec": 0.875, "vars": 10822, "clauses": 52409, "model": "arbitrary-3layer-local-ops+arbitrary-slot-and-mode+xor-in-{1,2}"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 2, "slots": [1,1,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 1, "stage": 1, "xor_mask": 1, "slots": [1,0,1,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 2, "stage": 2, "xor_mask": 2, "slots": [2,2,0,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 3, "stage": 3, "xor_mask": 1, "slots": [2,0,2,0], "pair_modes": ["CE_P0_MAX", "CE_P0_MAX"]}
+  ],
+  "notes": "Exact global minimum SHFL=4 (SHFL=3 proven UNSAT across 1/2/3-lane placements). Uses only 3 regs + DPX Sort3 (4 ops) between shuffles; 1-bit antipodal slots."
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Qwen3_Merge2x10_SortedTop10_2ce",
+  "family": "Qwen3-Next",
+  "model": "2ce",
+  "N": 20,
+  "K": 10,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "2x10 sorted-run merge -> exact SortedTop-10 on wires 0..9 (2-CE)",
+  "depth": 5,
+  "sort3": 0,
+  "sort2": 32,
+  "dpx_insns": 64,
+  "amd_cdna4_valu_insns": 64,
+  "ce_equiv": 32,
+  "baseline": "Padded 2x16 -> SortedTop-16 2-CE (D=5, 48 CEs = 96 insns)",
+  "baseline_depth": 5,
+  "baseline_cost": 96,
+  "depth_speedup_vs_baseline": 1.000,
+  "lower_bound": "EXACT OPTIMAL D*=5 PROVED (D=4 unconditional UNSAT in 2.5s; 2^4=16<20)",
+  "notes": "SAT-synthesized exact non-power-of-2 2x10 merger; eliminates 6 wasted padding wires (37.5%)",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_11^2_UNSAT",
+  "proof_sec": 0.00042,
+  "proof_vars": 96,
+  "proof_clauses": 233,
+  "layers": [
+    [[0, 19], [1, 12], [2, 15], [3, 14], [5, 16], [6, 11], [7, 10], [8, 13]],
+    [[0, 17], [2, 6], [3, 12], [4, 8], [5, 7], [9, 10], [11, 15], [14, 18]],
+    [[0, 4], [1, 5], [2, 3], [7, 12], [8, 11], [9, 14]],
+    [[0, 2], [3, 5], [4, 6], [8, 17], [9, 12]],
+    [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
+  ]
+}

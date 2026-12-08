@@ -1,0 +1,29 @@
+{
+  "name": "NVFP4_OutlierScale_16_k1",
+  "family": "TieredQuant-Net",
+  "model": "warp_xor",
+  "N": 16,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "NVFP4 (B=16): wire 0=Top-1 outlier, wire 1=exact 2nd-max block scale",
+  "depth": 7,
+  "shfl_calls": 7,
+  "total_ces": 56,
+  "baseline": "Bitonic(16)",
+  "baseline_depth": 10,
+  "baseline_cost": 10,
+  "lower_bound": "EXACT D=4 UNSAT (D >= 5)",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^16_UNSAT + EXHAUSTIVE_SWAR_2^16",
+  "proof_sec": 0.00027,
+  "proof_vars": 143,
+  "proof_clauses": 367,
+  "xor_layers": [
+    {"mask": 8, "dir_mask": "0x000000ff"},
+    {"mask": 2, "dir_mask": "0x0000c3c3"},
+    {"mask": 1, "dir_mask": "0x00006565"},
+    {"mask": 7, "dir_mask": "0x0000330f"},
+    {"mask": 9, "dir_mask": "0x00009c93"},
+    {"mask": 1, "dir_mask": "0x000056a5"},
+    {"mask": 11, "dir_mask": "0x0000629b"}
+  ]
+}

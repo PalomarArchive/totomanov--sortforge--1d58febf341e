@@ -1,0 +1,29 @@
+{
+  "name": "BipolarTrim_16_k1",
+  "family": "TieredQuant-Net",
+  "model": "warp_xor",
+  "N": 16,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "Bipolar Winsorization (N=16, k=1): w[0]>=w[1]>=w[2..13]>=w[14]>=w[15]",
+  "depth": 7,
+  "shfl_calls": 7,
+  "total_ces": 56,
+  "baseline": "Bitonic(16)",
+  "baseline_depth": 10,
+  "baseline_cost": 10,
+  "lower_bound": "EXACT D=4 UNSAT (D >= 5)",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^16_UNSAT + EXHAUSTIVE_SWAR_2^16",
+  "proof_sec": 0.00027,
+  "proof_vars": 154,
+  "proof_clauses": 389,
+  "xor_layers": [
+    {"mask": 4, "dir_mask": "0x00000f0f"},
+    {"mask": 1, "dir_mask": "0x00005a5a"},
+    {"mask": 10, "dir_mask": "0x0000aa55"},
+    {"mask": 2, "dir_mask": "0x00009c36"},
+    {"mask": 13, "dir_mask": "0x0000a99a"},
+    {"mask": 5, "dir_mask": "0x00001d47"},
+    {"mask": 11, "dir_mask": "0x000000ff"}
+  ]
+}

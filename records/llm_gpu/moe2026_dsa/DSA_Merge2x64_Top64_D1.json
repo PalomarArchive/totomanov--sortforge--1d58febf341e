@@ -1,0 +1,29 @@
+{
+  "name": "DSA_Merge2x64_Top64",
+  "family": "DeepSeek-V3.2-DSA",
+  "model": "2ce_and_dpx3",
+  "N": 128,
+  "K": 64,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "Final DSA tree merge 2x64 -> exact unordered Top-64 on wires 0..63",
+  "depth": 1,
+  "sort3": 0,
+  "sort2": 64,
+  "dpx_insns": 128,
+  "amd_cdna4_valu_insns": 128,
+  "ce_equiv": 64,
+  "baseline": "Bitonic Merge(128) (D=7, 448 CEs)",
+  "baseline_depth": 7,
+  "baseline_cost": 896,
+  "depth_speedup_vs_baseline": 7.000,
+  "lower_bound": "EXACT OPTIMAL D*=1 (64 CEs; feeds directly into Page-ID Sort(64) without wasting score-sorting!)",
+  "notes": "Single antipodal layer max(A[i], B[63-i]); 7.0x shallower than full Bitonic merge",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_65^2_UNSAT",
+  "proof_sec": 0.00041,
+  "proof_vars": 259,
+  "proof_clauses": 515,
+  "layers": [
+    [[0, 127], [1, 126], [2, 125], [3, 124], [4, 123], [5, 122], [6, 121], [7, 120], [8, 119], [9, 118], [10, 117], [11, 116], [12, 115], [13, 114], [14, 113], [15, 112], [16, 111], [17, 110], [18, 109], [19, 108], [20, 107], [21, 106], [22, 105], [23, 104], [24, 103], [25, 102], [26, 101], [27, 100], [28, 99], [29, 98], [30, 97], [31, 96], [32, 95], [33, 94], [34, 93], [35, 92], [36, 91], [37, 90], [38, 89], [39, 88], [40, 87], [41, 86], [42, 85], [43, 84], [44, 83], [45, 82], [46, 81], [47, 80], [48, 79], [49, 78], [50, 77], [51, 76], [52, 75], [53, 74], [54, 73], [55, 72], [56, 71], [57, 70], [58, 69], [59, 68], [60, 67], [61, 66], [62, 65], [63, 64]]
+  ]
+}

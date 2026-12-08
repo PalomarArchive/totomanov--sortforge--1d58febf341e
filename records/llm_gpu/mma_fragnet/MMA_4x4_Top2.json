@@ -1,0 +1,47 @@
+{
+  "name": "MMA_4x4_Top2",
+  "model": "mma-quad-restricted-fragnet",
+  "family": "pipelined-opt-shfl",
+  "task": "Top-2",
+  "lanes": 4,
+  "regs_per_lane": 4,
+  "N": 16,
+  "k": 2,
+  "allowed_xor_masks": [1, 2],
+  "mma_fragment_layout": "col(t,k) = 2*t + (k&1) + 8*(k>>1)",
+  "output_layout": "Lane 0 r[0..1] (unordered Top-2)",
+  "output_wires": [0,1],
+  "stage_depth_S": 3,
+  "total_shuffles_SHFL": 3,
+  "fminmax_ops_per_thread": 22,
+  "dpx3_ops_per_thread": 22,
+  "dpx3_blocks_per_thread": 0,
+  "shared_memory_bytes": 0,
+  "syncthreads": 0,
+  "baseline_stsm_smem_bytes_per_warp": 512,
+  "baseline_syncthreads": 2,
+  "baseline_bitonic_stages": 10,
+  "baseline_naive_quad_shfl": 4,
+  "shfl_speedup_vs_naive_quad": 1.333,
+  "stage_speedup_vs_bitonic": 3.333,
+  "verification": {
+    "swar_2n_exact": true,
+    "swar_sec": 0.002,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^16",
+    "cadical_sec": 0.001,
+    "cadical_vars": 233,
+    "cadical_clauses": 686
+  },
+  "lower_bound_proofs": [
+    {"label": "Top2_single(2,0,0,0)_SHFL2", "metric": "SHFL", "impossible_at": 2, "method": "CaDiCaL-CEGAR-UNSAT", "proven_unsat": true, "sec": 0.008, "vars": 4895, "clauses": 22657, "model": "arbitrary-3layer-local-ops+arbitrary-slot-and-mode+xor-in-{1,2}"},
+    {"label": "Top2_adj(1,0,1,0)_SHFL2", "metric": "SHFL", "impossible_at": 2, "method": "CaDiCaL-CEGAR-UNSAT", "proven_unsat": true, "sec": 0.031, "vars": 4895, "clauses": 22665, "model": "arbitrary-3layer-local-ops+arbitrary-slot-and-mode+xor-in-{1,2}"},
+    {"label": "Top2_diag(1,0,0,1)_SHFL2", "metric": "SHFL", "impossible_at": 2, "method": "CaDiCaL-CEGAR-UNSAT", "proven_unsat": true, "sec": 0.060, "vars": 4895, "clauses": 22665, "model": "arbitrary-3layer-local-ops+arbitrary-slot-and-mode+xor-in-{1,2}"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 1, "slots": [0,0,0,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 1, "stage": 1, "xor_mask": 2, "slots": [2,2,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 2, "stage": 2, "xor_mask": 1, "slots": [3,0,3,0], "pair_modes": ["SWAP", "CE_P0_MAX"]}
+  ],
+  "notes": "Exact global minimum SHFL=3 (SHFL=2 proven UNSAT across single-lane, adjacent, and diagonal placements)."
+}

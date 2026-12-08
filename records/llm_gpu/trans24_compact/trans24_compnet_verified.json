@@ -1,0 +1,55 @@
+{
+  "name": "Trans24-CompNet",
+  "task": "exact_transposable_2_4_sparsity_4x4",
+  "valid_masks": 90,
+  "bijection_proof": {
+    "profiles_total": 19,
+    "type1_2200": {"profiles": 6, "ways_per_half": 1, "masks": 6},
+    "type2_2110": {"profiles": 12, "ways_per_half": 2, "masks": 48},
+    "type3_1111": {"profiles": 1, "ways_per_half": 6, "masks": 36},
+    "identity": "6*1*1 + 12*2*2 + 1*6*6 = 6 + 48 + 36 = 90",
+    "verified_exact_bijection": true,
+    "factored_bilinear_exact_coverage": 90,
+    "factored_bilinear_invalid_masks": 0
+  },
+  "op_counts": {
+    "bruteforce_90": {"adds": 720, "binary_maxes": 89, "total_ops": 809},
+    "trans24_19profile": {"adds": 115, "binary_maxes": 52, "total_scalar_ops": 167, "dpx_binary_maxes": 24, "dpx_vmax3": 15, "dpx_tournament_depth": 3},
+    "trans24_factored": {"adds": 63, "binary_maxes": 28, "total_scalar_ops": 91, "dpx_binary_maxes": 20, "dpx_vmax3": 4, "dpx_tournament_depth": 2},
+    "standard_24_top2_4": {"comparators": 4, "depth": 2, "dpx_ops": 4}
+  },
+  "verification": {
+    "exact_int64_tiles": 500000,
+    "exact_int64_19p_errors": 0,
+    "exact_int64_factored_errors": 0,
+    "fp32_tiles": 1000000,
+    "fp32_19p_invalid": 0,
+    "fp32_19p_gaps_gt_1e5": 0,
+    "fp32_factored_invalid": 0,
+    "fp32_factored_gaps_gt_1e5": 0,
+    "avx2_verified_tiles": 65536,
+    "avx2_errors": 0,
+    "standard_24_top2_4_errors": 0
+  },
+  "weight_mass_retention": [
+    {"distribution": "|N(0,1)| (L1 weights)", "exact_vs_row24_pct": 94.3484, "greedy_vs_exact_pct": 98.4746, "greedy_loss_pct": 1.5254, "greedy_opt_match_pct": 55.3500, "lite_vs_exact_pct": 92.5072, "lite_loss_pct": 7.4928, "lite_opt_match_pct": 24.8240},
+    {"distribution": "N(0,1)^2 (L2 energy)", "exact_vs_row24_pct": 94.7885, "greedy_vs_exact_pct": 99.3970, "greedy_loss_pct": 0.6030, "greedy_opt_match_pct": 73.7420, "lite_vs_exact_pct": 88.1689, "lite_loss_pct": 11.8311, "lite_opt_match_pct": 24.9820},
+    {"distribution": "|Student-t(3)| (heavy-tail)", "exact_vs_row24_pct": 94.9462, "greedy_vs_exact_pct": 98.9843, "greedy_loss_pct": 1.0157, "greedy_opt_match_pct": 60.8700, "lite_vs_exact_pct": 90.4863, "lite_loss_pct": 9.5137, "lite_opt_match_pct": 24.5040},
+    {"distribution": "Uniform[0,1]", "exact_vs_row24_pct": 94.5712, "greedy_vs_exact_pct": 97.4509, "greedy_loss_pct": 2.5491, "greedy_opt_match_pct": 44.2180, "lite_vs_exact_pct": 94.0283, "lite_loss_pct": 5.9717, "lite_opt_match_pct": 24.6920}
+  ],
+  "live_avx2_benchmark": {
+    "cpu": "12th Gen Intel Core i3-12100 (Alder Lake AVX2)",
+    "tsc_ghz": 3.302,
+    "tiles_per_run": 65536,
+    "results": [
+      {"kernel": "AVX2-8Tile Trans24-Factored", "cycles_per_tile": 12.007, "ns_per_tile": 3.638, "mtiles_per_sec": 274.861, "gtiles_per_sec": 0.27486},
+      {"kernel": "AVX2-8Tile Trans24-19Profile", "cycles_per_tile": 39.168, "ns_per_tile": 11.867, "mtiles_per_sec": 84.271, "gtiles_per_sec": 0.08427},
+      {"kernel": "AVX2-8Tile BruteForce-90", "cycles_per_tile": 112.468, "ns_per_tile": 34.071, "mtiles_per_sec": 29.351, "gtiles_per_sec": 0.02935},
+      {"kernel": "Scalar Trans24-Factored", "cycles_per_tile": 164.043, "ns_per_tile": 49.684, "mtiles_per_sec": 20.127, "gtiles_per_sec": 0.02013},
+      {"kernel": "Scalar Trans24-19Profile", "cycles_per_tile": 568.235, "ns_per_tile": 172.096, "mtiles_per_sec": 5.811, "gtiles_per_sec": 0.00581},
+      {"kernel": "Scalar Trans24-Lite (subopt)", "cycles_per_tile": 110.927, "ns_per_tile": 33.598, "mtiles_per_sec": 29.763, "gtiles_per_sec": 0.02976},
+      {"kernel": "Scalar BruteForce-90", "cycles_per_tile": 608.648, "ns_per_tile": 184.328, "mtiles_per_sec": 5.425, "gtiles_per_sec": 0.00543},
+      {"kernel": "Scalar Feasible-Greedy (subopt)", "cycles_per_tile": 5321.750, "ns_per_tile": 1611.547, "mtiles_per_sec": 0.621, "gtiles_per_sec": 0.00062}
+    ]
+  }
+}

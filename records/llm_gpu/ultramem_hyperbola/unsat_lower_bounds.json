@@ -1,0 +1,13 @@
+{
+  "description": "Representation-independent CaDiCaL UNSAT lower bounds over all directed comparator networks and arbitrary output-wire selections",
+  "certificates": [
+    {"target": "HyperbolaTopK(4)", "K": 4, "backend": "CE2", "proven_unsat_depth": 1, "depth_unsat_sec": 0.000711108, "achieved_depth": 2, "proven_unsat_gates_at_opt_depth": 3, "gates_unsat_sec": 0.00381905, "achieved_gates": 4},
+    {"target": "HyperbolaTopK(4)", "K": 4, "backend": "DPX3", "proven_unsat_depth": 0, "depth_unsat_sec": 0, "achieved_depth": 1, "proven_unsat_gates_at_opt_depth": 2, "gates_unsat_sec": 0.00183015, "achieved_gates": 3},
+    {"target": "HyperbolaSortedTopK(4)", "K": 4, "backend": "CE2", "proven_unsat_depth": 2, "depth_unsat_sec": 0.00326537, "achieved_depth": 3, "proven_unsat_gates_at_opt_depth": 5, "gates_unsat_sec": 0.0315526, "achieved_gates": 6},
+    {"target": "HyperbolaSortedTopK(4)", "K": 4, "backend": "DPX3", "proven_unsat_depth": 1, "depth_unsat_sec": 0.00258907, "achieved_depth": 2, "proven_unsat_gates_at_opt_depth": 2, "gates_unsat_sec": 0.0267023, "achieved_gates": 3},
+    {"target": "HyperbolaTopK(8)", "K": 8, "backend": "CE2", "proven_unsat_depth": 2, "depth_unsat_sec": 0.302951, "achieved_depth": 3, "proven_unsat_gates_at_opt_depth": 18, "gates_unsat_sec": 3.22472, "achieved_gates": 19},
+    {"target": "HyperbolaTopK(8)", "K": 8, "backend": "DPX3", "proven_unsat_depth": 2, "depth_unsat_sec": 56.9612, "achieved_depth": 3, "proven_unsat_gates_at_opt_depth": -1, "gates_unsat_sec": 0, "achieved_gates": 11},
+    {"target": "HyperbolaSortedTopK(8)", "K": 8, "backend": "CE2", "proven_unsat_depth": 5, "depth_unsat_sec": 29.4071, "achieved_depth": 6, "proven_unsat_gates_at_opt_depth": -1, "gates_unsat_sec": 0, "achieved_gates": 29},
+    {"target": "HyperbolaSortedTopK(8)", "K": 8, "backend": "DPX3", "proven_unsat_depth": 2, "depth_unsat_sec": 22.4632, "achieved_depth": 4, "proven_unsat_gates_at_opt_depth": -1, "gates_unsat_sec": 0, "achieved_gates": 17}
+  ]
+}

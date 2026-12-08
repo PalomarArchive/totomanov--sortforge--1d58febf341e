@@ -1,0 +1,46 @@
+{
+  "name": "MMA_4x8_MXFP4_OutlierScale_Top2_3rd",
+  "model": "mma-quad-restricted-fragnet",
+  "family": "pipelined-opt-shfl",
+  "task": "MXFP4 OutlierScale (Top-2 + exact 3rd-max)",
+  "lanes": 4,
+  "regs_per_lane": 8,
+  "N": 32,
+  "k": 3,
+  "allowed_xor_masks": [1, 2],
+  "mma_fragment_layout": "col(t,k) = 2*t + (k&1) + 8*(k>>1)",
+  "output_layout": "Lane 0 r[0..1]=Top-2, r[2]=exact 3rd-max",
+  "output_wires": [0,1,2],
+  "stage_depth_S": 4,
+  "total_shuffles_SHFL": 4,
+  "fminmax_ops_per_thread": 46,
+  "dpx3_ops_per_thread": 33,
+  "dpx3_blocks_per_thread": 7,
+  "shared_memory_bytes": 0,
+  "syncthreads": 0,
+  "baseline_stsm_smem_bytes_per_warp": 1024,
+  "baseline_syncthreads": 2,
+  "baseline_bitonic_stages": 15,
+  "baseline_naive_quad_shfl": 6,
+  "shfl_speedup_vs_naive_quad": 1.500,
+  "stage_speedup_vs_bitonic": 3.750,
+  "verification": {
+    "swar_2n_exact": false,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^32",
+    "cadical_sec": 0.004,
+    "cadical_vars": 310,
+    "cadical_clauses": 1111
+  },
+  "lower_bound_proofs": [
+    {"label": "MXFP4_Top2_3rd_SHFL3", "metric": "SHFL", "impossible_at": 3, "method": "Information-Theoretic-Cut", "proven_unsat": true, "sec": 0.000, "vars": 0, "clauses": 0, "model": "inherits-NVFP4-SHFL3-UNSAT-all-placements"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 2, "slots": [1,1,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 1, "stage": 1, "xor_mask": 1, "slots": [1,0,1,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 2, "stage": 2, "xor_mask": 2, "slots": [2,2,0,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 3, "stage": 3, "xor_mask": 1, "slots": [2,0,2,0], "pair_modes": ["CE_P0_MAX", "CE_P0_MAX"]}
+  ],
+  "notes": "Local DPX Top3-of-8 pre-reduction (0 shuffles) + exact SHFL=4 quad merge (exact global minimum SHFL=4 for OCP MXFP4 32-elem blocks)."
+}

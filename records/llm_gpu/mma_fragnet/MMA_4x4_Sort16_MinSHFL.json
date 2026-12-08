@@ -1,0 +1,52 @@
+{
+  "name": "MMA_4x4_Sort16_MinSHFL",
+  "model": "mma-quad-restricted-fragnet",
+  "family": "pipelined-opt-shfl",
+  "task": "Sort-16 (min-SHFL)",
+  "lanes": 4,
+  "regs_per_lane": 4,
+  "N": 16,
+  "k": 16,
+  "allowed_xor_masks": [1, 2],
+  "mma_fragment_layout": "col(t,k) = 2*t + (k&1) + 8*(k>>1)",
+  "output_layout": "4-lane blocked desc (t0:0..3 .. t3:12..15)",
+  "output_wires": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+  "stage_depth_S": 10,
+  "total_shuffles_SHFL": 10,
+  "fminmax_ops_per_thread": 116,
+  "dpx3_ops_per_thread": 116,
+  "dpx3_blocks_per_thread": 0,
+  "shared_memory_bytes": 0,
+  "syncthreads": 0,
+  "baseline_stsm_smem_bytes_per_warp": 512,
+  "baseline_syncthreads": 2,
+  "baseline_bitonic_stages": 10,
+  "baseline_naive_quad_shfl": 12,
+  "shfl_speedup_vs_naive_quad": 1.200,
+  "stage_speedup_vs_bitonic": 1.000,
+  "verification": {
+    "swar_2n_exact": true,
+    "swar_sec": 0.003,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^16",
+    "cadical_sec": 0.002,
+    "cadical_vars": 493,
+    "cadical_clauses": 1432
+  },
+  "lower_bound_proofs": [
+    {"label": "Sort16_HopCut_SHFL7", "metric": "SHFL", "impossible_at": 7, "method": "Information-Theoretic-Cut", "proven_unsat": true, "sec": 0.000, "vars": 0, "clauses": 0, "model": "hamming-hop-cut-32-hops/4-per-shfl"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 2, "slots": [3,1,0,0], "pair_modes": ["CE_P0_MAX", "CE_P0_MAX"]},
+    {"idx": 1, "stage": 1, "xor_mask": 1, "slots": [3,0,2,0], "pair_modes": ["SWAP", "CE_P0_MAX"]},
+    {"idx": 2, "stage": 2, "xor_mask": 2, "slots": [3,1,0,1], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 3, "stage": 3, "xor_mask": 1, "slots": [3,1,2,0], "pair_modes": ["SWAP", "CE_P0_MAX"]},
+    {"idx": 4, "stage": 4, "xor_mask": 2, "slots": [2,3,0,0], "pair_modes": ["CE_P1_MAX", "CE_P0_MAX"]},
+    {"idx": 5, "stage": 5, "xor_mask": 1, "slots": [2,2,2,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 6, "stage": 6, "xor_mask": 2, "slots": [3,3,1,0], "pair_modes": ["CE_P1_MAX", "SWAP"]},
+    {"idx": 7, "stage": 7, "xor_mask": 1, "slots": [2,1,1,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 8, "stage": 8, "xor_mask": 2, "slots": [3,3,0,0], "pair_modes": ["SWAP", "CE_P0_MAX"]},
+    {"idx": 9, "stage": 9, "xor_mask": 1, "slots": [3,0,3,0], "pair_modes": ["CE_P0_MAX", "CE_P0_MAX"]}
+  ],
+  "notes": "SAT-discovered SHFL=10 full Sort-16 strictly beating 3-stage Bitonic Merge-Split (12 shuffles) by 2 shuffles/thread."
+}

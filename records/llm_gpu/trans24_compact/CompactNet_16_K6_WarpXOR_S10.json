@@ -1,0 +1,23 @@
+{
+  "name": "CompactNet(16,6)_WarpXOR",
+  "arch": "Pure Warp-XOR (__shfl_xor_sync, N=16)",
+  "task": "compact_k:6",
+  "N": 16,
+  "K": 6,
+  "shfl_calls": 10,
+  "verified_states": 14893,
+  "optimality": "S=10",
+  "direction": "dir_mask bit i = 1 => lane i takes max(x_i, x_{i^mask}); valid 1s pack into 0..w-1",
+  "layers": [
+    {"mask": 1, "dir_mask": "0x00005695"},
+    {"mask": 2, "dir_mask": "0x000093c9"},
+    {"mask": 1, "dir_mask": "0x00006a59"},
+    {"mask": 4, "dir_mask": "0x00002dd2"},
+    {"mask": 2, "dir_mask": "0x00006c93"},
+    {"mask": 1, "dir_mask": "0x00009a65"},
+    {"mask": 8, "dir_mask": "0x000000ff"},
+    {"mask": 4, "dir_mask": "0x0000f00f"},
+    {"mask": 2, "dir_mask": "0x00003333"},
+    {"mask": 1, "dir_mask": "0x00005555"}
+  ]
+}

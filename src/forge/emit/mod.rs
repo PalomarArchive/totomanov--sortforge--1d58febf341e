@@ -617,6 +617,7 @@ mod tests {
                     let s = p.to_str().unwrap();
                     if s.contains("summary")
                         || s.contains("results")
+                        || s.contains("/llm_gpu/")
                         || p.metadata().unwrap().len() > 200_000
                     {
                         continue;

@@ -1,0 +1,13 @@
+{
+  "theorems": [
+    {"problem": "KimiK2 3x8 -> Top-8 (DPX-3 / AMD v_med3_f32)", "exact_optimal_depth": 3, "lower_bound_proof": "3x8 D=1 UNSAT (0.1289s); 3x4 D=2 SAT (0.8012s); 3x5 D=2 UNCONDITIONAL UNSAT (13.6253s) => by Pinning Projection Theorem, 3xK->Top-K at D=2 is UNSAT for ALL K>=5 including K=8 and K=10!", "upper_bound_achieved": 3},
+    {"problem": "KimiK2 3x8 -> Top-8 (2-CE)", "lower_bound_proved": 4, "lower_bound_proof": "3x8 D=3 UNCONDITIONAL UNSAT (8.0401s) over all arbitrary gate orientations", "upper_bound_achieved": 5},
+    {"problem": "KimiK2 3x8 -> SortedTop-8 (2-CE)", "lower_bound_proved": 5, "lower_bound_proof": "3x8 D=4 UNCONDITIONAL UNSAT (2.2179s) + fan-in 2^4=16<24", "upper_bound_achieved": 8},
+    {"problem": "KimiK2 3x8 -> SortedTop-8 (DPX-3)", "lower_bound_proved": 3, "lower_bound_proof": "Fan-in 3^2=9<24 (D=2 impossible); D=3,4 UNSAT under antipodal L0", "upper_bound_achieved": 5},
+    {"problem": "Qwen3-Next 2x10 -> Top-10 (2-CE & DPX-3)", "exact_optimal_depth": 1, "lower_bound_proof": "D=0 trivial UNSAT; D=1 antipodal 10 CEs achieves exact Top-10", "upper_bound_achieved": 1},
+    {"problem": "Qwen3-Next 2x10 -> SortedTop-10 (DPX-3 / AMD v_med3_f32)", "exact_optimal_depth": 3, "lower_bound_proof": "2x10 D=2 UNCONDITIONAL UNSAT (2.6243s) + fan-in 3^2=9<20", "upper_bound_achieved": 3},
+    {"problem": "Qwen3-Next 2x10 -> SortedTop-10 (2-CE)", "exact_optimal_depth": 5, "lower_bound_proof": "2x10 D=4 UNCONDITIONAL UNSAT (1.4964s) + fan-in 2^4=16<20", "upper_bound_achieved": 5},
+    {"problem": "DeepSeek-V3.2 DSA 2x64 -> Top-64 (2-CE & DPX-3)", "exact_optimal_depth": 1, "lower_bound_proof": "D=0 trivial UNSAT; D=1 antipodal 64 CEs", "upper_bound_achieved": 1},
+    {"problem": "DeepSeek-V3.2 DSA 2x64 -> SortedTop-64 (DPX-3)", "exact_optimal_depth": 5, "lower_bound_proof": "Information-theoretic fan-in 3^4=81 < 128 => D>=5; backward-cone AM3 achieves D=5", "upper_bound_achieved": 5}
+  ]
+}

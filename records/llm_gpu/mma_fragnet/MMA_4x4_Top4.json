@@ -1,0 +1,45 @@
+{
+  "name": "MMA_4x4_Top4",
+  "model": "mma-quad-restricted-fragnet",
+  "family": "quad-cascade",
+  "task": "Top-4",
+  "lanes": 4,
+  "regs_per_lane": 4,
+  "N": 16,
+  "k": 4,
+  "allowed_xor_masks": [1, 2],
+  "mma_fragment_layout": "col(t,k) = 2*t + (k&1) + 8*(k>>1)",
+  "output_layout": "4-lane r[0] (1 winner/lane)",
+  "output_wires": [0,4,8,12],
+  "stage_depth_S": 3,
+  "total_shuffles_SHFL": 3,
+  "fminmax_ops_per_thread": 19,
+  "dpx3_ops_per_thread": 19,
+  "dpx3_blocks_per_thread": 0,
+  "shared_memory_bytes": 0,
+  "syncthreads": 0,
+  "baseline_stsm_smem_bytes_per_warp": 512,
+  "baseline_syncthreads": 2,
+  "baseline_bitonic_stages": 10,
+  "baseline_naive_quad_shfl": 8,
+  "shfl_speedup_vs_naive_quad": 2.667,
+  "stage_speedup_vs_bitonic": 3.333,
+  "verification": {
+    "swar_2n_exact": true,
+    "swar_sec": 0.002,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^16",
+    "cadical_sec": 0.002,
+    "cadical_vars": 167,
+    "cadical_clauses": 526
+  },
+  "lower_bound_proofs": [
+    {"label": "Top4_4lane(1,1,1,1)_SHFL2", "metric": "SHFL", "impossible_at": 2, "method": "CaDiCaL-CEGAR-UNSAT", "proven_unsat": true, "sec": 0.005, "vars": 4895, "clauses": 22681, "model": "arbitrary-3layer-local-ops+arbitrary-slot-and-mode+xor-in-{1,2}"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 2, "slots": [0,0,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 1, "stage": 1, "xor_mask": 1, "slots": [0,0,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 2, "stage": 2, "xor_mask": 2, "slots": [0,0,0,0], "pair_modes": ["SWAP", "SWAP"]}
+  ],
+  "notes": "Quad-Cascade Theorem (m=1): S=3, SHFL=3 pure zero-branch uniform SWAP(r[0]) with shrinking ladder 4->3->2->1. SHFL=2 proven UNSAT."
+}

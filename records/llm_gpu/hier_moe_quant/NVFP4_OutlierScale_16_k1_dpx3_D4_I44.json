@@ -1,0 +1,27 @@
+{
+  "name": "NVFP4_OutlierScale_16_k1",
+  "family": "TieredQuant-Net",
+  "model": "dpx3",
+  "N": 16,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "NVFP4 (B=16): wire 0=Top-1 outlier, wire 1=exact 2nd-max block scale",
+  "depth": 4,
+  "dpx_insns": 44,
+  "sort3": 9,
+  "sort2": 4,
+  "baseline": "DPX Sort(16)",
+  "baseline_depth": 7,
+  "baseline_cost": 112,
+  "lower_bound": "EXACT D=3 UNSAT (Adversary cone theorem: N=16 > 9 forces D_DPX >= 4) -> D=4 EXACT DEPTH OPTIMAL",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^16_UNSAT + EXHAUSTIVE_SWAR_2^16",
+  "proof_sec": 0.00012,
+  "proof_vars": 66,
+  "proof_clauses": 181,
+  "layers": [
+    [[12, 13, 14], [9, 10, 11], [6, 7, 8], [3, 4, 5], [0, 1, 2]],
+    [[9, 12, 15], [0, 3, 6], [10, 13], [1, 4, 7]],
+    [[0, 9], [3, 12], [1, 10]],
+    [[1, 3, 9]]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "DSA_1024_Top64_xor",
+  "family": "DeepSeek-V3.2-DSA",
+  "model": "warp_xor",
+  "N": 1024,
+  "K": 64,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "DeepSeek-V3.2 DSA Lightning Indexer 1024 -> Top-64 KV-page selection (Pure-XOR / Wave64)",
+  "depth": 43,
+  "sort3": 0,
+  "sort2": 14400,
+  "dpx_insns": 28800,
+  "amd_cdna4_valu_insns": 28800,
+  "ce_equiv": 14400,
+  "baseline": "Bitonic(1024) (D=55, 28160 CEs = 56320 insns)",
+  "baseline_depth": 55,
+  "baseline_cost": 56320,
+  "depth_speedup_vs_baseline": 1.279,
+  "lower_bound": "1.28x shallower & 1.96x fewer CEs than Bitonic(1024); 8-warp/8-wavefront uses only 4 KB SMEM/LDS & 3 barriers",
+  "notes": "Each warp/wavefront reduces 128->64 100% in registers before 4 KB SMEM tree",
+  "verified": true,
+  "proof_type": "EXACT_COMPOSITIONAL_CADICAL_UNSAT (Bitonic Sort64 + Merge2x64_S64 [65^2] + Merge2x64_T64 [65^2])",
+  "proof_sec": 0.03945,
+  "proof_vars": 965,
+  "proof_clauses": 2308,
+  "hierarchical_verified_blocks": [
+    {"block": "16x Bitonic Sort(64) D=21", "proof": "Exact Bitonic"},
+    {"block": "14x Half-Mirror 2x64->S64 D=7", "proof": "Monolithic 65^2 UNSAT"},
+    {"block": "1x Antipodal 2x64->T64 D=1", "proof": "Monolithic 65^2 UNSAT"}
+  ]
+}

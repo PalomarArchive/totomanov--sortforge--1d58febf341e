@@ -1,0 +1,31 @@
+{
+  "name": "KimiK2_384_Top8_dpx3",
+  "family": "Kimi-K2",
+  "model": "dpx3",
+  "N": 384,
+  "K": 8,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "Native 384 = 3x128 experts -> exact Top-8 on wires 0..7 (ZERO padding to 512!)",
+  "depth": 19,
+  "sort3": 529,
+  "sort2": 547,
+  "dpx_insns": 3210,
+  "amd_cdna4_valu_insns": 2681,
+  "ce_equiv": 2134,
+  "baseline": "Padded Bitonic(512) (D=45, 11520 CEs = 23040 insns)",
+  "baseline_depth": 45,
+  "baseline_cost": 23040,
+  "depth_speedup_vs_baseline": 2.368,
+  "lower_bound": "2.37x shallower & 6.8x fewer insns than Bitonic(512); eliminates 33% wasted regs/shfls vs padded 512 DPX (4x128)",
+  "notes": "Uses exact optimal D*=3 3-way DPX-3/v_med3_f32 merge (3x8->Top8); only 192B inter-warp SMEM",
+  "verified": true,
+  "proof_type": "EXACT_COMPOSITIONAL_CADICAL_UNSAT (12x 2^32 + 3x 9^4 + 9^3)",
+  "proof_sec": 0.00390,
+  "proof_vars": 444,
+  "proof_clauses": 1416,
+  "hierarchical_verified_blocks": [
+    {"block": "12x SortedTop8(32) D=10", "proof": "Monolithic 2^32 UNSAT"},
+    {"block": "3x Merge4x8->SortedTop8 D=6", "proof": "Monolithic 9^4 UNSAT"},
+    {"block": "1x Merge3x8->Top8 D=3 (OPT!)", "proof": "Monolithic 9^3 UNSAT + D=2 UNSAT via Pinning Projection"}
+  ]
+}

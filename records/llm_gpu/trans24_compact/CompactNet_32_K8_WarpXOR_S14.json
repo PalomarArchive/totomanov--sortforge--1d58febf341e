@@ -1,0 +1,27 @@
+{
+  "name": "CompactNet(32,8)_WarpXOR",
+  "arch": "Pure Warp-XOR (__shfl_xor_sync, N=32)",
+  "task": "compact_k:8",
+  "N": 32,
+  "K": 8,
+  "shfl_calls": 14,
+  "verified_states": 15033173,
+  "optimality": "S=14 Half-Mirror (beats Bitonic S=15; proves all 2^32 SortedTop8 via Monotonicity Theorem)",
+  "direction": "dir_mask bit i = 1 => lane i takes max(x_i, x_{i^mask}); valid 1s pack into 0..w-1",
+  "layers": [
+    {"mask": 1, "dir_mask": "0x99999999"},
+    {"mask": 2, "dir_mask": "0xc3c3c3c3"},
+    {"mask": 1, "dir_mask": "0xa5a5a5a5"},
+    {"mask": 4, "dir_mask": "0x0f0f0f0f"},
+    {"mask": 2, "dir_mask": "0x33333333"},
+    {"mask": 1, "dir_mask": "0x55555555"},
+    {"mask": 31, "dir_mask": "0x0000ffff"},
+    {"mask": 4, "dir_mask": "0x0f0f0f0f"},
+    {"mask": 2, "dir_mask": "0x33333333"},
+    {"mask": 1, "dir_mask": "0x55555555"},
+    {"mask": 15, "dir_mask": "0x00ff00ff"},
+    {"mask": 4, "dir_mask": "0x0f0f0f0f"},
+    {"mask": 2, "dir_mask": "0x33333333"},
+    {"mask": 1, "dir_mask": "0x55555555"}
+  ]
+}

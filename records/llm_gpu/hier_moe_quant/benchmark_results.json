@@ -1,0 +1,32 @@
+{
+  "cpu": "Intel Core i3-12100 (AVX2/F16C, single-thread)",
+  "sqnr_db": [
+    {"distribution": "Gaussian_1pct_15x_Outliers", "nvfp4_absmax_db": 22.461, "nvfp4_k1_db": 30.504, "nvfp4_k2_db": 32.816, "nvfp4_gain_k2_db": 10.355, "nvfp4_mse_absmax": 0.057, "nvfp4_mse_k2": 0.005, "mxfp4_absmax_db": 19.838, "mxfp4_k2_db": 30.776, "mxfp4_k4_db": 32.463, "mxfp4_gain_k4_db": 12.625, "mxfp4_mse_absmax": 0.104, "mxfp4_mse_k4": 0.006},
+    {"distribution": "Llama3_1.5pct_25x_Outliers", "nvfp4_absmax_db": 24.231, "nvfp4_k1_db": 33.619, "nvfp4_k2_db": 38.605, "nvfp4_gain_k2_db": 14.374, "nvfp4_mse_absmax": 0.162, "nvfp4_mse_k2": 0.006, "mxfp4_absmax_db": 21.551, "mxfp4_k2_db": 35.023, "mxfp4_k4_db": 38.670, "mxfp4_gain_k4_db": 17.120, "mxfp4_mse_absmax": 0.300, "mxfp4_mse_k4": 0.006},
+    {"distribution": "Qwen3_2pct_40x_Outliers", "nvfp4_absmax_db": 25.927, "nvfp4_k1_db": 34.848, "nvfp4_k2_db": 41.939, "nvfp4_gain_k2_db": 16.012, "nvfp4_mse_absmax": 0.343, "nvfp4_mse_k2": 0.009, "mxfp4_absmax_db": 23.361, "mxfp4_k2_db": 36.465, "mxfp4_k4_db": 43.384, "mxfp4_gain_k4_db": 20.023, "mxfp4_mse_absmax": 0.619, "mxfp4_mse_k4": 0.006},
+    {"distribution": "StudentT_df2.5_HeavyTail", "nvfp4_absmax_db": 21.490, "nvfp4_k1_db": 25.501, "nvfp4_k2_db": 27.411, "nvfp4_gain_k2_db": 5.921, "nvfp4_mse_absmax": 0.033, "nvfp4_mse_k2": 0.008, "mxfp4_absmax_db": 19.647, "mxfp4_k2_db": 25.040, "mxfp4_k4_db": 26.990, "mxfp4_gain_k4_db": 7.343, "mxfp4_mse_absmax": 0.051, "mxfp4_mse_k4": 0.009}
+  ],
+  "quant_throughput": {
+    "nvfp4_k1_mblk_s": 304.918, "nvfp4_k1_cyc_blk": 10.828,
+    "nvfp4_k2_mblk_s": 291.152, "nvfp4_k2_cyc_blk": 11.340,
+    "bipolar16_k2_mblk_s": 224.087, "bipolar16_k2_cyc_blk": 14.735,
+    "iqr16_mblk_s": 192.165, "iqr16_cyc_blk": 17.183,
+    "bitonic16_mblk_s": 126.185, "bitonic16_cyc_blk": 26.169,
+    "std_sort16_mblk_s": 23.230, "std_sort16_cyc_blk": 142.150,
+    "std_nth16_mblk_s": 38.459, "std_nth16_cyc_blk": 85.855,
+    "mxfp4_k2_mblk_s": 126.172, "mxfp4_k2_cyc_blk": 26.171,
+    "mxfp4_k4_mblk_s": 94.607, "mxfp4_k4_cyc_blk": 34.904,
+    "bipolar32_k2_mblk_s": 98.128, "bipolar32_k2_cyc_blk": 33.651,
+    "iqr32_mblk_s": 64.853, "iqr32_cyc_blk": 50.918,
+    "bitonic32_mblk_s": 40.824, "bitonic32_cyc_blk": 80.890,
+    "std_sort32_mblk_s": 9.392, "std_sort32_cyc_blk": 351.615
+  },
+  "hier_moe_routing": {
+    "fused_2ce_ktok_s": 2411.806, "fused_2ce_cyc_tok": 1369.032,
+    "fused_xor_ktok_s": 1983.313, "fused_xor_cyc_tok": 1664.939,
+    "naive_bitonic_ktok_s": 831.921, "naive_bitonic_cyc_tok": 3969.295,
+    "naive_partial_sort_ktok_s": 864.397, "naive_partial_sort_cyc_tok": 3820.098,
+    "speedup_vs_bitonic": 2.899,
+    "speedup_vs_partial_sort": 2.790
+  }
+}

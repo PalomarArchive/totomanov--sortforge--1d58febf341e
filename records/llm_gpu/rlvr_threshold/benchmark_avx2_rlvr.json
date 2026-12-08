@@ -1,0 +1,22 @@
+{
+  "cpu": "12th Gen Intel Core i3-12100 (AVX2 + FMA, 8-way float32 SIMD)",
+  "chunks_per_pass": 32768,
+  "mismatches": 0,
+  "results": [
+    {"workload": "RLVR_ForkMask_32_to_6", "method": "std::nth_element (scalar)", "ns_per_chunk": 288.800, "cyc_per_chunk": 953.659, "simd_ops": 0},
+    {"workload": "RLVR_ForkMask_32_to_6", "method": "AVX2 Bitonic(32)", "ns_per_chunk": 10.547, "cyc_per_chunk": 34.808, "simd_ops": 480},
+    {"workload": "RLVR_ForkMask_32_to_6", "method": "AVX2 TopK(32, 8->6)", "ns_per_chunk": 7.697, "cyc_per_chunk": 25.354, "simd_ops": 288},
+    {"workload": "RLVR_ForkMask_32_to_6", "method": "AVX2 ThresholdNet(32,6) OURS", "ns_per_chunk": 29.262, "cyc_per_chunk": 96.614, "simd_ops": 169},
+    {"workload": "RLVR_ForkMask_32_to_6", "method": "AVX2 ThresholdNet(32,6) net-only", "ns_per_chunk": 5.164, "cyc_per_chunk": 17.036, "simd_ops": 169},
+    {"workload": "RLVR_ForkMask_64_to_13", "method": "std::nth_element (scalar)", "ns_per_chunk": 524.149, "cyc_per_chunk": 1730.799, "simd_ops": 0},
+    {"workload": "RLVR_ForkMask_64_to_13", "method": "AVX2 Bitonic(64)", "ns_per_chunk": 35.314, "cyc_per_chunk": 116.552, "simd_ops": 1344},
+    {"workload": "RLVR_ForkMask_64_to_13", "method": "AVX2 TopK(64, 16->13)", "ns_per_chunk": 20.710, "cyc_per_chunk": 68.337, "simd_ops": 880},
+    {"workload": "RLVR_ForkMask_64_to_13", "method": "AVX2 ThresholdNet(64,13) OURS", "ns_per_chunk": 19.223, "cyc_per_chunk": 63.427, "simd_ops": 663},
+    {"workload": "WinsorGRPO_16_k1", "method": "std::nth_element (scalar)", "ns_per_chunk": 210.150, "cyc_per_chunk": 693.963, "simd_ops": 0},
+    {"workload": "WinsorGRPO_16_k1", "method": "AVX2 Bitonic(16)", "ns_per_chunk": 2.383, "cyc_per_chunk": 7.848, "simd_ops": 160},
+    {"workload": "WinsorGRPO_16_k1", "method": "AVX2 WinsorGRPO(16,k1) OURS", "ns_per_chunk": 1.511, "cyc_per_chunk": 4.975, "simd_ops": 72},
+    {"workload": "WinsorGRPO_32_k2", "method": "std::nth_element (scalar)", "ns_per_chunk": 412.021, "cyc_per_chunk": 1360.577, "simd_ops": 0},
+    {"workload": "WinsorGRPO_32_k2", "method": "AVX2 Bitonic(32)", "ns_per_chunk": 11.410, "cyc_per_chunk": 37.646, "simd_ops": 480},
+    {"workload": "WinsorGRPO_32_k2", "method": "AVX2 WinsorGRPO(32,k2) OURS", "ns_per_chunk": 6.833, "cyc_per_chunk": 22.510, "simd_ops": 160}
+  ]
+}

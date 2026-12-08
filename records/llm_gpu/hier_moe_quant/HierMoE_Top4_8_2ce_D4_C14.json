@@ -1,0 +1,25 @@
+{
+  "name": "HierMoE_Top4_8",
+  "family": "HierMoE-Net",
+  "model": "2ce",
+  "N": 8,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "Exact Top-4 group selector (wires 0..3 >= wires 4..7)",
+  "depth": 4,
+  "comparators": 14,
+  "baseline": "Optimal Sort(8)",
+  "baseline_depth": 6,
+  "baseline_cost": 19,
+  "lower_bound": "EXACT D=3 UNSAT (D=4 optimal)",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^8_UNSAT + EXHAUSTIVE_SWAR_2^8",
+  "proof_sec": 0.00012,
+  "proof_vars": 52,
+  "proof_clauses": 117,
+  "layers": [
+    [[0, 1], [2, 4], [3, 7], [5, 6]],
+    [[0, 2], [1, 4], [3, 5], [6, 7]],
+    [[1, 2], [5, 6]],
+    [[0, 7], [1, 6], [2, 5], [3, 4]]
+  ]
+}

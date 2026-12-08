@@ -1,0 +1,28 @@
+{
+  "name": "CompactNet(64,4)_Wave64XOR",
+  "arch": "AMD ROCm Wave64 Pure-XOR (__shfl_xor, N=64)",
+  "task": "compact_k:4",
+  "N": 64,
+  "K": 4,
+  "shfl_calls": 15,
+  "verified_states": 679121,
+  "optimality": "S=15 Half-Mirror (1.40x vs Bitonic S=21; proves all 2^64 SortedTop4 via Monotonicity Theorem)",
+  "direction": "dir_mask bit i = 1 => lane i takes max(x_i, x_{i^mask}); valid 1s pack into 0..w-1",
+  "layers": [
+    {"mask": 1, "dir_mask": "0x6666666666666666"},
+    {"mask": 2, "dir_mask": "0x3333333333333333"},
+    {"mask": 1, "dir_mask": "0x5555555555555555"},
+    {"mask": 63, "dir_mask": "0x00000000ffffffff"},
+    {"mask": 2, "dir_mask": "0x3333333333333333"},
+    {"mask": 1, "dir_mask": "0x5555555555555555"},
+    {"mask": 31, "dir_mask": "0x0000ffff0000ffff"},
+    {"mask": 2, "dir_mask": "0x3333333333333333"},
+    {"mask": 1, "dir_mask": "0x5555555555555555"},
+    {"mask": 15, "dir_mask": "0x00ff00ff00ff00ff"},
+    {"mask": 2, "dir_mask": "0x3333333333333333"},
+    {"mask": 1, "dir_mask": "0x5555555555555555"},
+    {"mask": 7, "dir_mask": "0x0f0f0f0f0f0f0f0f"},
+    {"mask": 2, "dir_mask": "0x3333333333333333"},
+    {"mask": 1, "dir_mask": "0x5555555555555555"}
+  ]
+}

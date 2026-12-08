@@ -1,0 +1,26 @@
+{
+  "name": "HierMoE_Top4_8",
+  "family": "HierMoE-Net",
+  "model": "warp_xor",
+  "N": 8,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "Exact Top-4 group selector (wires 0..3 >= wires 4..7)",
+  "depth": 4,
+  "shfl_calls": 4,
+  "total_ces": 16,
+  "baseline": "Bitonic(8)",
+  "baseline_depth": 6,
+  "baseline_cost": 6,
+  "lower_bound": "EXACT D=3 UNSAT (D=4 optimal)",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^8_UNSAT + EXHAUSTIVE_SWAR_2^8",
+  "proof_sec": 0.00013,
+  "proof_vars": 56,
+  "proof_clauses": 129,
+  "xor_layers": [
+    {"mask": 1, "dir_mask": "0x00000055"},
+    {"mask": 2, "dir_mask": "0x00000033"},
+    {"mask": 3, "dir_mask": "0x00000033"},
+    {"mask": 7, "dir_mask": "0x0000000f"}
+  ]
+}

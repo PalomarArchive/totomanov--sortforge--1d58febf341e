@@ -1,0 +1,47 @@
+{
+  "name": "MMA_4x4_Top4_SingleLane",
+  "model": "mma-quad-restricted-fragnet",
+  "family": "pipelined-opt-shfl",
+  "task": "Top-4 (single-lane)",
+  "lanes": 4,
+  "regs_per_lane": 4,
+  "N": 16,
+  "k": 4,
+  "allowed_xor_masks": [1, 2],
+  "mma_fragment_layout": "col(t,k) = 2*t + (k&1) + 8*(k>>1)",
+  "output_layout": "Lane 0 r[0..3] (all 4 on Lane 0)",
+  "output_wires": [0,1,2,3],
+  "stage_depth_S": 5,
+  "total_shuffles_SHFL": 5,
+  "fminmax_ops_per_thread": 42,
+  "dpx3_ops_per_thread": 42,
+  "dpx3_blocks_per_thread": 0,
+  "shared_memory_bytes": 0,
+  "syncthreads": 0,
+  "baseline_stsm_smem_bytes_per_warp": 512,
+  "baseline_syncthreads": 2,
+  "baseline_bitonic_stages": 10,
+  "baseline_naive_quad_shfl": 8,
+  "shfl_speedup_vs_naive_quad": 1.600,
+  "stage_speedup_vs_bitonic": 2.000,
+  "verification": {
+    "swar_2n_exact": true,
+    "swar_sec": 0.002,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^16",
+    "cadical_sec": 0.002,
+    "cadical_vars": 291,
+    "cadical_clauses": 898
+  },
+  "lower_bound_proofs": [
+    {"label": "Top4_single(4,0,0,0)_SHFL4", "metric": "SHFL", "impossible_at": 4, "method": "CaDiCaL-CEGAR-UNSAT", "proven_unsat": true, "sec": 0.045, "vars": 11117, "clauses": 54395, "model": "arbitrary-3layer-local-ops+arbitrary-slot-and-mode+xor-in-{1,2}"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 2, "slots": [3,0,2,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 1, "stage": 1, "xor_mask": 1, "slots": [2,0,0,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 2, "stage": 2, "xor_mask": 2, "slots": [3,0,0,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 3, "stage": 3, "xor_mask": 1, "slots": [3,0,3,0], "pair_modes": ["CE_P0_MAX", "CE_P0_MAX"]},
+    {"idx": 4, "stage": 4, "xor_mask": 2, "slots": [3,2,0,1], "pair_modes": ["CE_P0_MAX", "SWAP"]}
+  ],
+  "notes": "Exact single-lane minimum SHFL=k+1=5 (SHFL=4 proven UNSAT by CaDiCaL)."
+}

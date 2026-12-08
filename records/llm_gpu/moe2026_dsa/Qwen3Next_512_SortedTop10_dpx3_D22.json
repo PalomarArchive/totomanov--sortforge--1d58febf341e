@@ -1,0 +1,30 @@
+{
+  "name": "Qwen3Next_512_SortedTop10_dpx3",
+  "family": "Qwen3-Next",
+  "model": "dpx3",
+  "N": 512,
+  "K": 10,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "Qwen3-Next (512 experts -> exact SortedTop-10 on wires 0..9, zero padding to Top-16)",
+  "depth": 22,
+  "sort3": 951,
+  "sort2": 759,
+  "dpx_insns": 5322,
+  "amd_cdna4_valu_insns": 4371,
+  "ce_equiv": 3612,
+  "baseline": "Bitonic(512) (D=45, 23040 insns) / Padded DPX SortedTop16(512) (D=27, I=6560)",
+  "baseline_depth": 45,
+  "baseline_cost": 23040,
+  "depth_speedup_vs_baseline": 2.045,
+  "lower_bound": "2.05x shallower than Bitonic(512); 5 full DPX-3 layers shallower & 37.5% less inter-warp merge traffic than padded Top-16!",
+  "notes": "16x SortedTop10(32) D=10 + 4x Merge4x10->Sorted10 D=6 + Merge4x10->Sorted10 D=6",
+  "verified": true,
+  "proof_type": "EXACT_COMPOSITIONAL_CADICAL_UNSAT (16x 2^32 + 5x 11^4)",
+  "proof_sec": 0.00550,
+  "proof_vars": 462,
+  "proof_clauses": 1570,
+  "hierarchical_verified_blocks": [
+    {"block": "16x SortedTop10(32) D=10", "proof": "Monolithic 2^32 UNSAT"},
+    {"block": "5x Merge4x10->SortedTop10 D=6", "proof": "Monolithic 11^4 UNSAT"}
+  ]
+}

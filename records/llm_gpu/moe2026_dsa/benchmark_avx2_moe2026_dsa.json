@@ -1,0 +1,26 @@
+{
+  "cpu": "Intel Core i3-12100 (AVX2 + FMA, single-threaded, 8-wide batched tokens)",
+  "audit_trials_per_workload": 50000,
+  "audit_total_mismatches": 0,
+  "results": [
+    {"workload": "Kimi-K2 (384->8)", "method": "MoE2026 Native 3x128 Top-8 (D19)", "ns_per_token_kv": 354.99, "mtok_per_sec_kv": 2.82, "ns_per_token_f32": 145.11},
+    {"workload": "Kimi-K2 (384->8)", "method": "MoE2026 Native 3x128 STop8 (D21)", "ns_per_token_kv": 357.20, "mtok_per_sec_kv": 2.80, "ns_per_token_f32": 148.10},
+    {"workload": "Kimi-K2 (384->8)", "method": "Padded Bitonic(512) (D45)", "ns_per_token_kv": 2040.21, "mtok_per_sec_kv": 0.49, "ns_per_token_f32": 960.77},
+    {"workload": "Kimi-K2 (384->8)", "method": "std::partial_sort", "ns_per_token_kv": 310.32, "mtok_per_sec_kv": 3.22, "ns_per_token_f32": 247.01},
+    {"workload": "Qwen3-Next (512->10)", "method": "MoE2026 Native Top-10 (D20)", "ns_per_token_kv": 578.51, "mtok_per_sec_kv": 1.73, "ns_per_token_f32": 231.40},
+    {"workload": "Qwen3-Next (512->10)", "method": "MoE2026 Native STop-10 (D22)", "ns_per_token_kv": 570.13, "mtok_per_sec_kv": 1.75, "ns_per_token_f32": 234.86},
+    {"workload": "Qwen3-Next (512->10)", "method": "Padded DPX Top-16(512) (D24)", "ns_per_token_kv": 674.20, "mtok_per_sec_kv": 1.48, "ns_per_token_f32": 272.21},
+    {"workload": "Qwen3-Next (512->10)", "method": "Padded Bitonic(512) (D45)", "ns_per_token_kv": 2018.89, "mtok_per_sec_kv": 0.50, "ns_per_token_f32": 1005.25},
+    {"workload": "Qwen3-Next (512->10)", "method": "std::partial_sort", "ns_per_token_kv": 387.46, "mtok_per_sec_kv": 2.58, "ns_per_token_f32": 365.68},
+    {"workload": "DSA (1024->64)", "method": "MoE2026 DSA Top-64 Raw (D31)", "ns_per_token_kv": 2588.05, "mtok_per_sec_kv": 0.39, "ns_per_token_f32": 1455.83},
+    {"workload": "DSA (1024->64)", "method": "MoE2026 DSA Top-64 + PageID(D46)", "ns_per_token_kv": 2606.79, "mtok_per_sec_kv": 0.38, "ns_per_token_f32": 1481.43},
+    {"workload": "DSA (1024->64)", "method": "Bitonic(1024) Raw (D55)", "ns_per_token_kv": 7070.67, "mtok_per_sec_kv": 0.14, "ns_per_token_f32": 2405.90},
+    {"workload": "DSA (1024->64)", "method": "std::partial_sort", "ns_per_token_kv": 1983.08, "mtok_per_sec_kv": 0.50, "ns_per_token_f32": 1963.79},
+    {"workload": "DSA (1024->64)", "method": "std::partial_sort + ID sort", "ns_per_token_kv": 2216.47, "mtok_per_sec_kv": 0.45, "ns_per_token_f32": 1966.52},
+    {"workload": "DSA (2048->64)", "method": "MoE2026 DSA Top-64 Raw (D36)", "ns_per_token_kv": 5278.83, "mtok_per_sec_kv": 0.19, "ns_per_token_f32": 3067.45},
+    {"workload": "DSA (2048->64)", "method": "MoE2026 DSA Top-64 + PageID(D51)", "ns_per_token_kv": 5287.25, "mtok_per_sec_kv": 0.19, "ns_per_token_f32": 3288.46},
+    {"workload": "DSA (2048->64)", "method": "Bitonic(2048) Raw (D66)", "ns_per_token_kv": 16536.12, "mtok_per_sec_kv": 0.06, "ns_per_token_f32": 8225.88},
+    {"workload": "DSA (2048->64)", "method": "std::partial_sort", "ns_per_token_kv": 2894.75, "mtok_per_sec_kv": 0.35, "ns_per_token_f32": 2648.89},
+    {"workload": "DSA (2048->64)", "method": "std::partial_sort + ID sort", "ns_per_token_kv": 3215.37, "mtok_per_sec_kv": 0.31, "ns_per_token_f32": 2676.70}
+  ]
+}

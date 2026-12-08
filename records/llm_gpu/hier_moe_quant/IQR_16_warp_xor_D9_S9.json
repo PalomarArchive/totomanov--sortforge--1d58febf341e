@@ -1,0 +1,31 @@
+{
+  "name": "IQR_16",
+  "family": "TieredQuant-Net",
+  "model": "warp_xor",
+  "N": 16,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "Simultaneous exact IQR (N=16): w[3]=4th-max (Q3) AND w[12]=13th-max (Q1)",
+  "depth": 9,
+  "shfl_calls": 9,
+  "total_ces": 72,
+  "baseline": "Bitonic(16)",
+  "baseline_depth": 10,
+  "baseline_cost": 10,
+  "lower_bound": "EXACT D=3 UNSAT (D >= 4)",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^16_UNSAT + EXHAUSTIVE_SWAR_2^16",
+  "proof_sec": 0.00383,
+  "proof_vars": 393,
+  "proof_clauses": 1130,
+  "xor_layers": [
+    {"mask": 1, "dir_mask": "0x000066a5"},
+    {"mask": 2, "dir_mask": "0x00003c96"},
+    {"mask": 1, "dir_mask": "0x0000a569"},
+    {"mask": 4, "dir_mask": "0x00000f0f"},
+    {"mask": 2, "dir_mask": "0x0000c333"},
+    {"mask": 1, "dir_mask": "0x00006a95"},
+    {"mask": 8, "dir_mask": "0x000003fc"},
+    {"mask": 2, "dir_mask": "0x0000333c"},
+    {"mask": 1, "dir_mask": "0x00005555"}
+  ]
+}

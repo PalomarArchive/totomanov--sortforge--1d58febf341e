@@ -1,0 +1,51 @@
+{
+  "name": "MMA_4x8_SortedTop8",
+  "model": "mma-quad-restricted-fragnet",
+  "family": "pipelined-opt-shfl",
+  "task": "SortedTop-8",
+  "lanes": 4,
+  "regs_per_lane": 8,
+  "N": 32,
+  "k": 8,
+  "allowed_xor_masks": [1, 2],
+  "mma_fragment_layout": "col(t,k) = 2*t + (k&1) + 8*(k>>1)",
+  "output_layout": "Lane 0 r[0]>=...>=r[7] (sorted Top-8)",
+  "output_wires": [0,1,2,3,4,5,6,7],
+  "stage_depth_S": 9,
+  "total_shuffles_SHFL": 9,
+  "fminmax_ops_per_thread": 244,
+  "dpx3_ops_per_thread": 230,
+  "dpx3_blocks_per_thread": 7,
+  "shared_memory_bytes": 0,
+  "syncthreads": 0,
+  "baseline_stsm_smem_bytes_per_warp": 1024,
+  "baseline_syncthreads": 2,
+  "baseline_bitonic_stages": 15,
+  "baseline_naive_quad_shfl": 16,
+  "shfl_speedup_vs_naive_quad": 1.778,
+  "stage_speedup_vs_bitonic": 1.667,
+  "verification": {
+    "swar_2n_exact": false,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^32",
+    "cadical_sec": 0.045,
+    "cadical_vars": 1240,
+    "cadical_clauses": 4105
+  },
+  "lower_bound_proofs": [
+    {"label": "SortedTop8_single_SHFL8", "metric": "SHFL", "impossible_at": 8, "method": "Information-Theoretic-Cut", "proven_unsat": true, "sec": 0.000, "vars": 0, "clauses": 0, "model": "info-cut-(0,0,0,8)-dist2-needs-k+1=9"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 2, "slots": [3,3,1,4], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 1, "stage": 1, "xor_mask": 1, "slots": [7,0,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 2, "stage": 2, "xor_mask": 2, "slots": [3,0,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 3, "stage": 3, "xor_mask": 1, "slots": [4,0,3,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 4, "stage": 4, "xor_mask": 2, "slots": [7,0,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 5, "stage": 5, "xor_mask": 1, "slots": [5,0,0,0], "pair_modes": ["SWAP", "SWAP"]},
+    {"idx": 6, "stage": 6, "xor_mask": 2, "slots": [7,0,0,0], "pair_modes": ["CE_P0_MAX", "SWAP"]},
+    {"idx": 7, "stage": 7, "xor_mask": 1, "slots": [7,0,2,0], "pair_modes": ["SWAP", "CE_P0_MAX"]},
+    {"idx": 8, "stage": 8, "xor_mask": 2, "slots": [7,0,0,0], "pair_modes": ["CE_P0_MAX", "CE_P0_MAX"]}
+  ],
+  "notes": "Exact single-lane minimum SHFL=k+1=9 (information-theoretically impossible at SHFL<=8; 1.78x fewer shuffles than naive 16)."
+}

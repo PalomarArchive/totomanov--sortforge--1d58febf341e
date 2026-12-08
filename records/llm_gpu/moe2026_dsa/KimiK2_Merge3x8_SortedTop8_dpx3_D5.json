@@ -1,0 +1,33 @@
+{
+  "name": "KimiK2_Merge3x8_SortedTop8_dpx3",
+  "family": "Kimi-K2",
+  "model": "dpx3",
+  "N": 24,
+  "K": 8,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "3x8 sorted-run 3-way merge -> exact SortedTop-8 on wires 0..7",
+  "depth": 5,
+  "sort3": 20,
+  "sort2": 3,
+  "dpx_insns": 86,
+  "amd_cdna4_valu_insns": 66,
+  "ce_equiv": 63,
+  "baseline": "2-stage TopKMerge(8,8) DPX-3 (D=6) / Merge3(9,9,9) (I=120)",
+  "baseline_depth": 6,
+  "baseline_cost": 80,
+  "depth_speedup_vs_baseline": 1.200,
+  "lower_bound": "D=2 fan-in impossible (3^2=9<24); D=3,4 UNSAT under antipodal L0; achieves D=5 (beats 2-stage D=6!)",
+  "notes": "Native 3-way DPX-3/v_med3_f32 sorted merge for Kimi-K2 384=3x128 routing",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_9^3_UNSAT",
+  "proof_sec": 0.00060,
+  "proof_vars": 100,
+  "proof_clauses": 338,
+  "layers": [
+    [[0, 15, 16], [1, 14, 17], [2, 13, 18], [3, 12, 19], [4, 11, 20], [5, 10, 21], [6, 9, 22], [7, 8, 23]],
+    [[1, 5], [0, 2, 7], [3, 6, 14], [15, 13, 12]],
+    [[14, 13], [0, 1, 2], [3, 5, 15], [4, 6, 7]],
+    [[0, 4, 5], [1, 3, 13], [2, 6, 12], [7, 15, 14]],
+    [[0, 1], [2, 3, 4], [5, 6, 7]]
+  ]
+}

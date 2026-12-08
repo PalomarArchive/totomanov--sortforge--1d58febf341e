@@ -1,0 +1,29 @@
+{
+  "name": "Qwen3_Merge2x10_Top10",
+  "family": "Qwen3-Next",
+  "model": "2ce",
+  "N": 20,
+  "K": 10,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "2x10 sorted-run merge -> exact unordered Top-10 on wires 0..9",
+  "depth": 1,
+  "sort3": 0,
+  "sort2": 10,
+  "dpx_insns": 20,
+  "amd_cdna4_valu_insns": 20,
+  "ce_equiv": 10,
+  "baseline": "Padded 2x16 -> Top-16 (D=1, 16 CEs)",
+  "baseline_depth": 1,
+  "baseline_cost": 32,
+  "depth_speedup_vs_baseline": 1.000,
+  "lower_bound": "EXACT OPTIMAL D*=1 (10 CEs = 37.5% less traffic than padded 2x16!)",
+  "notes": "Single antipodal layer max(A[i], B[9-i]); zero wasted wires",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_11^2_UNSAT",
+  "proof_sec": 0.00013,
+  "proof_vars": 43,
+  "proof_clauses": 83,
+  "layers": [
+    [[0, 19], [1, 18], [2, 17], [3, 16], [4, 15], [5, 14], [6, 13], [7, 12], [8, 11], [9, 10]]
+  ]
+}

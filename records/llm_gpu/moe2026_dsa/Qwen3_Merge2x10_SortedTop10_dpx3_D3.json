@@ -1,0 +1,31 @@
+{
+  "name": "Qwen3_Merge2x10_SortedTop10_dpx3",
+  "family": "Qwen3-Next",
+  "model": "dpx3",
+  "N": 20,
+  "K": 10,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "2x10 sorted-run merge -> exact SortedTop-10 on wires 0..9 (DPX-3 / CDNA4 v_med3_f32)",
+  "depth": 3,
+  "sort3": 9,
+  "sort2": 9,
+  "dpx_insns": 54,
+  "amd_cdna4_valu_insns": 45,
+  "ce_equiv": 36,
+  "baseline": "Padded 2x16 -> SortedTop-16 DPX-3 (D*=4, I=96)",
+  "baseline_depth": 4,
+  "baseline_cost": 96,
+  "depth_speedup_vs_baseline": 1.333,
+  "lower_bound": "EXACT OPTIMAL D*=3 PROVED (D=2 unconditional UNSAT in 4.3s; 2x10=20<=27 vs 2x16=32>27!)",
+  "notes": "Saves 1 full DPX-3 layer per merge level AND ~45% fewer instructions vs padded Top-16!",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_11^2_UNSAT",
+  "proof_sec": 0.00032,
+  "proof_vars": 77,
+  "proof_clauses": 221,
+  "layers": [
+    [[7, 18], [4, 12], [1, 15], [8, 17], [5, 11], [2, 14], [0, 9, 16], [6, 10, 19], [3, 13]],
+    [[1, 4], [7, 12, 15], [2, 5], [8, 11, 14], [0, 3, 6], [9, 10, 13]],
+    [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+  ]
+}

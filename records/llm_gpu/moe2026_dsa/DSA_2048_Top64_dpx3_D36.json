@@ -1,0 +1,31 @@
+{
+  "name": "DSA_2048_Top64_dpx3",
+  "family": "DeepSeek-V3.2-DSA",
+  "model": "dpx3",
+  "N": 2048,
+  "K": 64,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "DeepSeek-V3.2 DSA Lightning Indexer 2048 -> Top-64 KV-page selection (+ D=15 Sort64 page-ID pass = D=51 total)",
+  "depth": 36,
+  "sort3": 8052,
+  "sort2": 7324,
+  "dpx_insns": 46856,
+  "amd_cdna4_valu_insns": 38804,
+  "ce_equiv": 31480,
+  "baseline": "Bitonic(2048) (D=66 raw / D=87 with page-ID sort, 135168 insns)",
+  "baseline_depth": 66,
+  "baseline_cost": 135168,
+  "depth_speedup_vs_baseline": 1.833,
+  "lower_bound": "1.83x shallower raw (36 vs 66) & 1.71x shallower with FlashMLA page-ID sort (51 vs 87); 8-warp GPU (256/warp) uses only 4 KB SMEM & 3 barriers vs 16 KB Bitonic / 32 KB CUB",
+  "notes": "32x Sort64(D=15) + 4 levels Merge2x64->S64(D=5 OPT) + 1 level Merge2x64->T64(D=1 OPT)",
+  "verified": true,
+  "proof_type": "EXACT_COMPOSITIONAL_CADICAL_UNSAT (Sort64 [2^32+33^2] + Merge2x64_S64 [65^2] + Merge2x64_T64 [65^2])",
+  "proof_sec": 0.04910,
+  "proof_vars": 1571,
+  "proof_clauses": 4778,
+  "hierarchical_verified_blocks": [
+    {"block": "32x Sort(64) D=15", "proof": "Compositional 2^32 + 33^2 UNSAT"},
+    {"block": "30x Merge2x64->SortedTop64 D=5 (OPT!)", "proof": "Monolithic 65^2 UNSAT"},
+    {"block": "1x Merge2x64->Top64 D=1 (OPT!)", "proof": "Monolithic 65^2 UNSAT"}
+  ]
+}
