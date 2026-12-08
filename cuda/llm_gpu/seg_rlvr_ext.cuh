@@ -2303,41 +2303,38 @@ SEG_RLVR_HD void grpo_winsor_64_k4_dpx3(const float in[64], float& out_max, floa
 // 4. Pure-Float32 Warp32 Pure-XOR Select_3/4/6/7/8(32) (fminf/fmaxf, ZERO bitcast!)
 // ============================================================================
 
-// Native-float32 Warp32 Pure-XOR Select_3(32): 11 shfl.sync.bfly stages, out_lane=16, ZERO float<->int32 bitcast!
+namespace detail {
+
 #if !defined(SORTFORGE_SEG_RLVR_HOST_SIM)
-SEG_RLVR_HD bool warp32_select_3_pure_float_fork_mask(
-    float score, int lane, float* out_threshold = nullptr, uint32_t* out_mask = nullptr)
+template <int K, int STAGES, int OUT_LANE>
+SEG_RLVR_HD bool warp32_pure_float_impl(
+    float score, int lane, const int (&masks)[STAGES], const uint32_t (&dirs)[STAGES],
+    float* out_threshold, uint32_t* out_mask)
 {
     float v = (score == 0.0f) ? 0.0f : score;
     const float v_orig = v;
-    static constexpr int kMasks[11] = {1, 2, 4, 8, 16, 7, 8, 6, 11, 4, 13};
-    static constexpr uint32_t kDirs[11] = {0x5555aaaau, 0x3333ccccu, 0x0f0ff0f0u, 0x00ffff00u, 0xffff0000u, 0x96960f0fu, 0x4ab500ffu, 0x991b0f0fu, 0xd24b00ffu, 0x3c690f0fu, 0x00ff00ffu};
 #if defined(__CUDACC__) || defined(__HIPCC__)
     #pragma unroll
 #endif
-    for (int s = 0; s < 11; ++s) {
+    for (int s = 0; s < STAGES; ++s) {
 #if defined(__HIP_PLATFORM_AMD__)
-        float pv = __shfl_xor(v, kMasks[s], 32);
+        float pv = __shfl_xor(v, masks[s], 32);
 #else
-        float pv = __shfl_xor_sync(0xFFFFFFFFu, v, kMasks[s]);
+        float pv = __shfl_xor_sync(0xFFFFFFFFu, v, masks[s]);
 #endif
-        bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-        v = keep_max ? fmaxf(v, pv) : fminf(v, pv);
+        v = (((dirs[s] >> lane) & 1u) != 0u) ? fmaxf(v, pv) : fminf(v, pv);
     }
 #if defined(__HIP_PLATFORM_AMD__)
-    float t_k = __shfl(v, 16, 32);
-#else
-    float t_k = __shfl_sync(0xFFFFFFFFu, v, 16);
-#endif
-    if (out_threshold) *out_threshold = t_k;
-#if defined(__HIP_PLATFORM_AMD__)
+    float t_k = __shfl(v, OUT_LANE, 32);
     uint32_t gt_mask = static_cast<uint32_t>(__ballot(v_orig > t_k));
     uint32_t eq_mask = static_cast<uint32_t>(__ballot(v_orig == t_k));
 #else
+    float t_k = __shfl_sync(0xFFFFFFFFu, v, OUT_LANE);
     uint32_t gt_mask = __ballot_sync(0xFFFFFFFFu, v_orig > t_k);
     uint32_t eq_mask = __ballot_sync(0xFFFFFFFFu, v_orig == t_k);
 #endif
-    int rem = 3 - __popc(gt_mask);
+    if (out_threshold) *out_threshold = t_k;
+    int rem = K - __popc(gt_mask);
     uint32_t below = (1u << lane) - 1u;
     bool keep = (v_orig > t_k) || ((v_orig == t_k) && (__popc(eq_mask & below) < rem));
     if (out_mask) {
@@ -2351,352 +2348,81 @@ SEG_RLVR_HD bool warp32_select_3_pure_float_fork_mask(
 }
 #endif
 
-inline uint32_t host_sim_warp32_select_3_pure_float(const float scores[32], float* out_threshold = nullptr) {
-    float v[32], orig[32];
-    for (int i = 0; i < 32; ++i) v[i] = orig[i] = (scores[i] == 0.0f) ? 0.0f : scores[i];
-    static constexpr int kMasks[11] = {1, 2, 4, 8, 16, 7, 8, 6, 11, 4, 13};
-    static constexpr uint32_t kDirs[11] = {0x5555aaaau, 0x3333ccccu, 0x0f0ff0f0u, 0x00ffff00u, 0xffff0000u, 0x96960f0fu, 0x4ab500ffu, 0x991b0f0fu, 0xd24b00ffu, 0x3c690f0fu, 0x00ff00ffu};
-    for (int s = 0; s < 11; ++s) {
-        float nxt[32];
-        for (int lane = 0; lane < 32; ++lane) {
-            float pv = v[lane ^ kMasks[s]];
-            bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-            nxt[lane] = keep_max ? fmaxf(v[lane], pv) : fminf(v[lane], pv);
-        }
-        for (int lane = 0; lane < 32; ++lane) v[lane] = nxt[lane];
-    }
-    float t_k = v[16];
-    if (out_threshold) *out_threshold = t_k;
-    uint32_t gt_mask = 0u, eq_mask = 0u;
-    for (int lane = 0; lane < 32; ++lane) {
-        if (orig[lane] > t_k) gt_mask |= (1u << lane);
-        if (orig[lane] == t_k) eq_mask |= (1u << lane);
-    }
-    int rem = 3 - __builtin_popcount(gt_mask);
-    uint32_t keep_mask = 0u;
-    for (int lane = 0; lane < 32; ++lane) {
-        uint32_t below = (1u << lane) - 1u;
-        bool keep = (orig[lane] > t_k) || ((orig[lane] == t_k) && (__builtin_popcount(eq_mask & below) < rem));
-        if (keep) keep_mask |= (1u << lane);
-    }
-    return keep_mask;
-}
-
-// Native-float32 Warp32 Pure-XOR Select_4(32): 12 shfl.sync.bfly stages, out_lane=3, ZERO float<->int32 bitcast!
-#if !defined(SORTFORGE_SEG_RLVR_HOST_SIM)
-SEG_RLVR_HD bool warp32_select_4_pure_float_fork_mask(
-    float score, int lane, float* out_threshold = nullptr, uint32_t* out_mask = nullptr)
+template <int K, int STAGES, int OUT_LANE>
+inline uint32_t host_sim_warp32_pure_float_impl(
+    const float scores[32], const int (&masks)[STAGES], const uint32_t (&dirs)[STAGES],
+    float* out_threshold)
 {
-    float v = (score == 0.0f) ? 0.0f : score;
-    const float v_orig = v;
-    static constexpr int kMasks[12] = {1, 2, 1, 4, 2, 1, 8, 2, 1, 16, 2, 1};
-    static constexpr uint32_t kDirs[12] = {0x69696969u, 0xc3c3c3c3u, 0xa5a5a5a5u, 0x0f0f0f0fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x33333333u, 0x55555555u};
-#if defined(__CUDACC__) || defined(__HIPCC__)
-    #pragma unroll
-#endif
-    for (int s = 0; s < 12; ++s) {
-#if defined(__HIP_PLATFORM_AMD__)
-        float pv = __shfl_xor(v, kMasks[s], 32);
-#else
-        float pv = __shfl_xor_sync(0xFFFFFFFFu, v, kMasks[s]);
-#endif
-        bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-        v = keep_max ? fmaxf(v, pv) : fminf(v, pv);
-    }
-#if defined(__HIP_PLATFORM_AMD__)
-    float t_k = __shfl(v, 3, 32);
-#else
-    float t_k = __shfl_sync(0xFFFFFFFFu, v, 3);
-#endif
-    if (out_threshold) *out_threshold = t_k;
-#if defined(__HIP_PLATFORM_AMD__)
-    uint32_t gt_mask = static_cast<uint32_t>(__ballot(v_orig > t_k));
-    uint32_t eq_mask = static_cast<uint32_t>(__ballot(v_orig == t_k));
-#else
-    uint32_t gt_mask = __ballot_sync(0xFFFFFFFFu, v_orig > t_k);
-    uint32_t eq_mask = __ballot_sync(0xFFFFFFFFu, v_orig == t_k);
-#endif
-    int rem = 4 - __popc(gt_mask);
-    uint32_t below = (1u << lane) - 1u;
-    bool keep = (v_orig > t_k) || ((v_orig == t_k) && (__popc(eq_mask & below) < rem));
-    if (out_mask) {
-#if defined(__HIP_PLATFORM_AMD__)
-        *out_mask = static_cast<uint32_t>(__ballot(keep));
-#else
-        *out_mask = __ballot_sync(0xFFFFFFFFu, keep);
-#endif
-    }
-    return keep;
-}
-#endif
-
-inline uint32_t host_sim_warp32_select_4_pure_float(const float scores[32], float* out_threshold = nullptr) {
     float v[32], orig[32];
     for (int i = 0; i < 32; ++i) v[i] = orig[i] = (scores[i] == 0.0f) ? 0.0f : scores[i];
-    static constexpr int kMasks[12] = {1, 2, 1, 4, 2, 1, 8, 2, 1, 16, 2, 1};
-    static constexpr uint32_t kDirs[12] = {0x69696969u, 0xc3c3c3c3u, 0xa5a5a5a5u, 0x0f0f0f0fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x33333333u, 0x55555555u};
-    for (int s = 0; s < 12; ++s) {
+    for (int s = 0; s < STAGES; ++s) {
         float nxt[32];
         for (int lane = 0; lane < 32; ++lane) {
-            float pv = v[lane ^ kMasks[s]];
-            bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-            nxt[lane] = keep_max ? fmaxf(v[lane], pv) : fminf(v[lane], pv);
+            float pv = v[lane ^ masks[s]];
+            nxt[lane] = (((dirs[s] >> lane) & 1u) != 0u) ? fmaxf(v[lane], pv) : fminf(v[lane], pv);
         }
         for (int lane = 0; lane < 32; ++lane) v[lane] = nxt[lane];
     }
-    float t_k = v[3];
+    float t_k = v[OUT_LANE];
     if (out_threshold) *out_threshold = t_k;
-    uint32_t gt_mask = 0u, eq_mask = 0u;
+    uint32_t gt_mask = 0u, eq_mask = 0u, keep_mask = 0u;
     for (int lane = 0; lane < 32; ++lane) {
         if (orig[lane] > t_k) gt_mask |= (1u << lane);
         if (orig[lane] == t_k) eq_mask |= (1u << lane);
     }
-    int rem = 4 - __builtin_popcount(gt_mask);
-    uint32_t keep_mask = 0u;
+    int rem = K - __builtin_popcount(gt_mask);
     for (int lane = 0; lane < 32; ++lane) {
         uint32_t below = (1u << lane) - 1u;
-        bool keep = (orig[lane] > t_k) || ((orig[lane] == t_k) && (__builtin_popcount(eq_mask & below) < rem));
-        if (keep) keep_mask |= (1u << lane);
+        if ((orig[lane] > t_k) || ((orig[lane] == t_k) && (__builtin_popcount(eq_mask & below) < rem)))
+            keep_mask |= (1u << lane);
     }
     return keep_mask;
 }
 
-// Native-float32 Warp32 Pure-XOR Select_6(32): 13 shfl.sync.bfly stages, out_lane=16, ZERO float<->int32 bitcast!
+} // namespace detail
+
 #if !defined(SORTFORGE_SEG_RLVR_HOST_SIM)
-SEG_RLVR_HD bool warp32_select_6_pure_float_fork_mask(
-    float score, int lane, float* out_threshold = nullptr, uint32_t* out_mask = nullptr)
-{
-    float v = (score == 0.0f) ? 0.0f : score;
-    const float v_orig = v;
-    static constexpr int kMasks[13] = {1, 2, 4, 8, 16, 7, 8, 1, 2, 4, 8, 2, 1};
-    static constexpr uint32_t kDirs[13] = {0x5555aaaau, 0x3333ccccu, 0x0f0ff0f0u, 0x00ffff00u, 0xffff0000u, 0x8e8e0f0fu, 0x827d00ffu, 0x65595555u, 0x3c393333u, 0x1e1e0f0fu, 0x0df200ffu, 0x33333333u, 0xaaa95555u};
-#if defined(__CUDACC__) || defined(__HIPCC__)
-    #pragma unroll
-#endif
-    for (int s = 0; s < 13; ++s) {
-#if defined(__HIP_PLATFORM_AMD__)
-        float pv = __shfl_xor(v, kMasks[s], 32);
-#else
-        float pv = __shfl_xor_sync(0xFFFFFFFFu, v, kMasks[s]);
-#endif
-        bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-        v = keep_max ? fmaxf(v, pv) : fminf(v, pv);
+#define SF_DEFINE_WARP32_PURE_FLOAT(K, STAGES, OUT_LANE, MASKS_INIT, DIRS_INIT) \
+    SEG_RLVR_HD bool warp32_select_##K##_pure_float_fork_mask( \
+        float score, int lane, float* out_threshold = nullptr, uint32_t* out_mask = nullptr) { \
+        static constexpr int kMasks[STAGES] = MASKS_INIT; \
+        static constexpr uint32_t kDirs[STAGES] = DIRS_INIT; \
+        return detail::warp32_pure_float_impl<K, STAGES, OUT_LANE>(score, lane, kMasks, kDirs, out_threshold, out_mask); \
+    } \
+    inline uint32_t host_sim_warp32_select_##K##_pure_float(const float scores[32], float* out_threshold = nullptr) { \
+        static constexpr int kMasks[STAGES] = MASKS_INIT; \
+        static constexpr uint32_t kDirs[STAGES] = DIRS_INIT; \
+        return detail::host_sim_warp32_pure_float_impl<K, STAGES, OUT_LANE>(scores, kMasks, kDirs, out_threshold); \
     }
-#if defined(__HIP_PLATFORM_AMD__)
-    float t_k = __shfl(v, 16, 32);
 #else
-    float t_k = __shfl_sync(0xFFFFFFFFu, v, 16);
-#endif
-    if (out_threshold) *out_threshold = t_k;
-#if defined(__HIP_PLATFORM_AMD__)
-    uint32_t gt_mask = static_cast<uint32_t>(__ballot(v_orig > t_k));
-    uint32_t eq_mask = static_cast<uint32_t>(__ballot(v_orig == t_k));
-#else
-    uint32_t gt_mask = __ballot_sync(0xFFFFFFFFu, v_orig > t_k);
-    uint32_t eq_mask = __ballot_sync(0xFFFFFFFFu, v_orig == t_k);
-#endif
-    int rem = 6 - __popc(gt_mask);
-    uint32_t below = (1u << lane) - 1u;
-    bool keep = (v_orig > t_k) || ((v_orig == t_k) && (__popc(eq_mask & below) < rem));
-    if (out_mask) {
-#if defined(__HIP_PLATFORM_AMD__)
-        *out_mask = static_cast<uint32_t>(__ballot(keep));
-#else
-        *out_mask = __ballot_sync(0xFFFFFFFFu, keep);
-#endif
+#define SF_DEFINE_WARP32_PURE_FLOAT(K, STAGES, OUT_LANE, MASKS_INIT, DIRS_INIT) \
+    inline uint32_t host_sim_warp32_select_##K##_pure_float(const float scores[32], float* out_threshold = nullptr) { \
+        static constexpr int kMasks[STAGES] = MASKS_INIT; \
+        static constexpr uint32_t kDirs[STAGES] = DIRS_INIT; \
+        return detail::host_sim_warp32_pure_float_impl<K, STAGES, OUT_LANE>(scores, kMasks, kDirs, out_threshold); \
     }
-    return keep;
-}
 #endif
 
-inline uint32_t host_sim_warp32_select_6_pure_float(const float scores[32], float* out_threshold = nullptr) {
-    float v[32], orig[32];
-    for (int i = 0; i < 32; ++i) v[i] = orig[i] = (scores[i] == 0.0f) ? 0.0f : scores[i];
-    static constexpr int kMasks[13] = {1, 2, 4, 8, 16, 7, 8, 1, 2, 4, 8, 2, 1};
-    static constexpr uint32_t kDirs[13] = {0x5555aaaau, 0x3333ccccu, 0x0f0ff0f0u, 0x00ffff00u, 0xffff0000u, 0x8e8e0f0fu, 0x827d00ffu, 0x65595555u, 0x3c393333u, 0x1e1e0f0fu, 0x0df200ffu, 0x33333333u, 0xaaa95555u};
-    for (int s = 0; s < 13; ++s) {
-        float nxt[32];
-        for (int lane = 0; lane < 32; ++lane) {
-            float pv = v[lane ^ kMasks[s]];
-            bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-            nxt[lane] = keep_max ? fmaxf(v[lane], pv) : fminf(v[lane], pv);
-        }
-        for (int lane = 0; lane < 32; ++lane) v[lane] = nxt[lane];
-    }
-    float t_k = v[16];
-    if (out_threshold) *out_threshold = t_k;
-    uint32_t gt_mask = 0u, eq_mask = 0u;
-    for (int lane = 0; lane < 32; ++lane) {
-        if (orig[lane] > t_k) gt_mask |= (1u << lane);
-        if (orig[lane] == t_k) eq_mask |= (1u << lane);
-    }
-    int rem = 6 - __builtin_popcount(gt_mask);
-    uint32_t keep_mask = 0u;
-    for (int lane = 0; lane < 32; ++lane) {
-        uint32_t below = (1u << lane) - 1u;
-        bool keep = (orig[lane] > t_k) || ((orig[lane] == t_k) && (__builtin_popcount(eq_mask & below) < rem));
-        if (keep) keep_mask |= (1u << lane);
-    }
-    return keep_mask;
-}
-
-// Native-float32 Warp32 Pure-XOR Select_7(32): 14 shfl.sync.bfly stages, out_lane=6, ZERO float<->int32 bitcast!
-#if !defined(SORTFORGE_SEG_RLVR_HOST_SIM)
-SEG_RLVR_HD bool warp32_select_7_pure_float_fork_mask(
-    float score, int lane, float* out_threshold = nullptr, uint32_t* out_mask = nullptr)
-{
-    float v = (score == 0.0f) ? 0.0f : score;
-    const float v_orig = v;
-    static constexpr int kMasks[14] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 4, 2, 1};
-    static constexpr uint32_t kDirs[14] = {0x66996699u, 0x3cc33cc3u, 0x5aa55aa5u, 0xf00ff00fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xf0f00f0fu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x0f0f0f0fu, 0x33333333u, 0x55555555u};
-#if defined(__CUDACC__) || defined(__HIPCC__)
-    #pragma unroll
-#endif
-    for (int s = 0; s < 14; ++s) {
-#if defined(__HIP_PLATFORM_AMD__)
-        float pv = __shfl_xor(v, kMasks[s], 32);
-#else
-        float pv = __shfl_xor_sync(0xFFFFFFFFu, v, kMasks[s]);
-#endif
-        bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-        v = keep_max ? fmaxf(v, pv) : fminf(v, pv);
-    }
-#if defined(__HIP_PLATFORM_AMD__)
-    float t_k = __shfl(v, 6, 32);
-#else
-    float t_k = __shfl_sync(0xFFFFFFFFu, v, 6);
-#endif
-    if (out_threshold) *out_threshold = t_k;
-#if defined(__HIP_PLATFORM_AMD__)
-    uint32_t gt_mask = static_cast<uint32_t>(__ballot(v_orig > t_k));
-    uint32_t eq_mask = static_cast<uint32_t>(__ballot(v_orig == t_k));
-#else
-    uint32_t gt_mask = __ballot_sync(0xFFFFFFFFu, v_orig > t_k);
-    uint32_t eq_mask = __ballot_sync(0xFFFFFFFFu, v_orig == t_k);
-#endif
-    int rem = 7 - __popc(gt_mask);
-    uint32_t below = (1u << lane) - 1u;
-    bool keep = (v_orig > t_k) || ((v_orig == t_k) && (__popc(eq_mask & below) < rem));
-    if (out_mask) {
-#if defined(__HIP_PLATFORM_AMD__)
-        *out_mask = static_cast<uint32_t>(__ballot(keep));
-#else
-        *out_mask = __ballot_sync(0xFFFFFFFFu, keep);
-#endif
-    }
-    return keep;
-}
-#endif
-
-inline uint32_t host_sim_warp32_select_7_pure_float(const float scores[32], float* out_threshold = nullptr) {
-    float v[32], orig[32];
-    for (int i = 0; i < 32; ++i) v[i] = orig[i] = (scores[i] == 0.0f) ? 0.0f : scores[i];
-    static constexpr int kMasks[14] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 4, 2, 1};
-    static constexpr uint32_t kDirs[14] = {0x66996699u, 0x3cc33cc3u, 0x5aa55aa5u, 0xf00ff00fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xf0f00f0fu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x0f0f0f0fu, 0x33333333u, 0x55555555u};
-    for (int s = 0; s < 14; ++s) {
-        float nxt[32];
-        for (int lane = 0; lane < 32; ++lane) {
-            float pv = v[lane ^ kMasks[s]];
-            bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-            nxt[lane] = keep_max ? fmaxf(v[lane], pv) : fminf(v[lane], pv);
-        }
-        for (int lane = 0; lane < 32; ++lane) v[lane] = nxt[lane];
-    }
-    float t_k = v[6];
-    if (out_threshold) *out_threshold = t_k;
-    uint32_t gt_mask = 0u, eq_mask = 0u;
-    for (int lane = 0; lane < 32; ++lane) {
-        if (orig[lane] > t_k) gt_mask |= (1u << lane);
-        if (orig[lane] == t_k) eq_mask |= (1u << lane);
-    }
-    int rem = 7 - __builtin_popcount(gt_mask);
-    uint32_t keep_mask = 0u;
-    for (int lane = 0; lane < 32; ++lane) {
-        uint32_t below = (1u << lane) - 1u;
-        bool keep = (orig[lane] > t_k) || ((orig[lane] == t_k) && (__builtin_popcount(eq_mask & below) < rem));
-        if (keep) keep_mask |= (1u << lane);
-    }
-    return keep_mask;
-}
-
-// Native-float32 Warp32 Pure-XOR Select_8(32): 14 shfl.sync.bfly stages, out_lane=7, ZERO float<->int32 bitcast!
-#if !defined(SORTFORGE_SEG_RLVR_HOST_SIM)
-SEG_RLVR_HD bool warp32_select_8_pure_float_fork_mask(
-    float score, int lane, float* out_threshold = nullptr, uint32_t* out_mask = nullptr)
-{
-    float v = (score == 0.0f) ? 0.0f : score;
-    const float v_orig = v;
-    static constexpr int kMasks[14] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 4, 2, 1};
-    static constexpr uint32_t kDirs[14] = {0x66996699u, 0x3cc33cc3u, 0x5aa55aa5u, 0xf00ff00fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xf0f00f0fu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x0f0f0f0fu, 0x33333333u, 0x55555555u};
-#if defined(__CUDACC__) || defined(__HIPCC__)
-    #pragma unroll
-#endif
-    for (int s = 0; s < 14; ++s) {
-#if defined(__HIP_PLATFORM_AMD__)
-        float pv = __shfl_xor(v, kMasks[s], 32);
-#else
-        float pv = __shfl_xor_sync(0xFFFFFFFFu, v, kMasks[s]);
-#endif
-        bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-        v = keep_max ? fmaxf(v, pv) : fminf(v, pv);
-    }
-#if defined(__HIP_PLATFORM_AMD__)
-    float t_k = __shfl(v, 7, 32);
-#else
-    float t_k = __shfl_sync(0xFFFFFFFFu, v, 7);
-#endif
-    if (out_threshold) *out_threshold = t_k;
-#if defined(__HIP_PLATFORM_AMD__)
-    uint32_t gt_mask = static_cast<uint32_t>(__ballot(v_orig > t_k));
-    uint32_t eq_mask = static_cast<uint32_t>(__ballot(v_orig == t_k));
-#else
-    uint32_t gt_mask = __ballot_sync(0xFFFFFFFFu, v_orig > t_k);
-    uint32_t eq_mask = __ballot_sync(0xFFFFFFFFu, v_orig == t_k);
-#endif
-    int rem = 8 - __popc(gt_mask);
-    uint32_t below = (1u << lane) - 1u;
-    bool keep = (v_orig > t_k) || ((v_orig == t_k) && (__popc(eq_mask & below) < rem));
-    if (out_mask) {
-#if defined(__HIP_PLATFORM_AMD__)
-        *out_mask = static_cast<uint32_t>(__ballot(keep));
-#else
-        *out_mask = __ballot_sync(0xFFFFFFFFu, keep);
-#endif
-    }
-    return keep;
-}
-#endif
-
-inline uint32_t host_sim_warp32_select_8_pure_float(const float scores[32], float* out_threshold = nullptr) {
-    float v[32], orig[32];
-    for (int i = 0; i < 32; ++i) v[i] = orig[i] = (scores[i] == 0.0f) ? 0.0f : scores[i];
-    static constexpr int kMasks[14] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 4, 2, 1};
-    static constexpr uint32_t kDirs[14] = {0x66996699u, 0x3cc33cc3u, 0x5aa55aa5u, 0xf00ff00fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xf0f00f0fu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x0f0f0f0fu, 0x33333333u, 0x55555555u};
-    for (int s = 0; s < 14; ++s) {
-        float nxt[32];
-        for (int lane = 0; lane < 32; ++lane) {
-            float pv = v[lane ^ kMasks[s]];
-            bool keep_max = ((kDirs[s] >> lane) & 1u) != 0u;
-            nxt[lane] = keep_max ? fmaxf(v[lane], pv) : fminf(v[lane], pv);
-        }
-        for (int lane = 0; lane < 32; ++lane) v[lane] = nxt[lane];
-    }
-    float t_k = v[7];
-    if (out_threshold) *out_threshold = t_k;
-    uint32_t gt_mask = 0u, eq_mask = 0u;
-    for (int lane = 0; lane < 32; ++lane) {
-        if (orig[lane] > t_k) gt_mask |= (1u << lane);
-        if (orig[lane] == t_k) eq_mask |= (1u << lane);
-    }
-    int rem = 8 - __builtin_popcount(gt_mask);
-    uint32_t keep_mask = 0u;
-    for (int lane = 0; lane < 32; ++lane) {
-        uint32_t below = (1u << lane) - 1u;
-        bool keep = (orig[lane] > t_k) || ((orig[lane] == t_k) && (__builtin_popcount(eq_mask & below) < rem));
-        if (keep) keep_mask |= (1u << lane);
-    }
-    return keep_mask;
-}
+#define SF_LIST(...) { __VA_ARGS__ }
+// Select_3(32): 11 shfls, out_lane=16; Select_4(32): 12 shfls, out_lane=3;
+// Select_6(32): 13 shfls, out_lane=16 (breaks 14-shfl ceiling!); Select_7/8(32): 14 shfls.
+SF_DEFINE_WARP32_PURE_FLOAT(3, 11, 16,
+    SF_LIST(1, 2, 4, 8, 16, 7, 8, 6, 11, 4, 13),
+    SF_LIST(0x5555aaaau, 0x3333ccccu, 0x0f0ff0f0u, 0x00ffff00u, 0xffff0000u, 0x96960f0fu, 0x4ab500ffu, 0x991b0f0fu, 0xd24b00ffu, 0x3c690f0fu, 0x00ff00ffu))
+SF_DEFINE_WARP32_PURE_FLOAT(4, 12, 3,
+    SF_LIST(1, 2, 1, 4, 2, 1, 8, 2, 1, 16, 2, 1),
+    SF_LIST(0x69696969u, 0xc3c3c3c3u, 0xa5a5a5a5u, 0x0f0f0f0fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x33333333u, 0x55555555u))
+SF_DEFINE_WARP32_PURE_FLOAT(6, 13, 16,
+    SF_LIST(1, 2, 4, 8, 16, 7, 8, 1, 2, 4, 8, 2, 1),
+    SF_LIST(0x5555aaaau, 0x3333ccccu, 0x0f0ff0f0u, 0x00ffff00u, 0xffff0000u, 0x8e8e0f0fu, 0x827d00ffu, 0x65595555u, 0x3c393333u, 0x1e1e0f0fu, 0x0df200ffu, 0x33333333u, 0xaaa95555u))
+SF_DEFINE_WARP32_PURE_FLOAT(7, 14, 6,
+    SF_LIST(1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 4, 2, 1),
+    SF_LIST(0x66996699u, 0x3cc33cc3u, 0x5aa55aa5u, 0xf00ff00fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xf0f00f0fu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x0f0f0f0fu, 0x33333333u, 0x55555555u))
+SF_DEFINE_WARP32_PURE_FLOAT(8, 14, 7,
+    SF_LIST(1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 4, 2, 1),
+    SF_LIST(0x66996699u, 0x3cc33cc3u, 0x5aa55aa5u, 0xf00ff00fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xf0f00f0fu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x0f0f0f0fu, 0x33333333u, 0x55555555u))
+#undef SF_LIST
+#undef SF_DEFINE_WARP32_PURE_FLOAT
 
 } // namespace seg_rlvr_ext
 } // namespace sortforge

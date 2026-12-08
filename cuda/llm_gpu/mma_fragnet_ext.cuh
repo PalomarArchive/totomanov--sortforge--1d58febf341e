@@ -1426,112 +1426,40 @@ template <typename T>
 __device__ __forceinline__ void MFMA_16x2_Top4(T (&r)[2], int lane_id) {
     const int t = lane_id & 15;
     local_sort2_desc(r);
-    {
-        static constexpr int sl_0[16] = {0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0};
-        static constexpr int md_0[8] = {0,0,0,0,0,0,0,0};
-        mfma_step_device<T, 2, 2>(r, t, sl_0, md_0);
-    }
+    { static constexpr int sl[16] = {0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0}, md[8] = {0,0,0,0,0,0,0,0}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_1[16] = {1,0,0,1,1,0,0,1,1,0,0,1,1,0,0,1};
-        static constexpr int md_1[8] = {1,0,0,2,1,0,0,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_1, md_1);
-    }
+    { static constexpr int sl[16] = {1,0,0,1,1,0,0,1,1,0,0,1,1,0,0,1}, md[8] = {1,0,0,2,1,0,0,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_2[16] = {1,0,1,1,1,1,0,1,1,0,1,1,1,1,0,1};
-        static constexpr int md_2[8] = {2,0,0,1,2,0,0,1};
-        mfma_step_device<T, 2, 1>(r, t, sl_2, md_2);
-    }
+    { static constexpr int sl[16] = {1,0,1,1,1,1,0,1,1,0,1,1,1,1,0,1}, md[8] = {2,0,0,1,2,0,0,1}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_3[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_3[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_4[16] = {0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0};
-        static constexpr int md_4[8] = {1,0,0,2,1,0,0,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_4, md_4);
-    }
+    { static constexpr int sl[16] = {0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0}, md[8] = {1,0,0,2,1,0,0,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_5[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_5[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 4>(r, t, sl_5, md_5);
-    }
-    {
-        static constexpr int sl_6[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_6[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_7[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_7, md_7);
-    }
-    {
-        static constexpr int sl_8[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_8[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 8>(r, t, sl_8, md_8);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 8>(r, t, sl, md); }
 }
 MMA_EXT_DEF_F32_DPX(MFMA_16x2_Top4, 2)
 #else
 template <typename T>
 inline void sim_MFMA_16x2_Top4(LaneState<T, 16, 2>& s) {
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_0[16] = {0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0};
-        static constexpr int md_0[8] = {0,0,0,0,0,0,0,0};
-        mfma_step_sim<T, 2, 2>(s, sl_0, md_0);
-    }
+    { static constexpr int sl[16] = {0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0}, md[8] = {0,0,0,0,0,0,0,0}; mfma_step_sim<T, 2, 2>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_1[16] = {1,0,0,1,1,0,0,1,1,0,0,1,1,0,0,1};
-        static constexpr int md_1[8] = {1,0,0,2,1,0,0,2};
-        mfma_step_sim<T, 2, 1>(s, sl_1, md_1);
-    }
+    { static constexpr int sl[16] = {1,0,0,1,1,0,0,1,1,0,0,1,1,0,0,1}, md[8] = {1,0,0,2,1,0,0,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_2[16] = {1,0,1,1,1,1,0,1,1,0,1,1,1,1,0,1};
-        static constexpr int md_2[8] = {2,0,0,1,2,0,0,1};
-        mfma_step_sim<T, 2, 1>(s, sl_2, md_2);
-    }
+    { static constexpr int sl[16] = {1,0,1,1,1,1,0,1,1,0,1,1,1,1,0,1}, md[8] = {2,0,0,1,2,0,0,1}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_3[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_3[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_4[16] = {0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0};
-        static constexpr int md_4[8] = {1,0,0,2,1,0,0,2};
-        mfma_step_sim<T, 2, 1>(s, sl_4, md_4);
-    }
+    { static constexpr int sl[16] = {0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0}, md[8] = {1,0,0,2,1,0,0,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_5[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_5[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 4>(s, sl_5, md_5);
-    }
-    {
-        static constexpr int sl_6[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_6[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_7[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 1>(s, sl_7, md_7);
-    }
-    {
-        static constexpr int sl_8[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_8[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 8>(s, sl_8, md_8);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 8>(s, sl, md); }
 }
 #endif
 
@@ -1545,160 +1473,48 @@ template <typename T>
 __device__ __forceinline__ void MFMA_16x2_Top8(T (&r)[2], int lane_id) {
     const int t = lane_id & 15;
     local_sort2_desc(r);
-    {
-        static constexpr int sl_0[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1};
-        static constexpr int md_0[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_0, md_0);
-    }
-    {
-        static constexpr int sl_1[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        static constexpr int md_1[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_1, md_1);
-    }
+    { static constexpr int sl[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_2[16] = {0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1};
-        static constexpr int md_2[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_2, md_2);
-    }
-    {
-        static constexpr int sl_3[16] = {1,1,0,0,1,1,0,0,1,1,0,0,1,1,0,0};
-        static constexpr int md_3[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,0,0,1,1,0,0,1,1,0,0,1,1,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_4[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1};
-        static constexpr int md_4[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_4, md_4);
-    }
-    {
-        static constexpr int sl_5[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        static constexpr int md_5[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_5, md_5);
-    }
+    { static constexpr int sl[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_6[16] = {0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1};
-        static constexpr int md_6[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 4>(r, t, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0};
-        static constexpr int md_7[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 4>(r, t, sl_7, md_7);
-    }
-    {
-        static constexpr int sl_8[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_8[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_8, md_8);
-    }
-    {
-        static constexpr int sl_9[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_9[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_9, md_9);
-    }
-    {
-        static constexpr int sl_10[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_10[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_10, md_10);
-    }
-    {
-        static constexpr int sl_11[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_11[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_11, md_11);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_12[16] = {0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1};
-        static constexpr int md_12[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 8>(r, t, sl_12, md_12);
-    }
-    {
-        static constexpr int sl_13[16] = {1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0};
-        static constexpr int md_13[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 8>(r, t, sl_13, md_13);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 8>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 8>(r, t, sl, md); }
 }
 MMA_EXT_DEF_F32_DPX(MFMA_16x2_Top8, 2)
 #else
 template <typename T>
 inline void sim_MFMA_16x2_Top8(LaneState<T, 16, 2>& s) {
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_0[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1};
-        static constexpr int md_0[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 2, 1>(s, sl_0, md_0);
-    }
-    {
-        static constexpr int sl_1[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        static constexpr int md_1[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 2, 1>(s, sl_1, md_1);
-    }
+    { static constexpr int sl[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_2[16] = {0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1};
-        static constexpr int md_2[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_2, md_2);
-    }
-    {
-        static constexpr int sl_3[16] = {1,1,0,0,1,1,0,0,1,1,0,0,1,1,0,0};
-        static constexpr int md_3[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,0,0,1,1,0,0,1,1,0,0,1,1,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_4[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1};
-        static constexpr int md_4[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 2, 1>(s, sl_4, md_4);
-    }
-    {
-        static constexpr int sl_5[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        static constexpr int md_5[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 2, 1>(s, sl_5, md_5);
-    }
+    { static constexpr int sl[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_6[16] = {0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1};
-        static constexpr int md_6[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 4>(s, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0};
-        static constexpr int md_7[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 4>(s, sl_7, md_7);
-    }
-    {
-        static constexpr int sl_8[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_8[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_8, md_8);
-    }
-    {
-        static constexpr int sl_9[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_9[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_9, md_9);
-    }
-    {
-        static constexpr int sl_10[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_10[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 1>(s, sl_10, md_10);
-    }
-    {
-        static constexpr int sl_11[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_11[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 1>(s, sl_11, md_11);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_12[16] = {0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1};
-        static constexpr int md_12[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 8>(s, sl_12, md_12);
-    }
-    {
-        static constexpr int sl_13[16] = {1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0};
-        static constexpr int md_13[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 8>(s, sl_13, md_13);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 8>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 8>(s, sl, md); }
 }
 #endif
 
@@ -1712,100 +1528,28 @@ template <typename T>
 __device__ __forceinline__ void MFMA_16x2_SortedTop8(T (&r)[2], int lane_id) {
     const int t = lane_id & 15;
     local_sort2_desc(r);
-    {
-        static constexpr int sl_0[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1};
-        static constexpr int md_0[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_0, md_0);
-    }
-    {
-        static constexpr int sl_1[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        static constexpr int md_1[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_1, md_1);
-    }
+    { static constexpr int sl[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_2[16] = {0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1};
-        static constexpr int md_2[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_2, md_2);
-    }
-    {
-        static constexpr int sl_3[16] = {1,1,0,0,1,1,0,0,1,1,0,0,1,1,0,0};
-        static constexpr int md_3[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,0,0,1,1,0,0,1,1,0,0,1,1,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_4[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1};
-        static constexpr int md_4[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_4, md_4);
-    }
-    {
-        static constexpr int sl_5[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        static constexpr int md_5[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_5, md_5);
-    }
+    { static constexpr int sl[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_6[16] = {0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1};
-        static constexpr int md_6[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 4>(r, t, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0};
-        static constexpr int md_7[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 4>(r, t, sl_7, md_7);
-    }
-    {
-        static constexpr int sl_8[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_8[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_8, md_8);
-    }
-    {
-        static constexpr int sl_9[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_9[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 2>(r, t, sl_9, md_9);
-    }
-    {
-        static constexpr int sl_10[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_10[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_10, md_10);
-    }
-    {
-        static constexpr int sl_11[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_11[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 2, 1>(r, t, sl_11, md_11);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
-    {
-        static constexpr int sl_12[16] = {0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1};
-        static constexpr int md_12[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 8>(r, t, sl_12, md_12);
-    }
-    {
-        static constexpr int sl_13[16] = {1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0};
-        static constexpr int md_13[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 8>(r, t, sl_13, md_13);
-    }
-    {
-        static constexpr int sl_14[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_14[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 2>(r, t, sl_14, md_14);
-    }
-    {
-        static constexpr int sl_15[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_15[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 2>(r, t, sl_15, md_15);
-    }
-    {
-        static constexpr int sl_16[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_16[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 1>(r, t, sl_16, md_16);
-    }
-    {
-        static constexpr int sl_17[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_17[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 2, 1>(r, t, sl_17, md_17);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 8>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 8>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 2, 1>(r, t, sl, md); }
     local_sort2_desc(r);
 }
 MMA_EXT_DEF_F32_DPX(MFMA_16x2_SortedTop8, 2)
@@ -1813,100 +1557,28 @@ MMA_EXT_DEF_F32_DPX(MFMA_16x2_SortedTop8, 2)
 template <typename T>
 inline void sim_MFMA_16x2_SortedTop8(LaneState<T, 16, 2>& s) {
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_0[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1};
-        static constexpr int md_0[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 2, 1>(s, sl_0, md_0);
-    }
-    {
-        static constexpr int sl_1[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        static constexpr int md_1[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 2, 1>(s, sl_1, md_1);
-    }
+    { static constexpr int sl[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_2[16] = {0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1};
-        static constexpr int md_2[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_2, md_2);
-    }
-    {
-        static constexpr int sl_3[16] = {1,1,0,0,1,1,0,0,1,1,0,0,1,1,0,0};
-        static constexpr int md_3[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,0,0,1,1,0,0,1,1,0,0,1,1,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_4[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1};
-        static constexpr int md_4[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 2, 1>(s, sl_4, md_4);
-    }
-    {
-        static constexpr int sl_5[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0};
-        static constexpr int md_5[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 2, 1>(s, sl_5, md_5);
-    }
+    { static constexpr int sl[16] = {0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_6[16] = {0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1};
-        static constexpr int md_6[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 4>(s, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0};
-        static constexpr int md_7[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 4>(s, sl_7, md_7);
-    }
-    {
-        static constexpr int sl_8[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_8[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_8, md_8);
-    }
-    {
-        static constexpr int sl_9[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_9[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 2>(s, sl_9, md_9);
-    }
-    {
-        static constexpr int sl_10[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_10[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 1>(s, sl_10, md_10);
-    }
-    {
-        static constexpr int sl_11[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_11[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 2, 1>(s, sl_11, md_11);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
-    {
-        static constexpr int sl_12[16] = {0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1};
-        static constexpr int md_12[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 8>(s, sl_12, md_12);
-    }
-    {
-        static constexpr int sl_13[16] = {1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0};
-        static constexpr int md_13[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 8>(s, sl_13, md_13);
-    }
-    {
-        static constexpr int sl_14[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_14[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 2>(s, sl_14, md_14);
-    }
-    {
-        static constexpr int sl_15[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_15[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 2>(s, sl_15, md_15);
-    }
-    {
-        static constexpr int sl_16[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_16[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 1>(s, sl_16, md_16);
-    }
-    {
-        static constexpr int sl_17[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_17[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 2, 1>(s, sl_17, md_17);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 8>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 8>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 2, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_sort2_desc(s.r[t]);
 }
 #endif
@@ -1921,258 +1593,66 @@ template <typename T>
 __device__ __forceinline__ void MFMA_16x4_Top8(T (&r)[4], int lane_id) {
     const int t = lane_id & 15;
     local_sort4_s3_desc(r);
-    {
-        static constexpr int sl_0[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3};
-        static constexpr int md_0[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_0, md_0);
-    }
-    {
-        static constexpr int sl_1[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2};
-        static constexpr int md_1[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_1, md_1);
-    }
-    {
-        static constexpr int sl_2[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1};
-        static constexpr int md_2[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_2, md_2);
-    }
-    {
-        static constexpr int sl_3[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0};
-        static constexpr int md_3[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
     local_bitonic_merge4_desc(r);
-    {
-        static constexpr int sl_4[16] = {0,0,3,3,0,0,3,3,0,0,3,3,0,0,3,3};
-        static constexpr int md_4[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 2>(r, t, sl_4, md_4);
-    }
-    {
-        static constexpr int sl_5[16] = {1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2};
-        static constexpr int md_5[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 2>(r, t, sl_5, md_5);
-    }
-    {
-        static constexpr int sl_6[16] = {2,2,1,1,2,2,1,1,2,2,1,1,2,2,1,1};
-        static constexpr int md_6[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 2>(r, t, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {3,3,0,0,3,3,0,0,3,3,0,0,3,3,0,0};
-        static constexpr int md_7[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 2>(r, t, sl_7, md_7);
-    }
-    {
-        static constexpr int sl_8[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_8[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_8, md_8);
-    }
-    {
-        static constexpr int sl_9[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_9[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_9, md_9);
-    }
-    {
-        static constexpr int sl_10[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
-        static constexpr int md_10[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_10, md_10);
-    }
-    {
-        static constexpr int sl_11[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3};
-        static constexpr int md_11[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_11, md_11);
-    }
+    { static constexpr int sl[16] = {0,0,3,3,0,0,3,3,0,0,3,3,0,0,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,1,1,2,2,1,1,2,2,1,1,2,2,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,0,0,3,3,0,0,3,3,0,0,3,3,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
     local_bitonic_merge4_desc(r);
-    {
-        static constexpr int sl_12[16] = {0,0,0,0,3,3,3,3,0,0,0,0,3,3,3,3};
-        static constexpr int md_12[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 4>(r, t, sl_12, md_12);
-    }
-    {
-        static constexpr int sl_13[16] = {1,1,1,1,2,2,2,2,1,1,1,1,2,2,2,2};
-        static constexpr int md_13[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 4>(r, t, sl_13, md_13);
-    }
-    {
-        static constexpr int sl_14[16] = {2,2,2,2,1,1,1,1,2,2,2,2,1,1,1,1};
-        static constexpr int md_14[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 4>(r, t, sl_14, md_14);
-    }
-    {
-        static constexpr int sl_15[16] = {3,3,3,3,0,0,0,0,3,3,3,3,0,0,0,0};
-        static constexpr int md_15[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 4>(r, t, sl_15, md_15);
-    }
-    {
-        static constexpr int sl_16[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_16[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_16, md_16);
-    }
-    {
-        static constexpr int sl_17[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_17[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_17, md_17);
-    }
-    {
-        static constexpr int sl_18[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
-        static constexpr int md_18[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_18, md_18);
-    }
-    {
-        static constexpr int sl_19[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3};
-        static constexpr int md_19[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_19, md_19);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,3,3,3,3,0,0,0,0,3,3,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,2,2,2,2,1,1,1,1,2,2,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,1,1,1,1,2,2,2,2,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,0,0,0,0,3,3,3,3,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
     local_bitonic_merge4_desc(r);
-    {
-        static constexpr int sl_20[16] = {0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3};
-        static constexpr int md_20[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 8>(r, t, sl_20, md_20);
-    }
-    {
-        static constexpr int sl_21[16] = {1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2};
-        static constexpr int md_21[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 8>(r, t, sl_21, md_21);
-    }
-    {
-        static constexpr int sl_22[16] = {2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1};
-        static constexpr int md_22[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 8>(r, t, sl_22, md_22);
-    }
-    {
-        static constexpr int sl_23[16] = {3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0};
-        static constexpr int md_23[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 8>(r, t, sl_23, md_23);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 8>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 8>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 8>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 8>(r, t, sl, md); }
 }
 MMA_EXT_DEF_F32_DPX(MFMA_16x4_Top8, 4)
 #else
 template <typename T>
 inline void sim_MFMA_16x4_Top8(LaneState<T, 16, 4>& s) {
     for (int t = 0; t < 16; ++t) local_sort4_s3_desc(s.r[t]);
-    {
-        static constexpr int sl_0[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3};
-        static constexpr int md_0[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 4, 1>(s, sl_0, md_0);
-    }
-    {
-        static constexpr int sl_1[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2};
-        static constexpr int md_1[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 4, 1>(s, sl_1, md_1);
-    }
-    {
-        static constexpr int sl_2[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1};
-        static constexpr int md_2[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 4, 1>(s, sl_2, md_2);
-    }
-    {
-        static constexpr int sl_3[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0};
-        static constexpr int md_3[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 4, 1>(s, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_bitonic_merge4_desc(s.r[t]);
-    {
-        static constexpr int sl_4[16] = {0,0,3,3,0,0,3,3,0,0,3,3,0,0,3,3};
-        static constexpr int md_4[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 2>(s, sl_4, md_4);
-    }
-    {
-        static constexpr int sl_5[16] = {1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2};
-        static constexpr int md_5[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 2>(s, sl_5, md_5);
-    }
-    {
-        static constexpr int sl_6[16] = {2,2,1,1,2,2,1,1,2,2,1,1,2,2,1,1};
-        static constexpr int md_6[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 2>(s, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {3,3,0,0,3,3,0,0,3,3,0,0,3,3,0,0};
-        static constexpr int md_7[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 2>(s, sl_7, md_7);
-    }
-    {
-        static constexpr int sl_8[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_8[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_8, md_8);
-    }
-    {
-        static constexpr int sl_9[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_9[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_9, md_9);
-    }
-    {
-        static constexpr int sl_10[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
-        static constexpr int md_10[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_10, md_10);
-    }
-    {
-        static constexpr int sl_11[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3};
-        static constexpr int md_11[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_11, md_11);
-    }
+    { static constexpr int sl[16] = {0,0,3,3,0,0,3,3,0,0,3,3,0,0,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,1,1,2,2,1,1,2,2,1,1,2,2,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,0,0,3,3,0,0,3,3,0,0,3,3,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_bitonic_merge4_desc(s.r[t]);
-    {
-        static constexpr int sl_12[16] = {0,0,0,0,3,3,3,3,0,0,0,0,3,3,3,3};
-        static constexpr int md_12[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 4>(s, sl_12, md_12);
-    }
-    {
-        static constexpr int sl_13[16] = {1,1,1,1,2,2,2,2,1,1,1,1,2,2,2,2};
-        static constexpr int md_13[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 4>(s, sl_13, md_13);
-    }
-    {
-        static constexpr int sl_14[16] = {2,2,2,2,1,1,1,1,2,2,2,2,1,1,1,1};
-        static constexpr int md_14[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 4>(s, sl_14, md_14);
-    }
-    {
-        static constexpr int sl_15[16] = {3,3,3,3,0,0,0,0,3,3,3,3,0,0,0,0};
-        static constexpr int md_15[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 4>(s, sl_15, md_15);
-    }
-    {
-        static constexpr int sl_16[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_16[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_16, md_16);
-    }
-    {
-        static constexpr int sl_17[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_17[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_17, md_17);
-    }
-    {
-        static constexpr int sl_18[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
-        static constexpr int md_18[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_18, md_18);
-    }
-    {
-        static constexpr int sl_19[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3};
-        static constexpr int md_19[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_19, md_19);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,3,3,3,3,0,0,0,0,3,3,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,2,2,2,2,1,1,1,1,2,2,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,1,1,1,1,2,2,2,2,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,0,0,0,0,3,3,3,3,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_bitonic_merge4_desc(s.r[t]);
-    {
-        static constexpr int sl_20[16] = {0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3};
-        static constexpr int md_20[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 8>(s, sl_20, md_20);
-    }
-    {
-        static constexpr int sl_21[16] = {1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2};
-        static constexpr int md_21[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 8>(s, sl_21, md_21);
-    }
-    {
-        static constexpr int sl_22[16] = {2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1};
-        static constexpr int md_22[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 8>(s, sl_22, md_22);
-    }
-    {
-        static constexpr int sl_23[16] = {3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0};
-        static constexpr int md_23[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 8>(s, sl_23, md_23);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 8>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 8>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 8>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 8>(s, sl, md); }
 }
 #endif
 
@@ -2186,300 +1666,76 @@ template <typename T>
 __device__ __forceinline__ void MFMA_16x4_Top16(T (&r)[4], int lane_id) {
     const int t = lane_id & 15;
     local_sort4_s3_desc(r);
-    {
-        static constexpr int sl_0[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3};
-        static constexpr int md_0[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_0, md_0);
-    }
-    {
-        static constexpr int sl_1[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2};
-        static constexpr int md_1[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_1, md_1);
-    }
-    {
-        static constexpr int sl_2[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1};
-        static constexpr int md_2[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_2, md_2);
-    }
-    {
-        static constexpr int sl_3[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0};
-        static constexpr int md_3[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
     local_bitonic_merge4_desc(r);
-    {
-        static constexpr int sl_4[16] = {0,0,3,3,0,0,3,3,0,0,3,3,0,0,3,3};
-        static constexpr int md_4[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 2>(r, t, sl_4, md_4);
-    }
-    {
-        static constexpr int sl_5[16] = {1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2};
-        static constexpr int md_5[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 2>(r, t, sl_5, md_5);
-    }
-    {
-        static constexpr int sl_6[16] = {2,2,1,1,2,2,1,1,2,2,1,1,2,2,1,1};
-        static constexpr int md_6[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 2>(r, t, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {3,3,0,0,3,3,0,0,3,3,0,0,3,3,0,0};
-        static constexpr int md_7[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 2>(r, t, sl_7, md_7);
-    }
+    { static constexpr int sl[16] = {0,0,3,3,0,0,3,3,0,0,3,3,0,0,3,3}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,1,1,2,2,1,1,2,2,1,1,2,2,1,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,0,0,3,3,0,0,3,3,0,0,3,3,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
     local_bitonic_merge4_desc(r);
-    {
-        static constexpr int sl_8[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3};
-        static constexpr int md_8[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_8, md_8);
-    }
-    {
-        static constexpr int sl_9[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2};
-        static constexpr int md_9[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_9, md_9);
-    }
-    {
-        static constexpr int sl_10[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1};
-        static constexpr int md_10[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_10, md_10);
-    }
-    {
-        static constexpr int sl_11[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0};
-        static constexpr int md_11[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_11, md_11);
-    }
+    { static constexpr int sl[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
     local_bitonic_merge4_desc(r);
-    {
-        static constexpr int sl_12[16] = {0,0,0,0,3,3,3,3,0,0,0,0,3,3,3,3};
-        static constexpr int md_12[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 4>(r, t, sl_12, md_12);
-    }
-    {
-        static constexpr int sl_13[16] = {1,1,1,1,2,2,2,2,1,1,1,1,2,2,2,2};
-        static constexpr int md_13[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 4>(r, t, sl_13, md_13);
-    }
-    {
-        static constexpr int sl_14[16] = {2,2,2,2,1,1,1,1,2,2,2,2,1,1,1,1};
-        static constexpr int md_14[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 4>(r, t, sl_14, md_14);
-    }
-    {
-        static constexpr int sl_15[16] = {3,3,3,3,0,0,0,0,3,3,3,3,0,0,0,0};
-        static constexpr int md_15[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 4>(r, t, sl_15, md_15);
-    }
-    {
-        static constexpr int sl_16[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_16[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 2>(r, t, sl_16, md_16);
-    }
-    {
-        static constexpr int sl_17[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_17[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 2>(r, t, sl_17, md_17);
-    }
-    {
-        static constexpr int sl_18[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
-        static constexpr int md_18[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 2>(r, t, sl_18, md_18);
-    }
-    {
-        static constexpr int sl_19[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3};
-        static constexpr int md_19[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 2>(r, t, sl_19, md_19);
-    }
-    {
-        static constexpr int sl_20[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_20[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_20, md_20);
-    }
-    {
-        static constexpr int sl_21[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_21[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_21, md_21);
-    }
-    {
-        static constexpr int sl_22[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
-        static constexpr int md_22[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_22, md_22);
-    }
-    {
-        static constexpr int sl_23[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3};
-        static constexpr int md_23[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_device<T, 4, 1>(r, t, sl_23, md_23);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,3,3,3,3,0,0,0,0,3,3,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,2,2,2,2,1,1,1,1,2,2,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,1,1,1,1,2,2,2,2,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,0,0,0,0,3,3,3,3,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 4>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 2>(r, t, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_device<T, 4, 1>(r, t, sl, md); }
     local_bitonic_merge4_desc(r);
-    {
-        static constexpr int sl_24[16] = {0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3};
-        static constexpr int md_24[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 8>(r, t, sl_24, md_24);
-    }
-    {
-        static constexpr int sl_25[16] = {1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2};
-        static constexpr int md_25[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 8>(r, t, sl_25, md_25);
-    }
-    {
-        static constexpr int sl_26[16] = {2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1};
-        static constexpr int md_26[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 8>(r, t, sl_26, md_26);
-    }
-    {
-        static constexpr int sl_27[16] = {3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0};
-        static constexpr int md_27[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_device<T, 4, 8>(r, t, sl_27, md_27);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 8>(r, t, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 8>(r, t, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 8>(r, t, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_device<T, 4, 8>(r, t, sl, md); }
 }
 MMA_EXT_DEF_F32_DPX(MFMA_16x4_Top16, 4)
 #else
 template <typename T>
 inline void sim_MFMA_16x4_Top16(LaneState<T, 16, 4>& s) {
     for (int t = 0; t < 16; ++t) local_sort4_s3_desc(s.r[t]);
-    {
-        static constexpr int sl_0[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3};
-        static constexpr int md_0[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 4, 1>(s, sl_0, md_0);
-    }
-    {
-        static constexpr int sl_1[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2};
-        static constexpr int md_1[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 4, 1>(s, sl_1, md_1);
-    }
-    {
-        static constexpr int sl_2[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1};
-        static constexpr int md_2[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 4, 1>(s, sl_2, md_2);
-    }
-    {
-        static constexpr int sl_3[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0};
-        static constexpr int md_3[8] = {1,2,1,2,1,2,1,2};
-        mfma_step_sim<T, 4, 1>(s, sl_3, md_3);
-    }
+    { static constexpr int sl[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0}, md[8] = {1,2,1,2,1,2,1,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_bitonic_merge4_desc(s.r[t]);
-    {
-        static constexpr int sl_4[16] = {0,0,3,3,0,0,3,3,0,0,3,3,0,0,3,3};
-        static constexpr int md_4[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 2>(s, sl_4, md_4);
-    }
-    {
-        static constexpr int sl_5[16] = {1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2};
-        static constexpr int md_5[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 2>(s, sl_5, md_5);
-    }
-    {
-        static constexpr int sl_6[16] = {2,2,1,1,2,2,1,1,2,2,1,1,2,2,1,1};
-        static constexpr int md_6[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 2>(s, sl_6, md_6);
-    }
-    {
-        static constexpr int sl_7[16] = {3,3,0,0,3,3,0,0,3,3,0,0,3,3,0,0};
-        static constexpr int md_7[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 2>(s, sl_7, md_7);
-    }
+    { static constexpr int sl[16] = {0,0,3,3,0,0,3,3,0,0,3,3,0,0,3,3}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,1,1,2,2,1,1,2,2,1,1,2,2,1,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,0,0,3,3,0,0,3,3,0,0,3,3,0,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 2>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_bitonic_merge4_desc(s.r[t]);
-    {
-        static constexpr int sl_8[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3};
-        static constexpr int md_8[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_8, md_8);
-    }
-    {
-        static constexpr int sl_9[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2};
-        static constexpr int md_9[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_9, md_9);
-    }
-    {
-        static constexpr int sl_10[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1};
-        static constexpr int md_10[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_10, md_10);
-    }
-    {
-        static constexpr int sl_11[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0};
-        static constexpr int md_11[8] = {1,1,2,2,1,1,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_11, md_11);
-    }
+    { static constexpr int sl[16] = {0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0}, md[8] = {1,1,2,2,1,1,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_bitonic_merge4_desc(s.r[t]);
-    {
-        static constexpr int sl_12[16] = {0,0,0,0,3,3,3,3,0,0,0,0,3,3,3,3};
-        static constexpr int md_12[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 4>(s, sl_12, md_12);
-    }
-    {
-        static constexpr int sl_13[16] = {1,1,1,1,2,2,2,2,1,1,1,1,2,2,2,2};
-        static constexpr int md_13[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 4>(s, sl_13, md_13);
-    }
-    {
-        static constexpr int sl_14[16] = {2,2,2,2,1,1,1,1,2,2,2,2,1,1,1,1};
-        static constexpr int md_14[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 4>(s, sl_14, md_14);
-    }
-    {
-        static constexpr int sl_15[16] = {3,3,3,3,0,0,0,0,3,3,3,3,0,0,0,0};
-        static constexpr int md_15[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 4>(s, sl_15, md_15);
-    }
-    {
-        static constexpr int sl_16[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_16[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 2>(s, sl_16, md_16);
-    }
-    {
-        static constexpr int sl_17[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_17[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 2>(s, sl_17, md_17);
-    }
-    {
-        static constexpr int sl_18[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
-        static constexpr int md_18[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 2>(s, sl_18, md_18);
-    }
-    {
-        static constexpr int sl_19[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3};
-        static constexpr int md_19[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 2>(s, sl_19, md_19);
-    }
-    {
-        static constexpr int sl_20[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
-        static constexpr int md_20[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_20, md_20);
-    }
-    {
-        static constexpr int sl_21[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
-        static constexpr int md_21[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_21, md_21);
-    }
-    {
-        static constexpr int sl_22[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2};
-        static constexpr int md_22[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_22, md_22);
-    }
-    {
-        static constexpr int sl_23[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3};
-        static constexpr int md_23[8] = {1,1,1,1,2,2,2,2};
-        mfma_step_sim<T, 4, 1>(s, sl_23, md_23);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,3,3,3,3,0,0,0,0,3,3,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,2,2,2,2,1,1,1,1,2,2,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,1,1,1,1,2,2,2,2,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,0,0,0,0,3,3,3,3,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 4>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 2>(s, sl, md); }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,2,2,2,2}; mfma_step_sim<T, 4, 1>(s, sl, md); }
     for (int t = 0; t < 16; ++t) local_bitonic_merge4_desc(s.r[t]);
-    {
-        static constexpr int sl_24[16] = {0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3};
-        static constexpr int md_24[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 8>(s, sl_24, md_24);
-    }
-    {
-        static constexpr int sl_25[16] = {1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2};
-        static constexpr int md_25[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 8>(s, sl_25, md_25);
-    }
-    {
-        static constexpr int sl_26[16] = {2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1};
-        static constexpr int md_26[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 8>(s, sl_26, md_26);
-    }
-    {
-        static constexpr int sl_27[16] = {3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0};
-        static constexpr int md_27[8] = {1,1,1,1,1,1,1,1};
-        mfma_step_sim<T, 4, 8>(s, sl_27, md_27);
-    }
+    { static constexpr int sl[16] = {0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,3}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 8>(s, sl, md); }
+    { static constexpr int sl[16] = {1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 8>(s, sl, md); }
+    { static constexpr int sl[16] = {2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 8>(s, sl, md); }
+    { static constexpr int sl[16] = {3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0}, md[8] = {1,1,1,1,1,1,1,1}; mfma_step_sim<T, 4, 8>(s, sl, md); }
 }
 template <typename T>
 inline void sim_wave64_MFMA_16x4_Top16(WarpState<T, 64, 4>& w) {
