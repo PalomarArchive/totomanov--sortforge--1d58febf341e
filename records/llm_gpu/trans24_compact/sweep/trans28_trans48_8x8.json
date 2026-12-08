@@ -1,0 +1,34 @@
+{
+  "name": "Trans28-Trans48-8x8",
+  "mcmf_4x4_self_check_errors": 0,
+  "avx2_512_tile_bit_exact_errors": 0,
+  "tiles_per_mode_retention": 10000,
+  "trans28_retention_vs_exact_mcmf": [
+      {"distribution": "|N(0,1)| (L1 weights)", "block_ret_pct": 90.5434, "cross_4cycle_ret_pct": 95.0325, "swap_1pass_ret_pct": 93.7355, "swap_1pass_exact_opt_pct": 1.7600, "swap_2pass_ret_pct": 95.7505, "swap_2pass_exact_opt_pct": 5.5200, "swap_rr7_ret_pct": 98.8268, "swap_rr7_exact_opt_pct": 33.0400, "invalid": 0},
+      {"distribution": "N(0,1)^2 (L2 energy)", "block_ret_pct": 88.0807, "cross_4cycle_ret_pct": 94.4120, "swap_1pass_ret_pct": 92.4231, "swap_1pass_exact_opt_pct": 2.3200, "swap_2pass_ret_pct": 95.1690, "swap_2pass_exact_opt_pct": 6.4800, "swap_rr7_ret_pct": 99.1732, "swap_rr7_exact_opt_pct": 46.6400, "invalid": 0},
+      {"distribution": "|Student-t(3)| (heavy-tail)", "block_ret_pct": 90.0102, "cross_4cycle_ret_pct": 95.1189, "swap_1pass_ret_pct": 93.6550, "swap_1pass_exact_opt_pct": 2.0000, "swap_2pass_ret_pct": 95.8606, "swap_2pass_exact_opt_pct": 6.4000, "swap_rr7_ret_pct": 99.1424, "swap_rr7_exact_opt_pct": 42.9600, "invalid": 0},
+      {"distribution": "Uniform[0,1]", "block_ret_pct": 92.5951, "cross_4cycle_ret_pct": 95.8855, "swap_1pass_ret_pct": 95.0268, "swap_1pass_exact_opt_pct": 1.4400, "swap_2pass_ret_pct": 96.6067, "swap_2pass_exact_opt_pct": 5.0000, "swap_rr7_ret_pct": 98.8135, "swap_rr7_exact_opt_pct": 28.1200, "invalid": 0}
+    ],
+  "trans48_retention_vs_exact_mcmf": [
+      {"distribution": "|N(0,1)| (L1 weights)", "block_ret_pct": 94.5862, "cross_4cycle_ret_pct": 97.3765, "swap_1pass_ret_pct": 96.6976, "swap_1pass_exact_opt_pct": 1.1200, "swap_2pass_ret_pct": 97.9390, "swap_2pass_exact_opt_pct": 4.2000, "swap_rr7_ret_pct": 99.4312, "swap_rr7_exact_opt_pct": 30.8800, "invalid": 0},
+      {"distribution": "N(0,1)^2 (L2 energy)", "block_ret_pct": 94.4257, "cross_4cycle_ret_pct": 97.5285, "swap_1pass_ret_pct": 96.7162, "swap_1pass_exact_opt_pct": 0.8400, "swap_2pass_ret_pct": 98.0453, "swap_2pass_exact_opt_pct": 4.3200, "swap_rr7_ret_pct": 99.5780, "swap_rr7_exact_opt_pct": 38.4000, "invalid": 0},
+      {"distribution": "|Student-t(3)| (heavy-tail)", "block_ret_pct": 95.0086, "cross_4cycle_ret_pct": 97.6770, "swap_1pass_ret_pct": 96.9821, "swap_1pass_exact_opt_pct": 0.9600, "swap_2pass_ret_pct": 98.1112, "swap_2pass_exact_opt_pct": 3.8000, "swap_rr7_ret_pct": 99.5411, "swap_rr7_exact_opt_pct": 34.1600, "invalid": 0},
+      {"distribution": "Uniform[0,1]", "block_ret_pct": 94.7753, "cross_4cycle_ret_pct": 97.4730, "swap_1pass_ret_pct": 96.7606, "swap_1pass_exact_opt_pct": 0.8400, "swap_2pass_ret_pct": 97.9621, "swap_2pass_exact_opt_pct": 4.2000, "swap_rr7_ret_pct": 99.4479, "swap_rr7_exact_opt_pct": 31.9600, "invalid": 0}
+    ],
+  "live_avx2_benchmark": {
+    "cpu": "12th Gen Intel Core i3-12100 (Alder Lake AVX2)",
+    "tsc_ghz": 3.302,
+    "results": [
+      {"kernel": "AVX2-8Tile Trans28 Block (Trans14x4)", "cycles_per_tile": 63.211, "ns_per_tile": 19.165, "mtiles_per_sec": 52.179},
+      {"kernel": "AVX2-8Tile Trans28 +1P Exact Top2(8)", "cycles_per_tile": 213.043, "ns_per_tile": 64.586, "mtiles_per_sec": 15.483},
+      {"kernel": "AVX2-8Tile Trans28 +2P Exact Top2(8)", "cycles_per_tile": 303.256, "ns_per_tile": 91.868, "mtiles_per_sec": 10.885},
+      {"kernel": "AVX2-8Tile Trans28 +RR7 Exact Top2(8)", "cycles_per_tile": 914.449, "ns_per_tile": 276.993, "mtiles_per_sec": 3.610},
+      {"kernel": "AVX2-8Tile Trans48 Block (Trans24x4)", "cycles_per_tile": 65.196, "ns_per_tile": 19.758, "mtiles_per_sec": 50.611},
+      {"kernel": "AVX2-8Tile Trans48 +1P Exact Top4(8)", "cycles_per_tile": 224.120, "ns_per_tile": 67.885, "mtiles_per_sec": 14.731},
+      {"kernel": "AVX2-8Tile Trans48 +2P Exact Top4(8)", "cycles_per_tile": 345.216, "ns_per_tile": 104.565, "mtiles_per_sec": 9.563},
+      {"kernel": "AVX2-8Tile Trans48 +RR7 Exact Top4(8)", "cycles_per_tile": 922.591, "ns_per_tile": 279.403, "mtiles_per_sec": 3.579},
+      {"kernel": "Scalar Exact MCMF Trans28 (1k tiles)", "cycles_per_tile": 69637.642, "ns_per_tile": 21088.886, "mtiles_per_sec": 0.047},
+      {"kernel": "Scalar Exact MCMF Trans48 (1k tiles)", "cycles_per_tile": 113092.644, "ns_per_tile": 34247.037, "mtiles_per_sec": 0.029}
+    ]
+  }
+}

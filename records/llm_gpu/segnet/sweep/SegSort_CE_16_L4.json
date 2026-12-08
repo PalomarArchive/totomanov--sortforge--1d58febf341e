@@ -1,0 +1,23 @@
+{
+  "name": "SegSort_CE_16_L4",
+  "family": "ce",
+  "task": "seg_sort",
+  "N": 16,
+  "L": 4,
+  "depth": 4,
+  "total_gates": 30,
+  "ce2_gates": 30,
+  "dpx3_gates": 0,
+  "full_sort_bitonic_depth": 10,
+  "depth_reduction_ratio": 2.50,
+  "state_count_B_NL": 112,
+  "verified_100pct_B_NL": true,
+  "verified_random_ragged_trials": 100000,
+  "unsat_lower_bound": "CaDiCaL UNSAT proven at D <= 3 (EXACT OPTIMAL)",
+  "layers": [
+    [[1,2], [3,4], [5,6], [7,8], [9,10], [11,12], [13,14]],
+    [[0,1], [2,3], [4,5], [6,7], [8,9], [10,11], [12,13], [14,15]],
+    [[1,2], [3,4], [5,6], [7,8], [9,10], [11,12], [13,14]],
+    [[0,1], [2,3], [4,5], [6,7], [8,9], [10,11], [12,13], [14,15]]
+  ]
+}

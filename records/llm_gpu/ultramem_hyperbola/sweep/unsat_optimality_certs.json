@@ -1,0 +1,12 @@
+{
+  "certificates": [
+    {"target": "HyperbolaTopK(6)", "backend": "CE2", "proven_unsat_depth": 2, "depth_unsat_sec": 0.0199, "optimal_depth": 3, "proven_unsat_gates": 9, "gates_unsat_sec": 1.2573, "achieved_gates": 10},
+    {"target": "HyperbolaSortedTopK(6)", "backend": "CE2", "proven_unsat_depth": 4, "depth_unsat_sec": 0.5058, "optimal_depth": 5, "proven_unsat_gates": -1, "gates_unsat_sec": 0.0000, "achieved_gates": 14},
+    {"target": "HyperbolaTopK(6)", "backend": "DPX3", "proven_unsat_depth": 1, "depth_unsat_sec": 0.0175, "optimal_depth": 2, "proven_unsat_gates": 5, "gates_unsat_sec": 17.7184, "achieved_gates": 6},
+    {"target": "HyperbolaSortedTopK(6)", "backend": "DPX3", "proven_unsat_depth": 2, "depth_unsat_sec": 2.5957, "optimal_depth": 3, "proven_unsat_gates": -1, "gates_unsat_sec": 0.0000, "achieved_gates": 7},
+    {"target": "Hyperbola3D_TopK(4)", "backend": "CE2", "proven_unsat_depth": 2, "depth_unsat_sec": 0.0290, "optimal_depth": 3, "proven_unsat_gates": 10, "gates_unsat_sec": 0.5748, "achieved_gates": 11},
+    {"target": "Hyperbola3D_SortedTopK(4)", "backend": "CE2", "proven_unsat_depth": 4, "depth_unsat_sec": 0.7074, "optimal_depth": 5, "proven_unsat_gates": -1, "gates_unsat_sec": 0.0000, "achieved_gates": 13},
+    {"target": "Hyperbola3D_TopK(4)", "backend": "DPX3", "proven_unsat_depth": 1, "depth_unsat_sec": 0.0102, "optimal_depth": 2, "proven_unsat_gates": 5, "gates_unsat_sec": 2.2515, "achieved_gates": 6},
+    {"target": "Hyperbola3D_SortedTopK(4)", "backend": "DPX3", "proven_unsat_depth": 2, "depth_unsat_sec": 1.3346, "optimal_depth": 3, "proven_unsat_gates": 5, "gates_unsat_sec": 17.3605, "achieved_gates": 6}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "DeepSeekV2_Merge3x6_Top6_2ce",
+  "family": "DeepSeek-V2",
+  "model": "2ce",
+  "N": 18,
+  "K": 6,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "3x6 sorted-run 3-way merge -> exact unordered Top-6 on wires 0..5 (2-CE)",
+  "depth": 4,
+  "sort3": 0,
+  "sort2": 23,
+  "total_gates": 23,
+  "dpx_insns": 46,
+  "amd_cdna4_valu_insns": 46,
+  "ce_equiv": 23,
+  "baseline": "2-stage 2x6 2-CE merge (D=5)",
+  "baseline_depth": 5,
+  "baseline_cost": 24,
+  "lower_bound": "D=3 UNCONDITIONAL UNSAT (3.200494s) => EXACT OPTIMAL D*=4",
+  "notes": "SAT-forged 2-CE 3x6->Top6",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_7^3_UNSAT",
+  "proof_sec": 0.00019,
+  "proof_vars": 67,
+  "proof_clauses": 158,
+  "layers": [
+    [[0, 13], [1, 10], [2, 15], [3, 17], [4, 6], [5, 7], [8, 16], [9, 12]],
+    [[1, 14], [2, 5], [3, 4], [8, 13]],
+    [[0, 11], [1, 12], [2, 14], [3, 13], [4, 8], [5, 9]],
+    [[0, 12], [1, 13], [3, 14], [4, 9], [5, 6]]
+  ]
+}

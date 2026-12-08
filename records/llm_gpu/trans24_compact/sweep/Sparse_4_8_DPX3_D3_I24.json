@@ -1,0 +1,24 @@
+{
+  "name": "Sparse_4_8_DPX3",
+  "task": "unordered_topk:4_of_8",
+  "arch": "Hopper/Blackwell DPX-3 & AMD v_med3_f32",
+  "M": 8,
+  "K": 4,
+  "depth": 3,
+  "sort3": 5,
+  "sort2": 2,
+  "full_dpx_insns": 24,
+  "dead_pruned_dpx_insns": 20,
+  "amd_v_med3_insns": 15,
+  "liveness_breakdown": {
+    "full_s3": 3, "partial_s3_hi_or_lo": 1, "partial_s3_hilo": 0, "partial_s3_with_mid": 1, "full_s2": 1, "half_s2": 1
+  },
+  "verified_states_2M": 256,
+  "optimality": "D*=3 (D=2 UNSAT uncond), I*=24 (I=22 UNSAT std+pinL0)",
+  "direction": "descending (hi->w0, mid->w1, lo->w2; unordered Top-K on wires 0..K-1)",
+  "layers": [
+    [[0,1,2], [3,4,5], [6,7]],
+    [[2,5], [0,3,6], [1,4,7]],
+    [[2,4,6]]
+  ]
+}

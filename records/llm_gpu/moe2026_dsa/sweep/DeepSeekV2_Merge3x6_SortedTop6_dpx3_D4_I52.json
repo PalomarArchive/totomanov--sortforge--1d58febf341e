@@ -1,0 +1,32 @@
+{
+  "name": "DeepSeekV2_Merge3x6_SortedTop6_dpx3",
+  "family": "DeepSeek-V2",
+  "model": "dpx3",
+  "N": 18,
+  "K": 6,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "3x6 sorted-run 3-way merge -> exact SortedTop-6 descending on wires 0..5 (DPX-3 / CDNA4)",
+  "depth": 4,
+  "sort3": 12,
+  "sort2": 2,
+  "total_gates": 14,
+  "dpx_insns": 52,
+  "amd_cdna4_valu_insns": 40,
+  "ce_equiv": 38,
+  "baseline": "2-stage 2x6 DPX-3 sorted merge (D=6)",
+  "baseline_depth": 6,
+  "baseline_cost": 60,
+  "lower_bound": "Fan-in 3^2=9<18 (D>=3); D=3 UNSAT under antipodal L0; beats 2-stage D=6 by 2 full layers!",
+  "notes": "SAT-forged 3-way DPX-3 sorted merge",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_7^3_UNSAT",
+  "proof_sec": 0.00054,
+  "proof_vars": 76,
+  "proof_clauses": 220,
+  "layers": [
+    [[0, 11, 12], [1, 10, 13], [2, 9, 14], [3, 8, 15], [4, 7, 16], [5, 6, 17]],
+    [[3, 11], [0, 5, 10], [1, 2, 4], [6, 9]],
+    [[2, 3, 5], [6, 10, 11]],
+    [[1, 2, 3], [4, 5, 6]]
+  ]
+}

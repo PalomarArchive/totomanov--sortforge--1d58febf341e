@@ -1,0 +1,49 @@
+{
+  "name": "TMEM_2x16_Top8",
+  "group": "TMEM_2x",
+  "arch_target": "NVIDIA SM100 Blackwell tcgen05",
+  "family": "pair-cascade",
+  "task": "Top-8",
+  "lanes": 2,
+  "regs_per_lane": 16,
+  "N": 32,
+  "k": 8,
+  "rows_per_warp_or_wave": 16,
+  "warp_or_wave_width": 32,
+  "allowed_xor_masks": [1],
+  "fragment_layout": "tcgen05 TMEM Pair (2 lanes x 16 regs, xor=1, 16 rows/warp)",
+  "output_layout": "2-lane r[0..3] (4 winners/lane)",
+  "output_wires": [0,1,2,3,16,17,18,19],
+  "stage_depth_S": 1,
+  "total_shuffles_SHFL": 4,
+  "fminmax_ops_per_thread": 128,
+  "dpx3_ops_per_thread": 100,
+  "cdna4_ops_per_thread": 86,
+  "sort3_blocks_per_thread": 14,
+  "shared_memory_or_lds_bytes": 0,
+  "syncthreads_or_barriers": 0,
+  "baseline_smem_or_lds_bytes_per_warp": 2048,
+  "baseline_bitonic_stages": 15,
+  "baseline_naive_shfl": 8,
+  "shfl_speedup_vs_naive": 2.000,
+  "stage_speedup_vs_bitonic": 15.000,
+  "verification": {
+    "swar_2n_exact": false,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^32",
+    "cadical_sec": 0.017,
+    "cadical_vars": 383,
+    "cadical_clauses": 1534
+  },
+  "lower_bound_proofs": [
+    {"label": "TMEM_2x16_Top8_SHFL3", "metric": "SHFL", "impossible_at": 3, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.001, "vars": 1030, "clauses": 4091, "model": "arbitrary-slot-and-mode+full-local-sort+xor-in-{1}"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 1, "slots": [0,0], "pair_modes": ["SWAP"]},
+    {"idx": 1, "stage": 0, "xor_mask": 1, "slots": [1,1], "pair_modes": ["SWAP"]},
+    {"idx": 2, "stage": 0, "xor_mask": 1, "slots": [2,2], "pair_modes": ["SWAP"]},
+    {"idx": 3, "stage": 0, "xor_mask": 1, "slots": [3,3], "pair_modes": ["SWAP"]}
+  ],
+  "notes": "Pair-Cascade Theorem (m=4): S=1, SHFL=4 pure uniform SWAP (SHFL=3 proven UNSAT by CaDiCaL; 2^32 UNSAT)."
+}

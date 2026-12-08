@@ -1,0 +1,53 @@
+{
+  "name": "TMEM_2x16_SortedTop8",
+  "group": "TMEM_2x",
+  "arch_target": "NVIDIA SM100 Blackwell tcgen05",
+  "family": "pair-bitonic-1stage",
+  "task": "SortedTop-8",
+  "lanes": 2,
+  "regs_per_lane": 16,
+  "N": 32,
+  "k": 8,
+  "rows_per_warp_or_wave": 16,
+  "warp_or_wave_width": 32,
+  "allowed_xor_masks": [1],
+  "fragment_layout": "tcgen05 TMEM Pair (2 lanes x 16 regs, xor=1, 16 rows/warp)",
+  "output_layout": "Lane 0 r[0]>=...>=r[7] (sorted Top-8)",
+  "output_wires": [0,1,2,3,4,5,6,7],
+  "stage_depth_S": 1,
+  "total_shuffles_SHFL": 8,
+  "fminmax_ops_per_thread": 140,
+  "dpx3_ops_per_thread": 112,
+  "cdna4_ops_per_thread": 98,
+  "sort3_blocks_per_thread": 14,
+  "shared_memory_or_lds_bytes": 0,
+  "syncthreads_or_barriers": 0,
+  "baseline_smem_or_lds_bytes_per_warp": 2048,
+  "baseline_bitonic_stages": 15,
+  "baseline_naive_shfl": 8,
+  "shfl_speedup_vs_naive": 1.000,
+  "stage_speedup_vs_bitonic": 15.000,
+  "verification": {
+    "swar_2n_exact": false,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^32",
+    "cadical_sec": 0.019,
+    "cadical_vars": 438,
+    "cadical_clauses": 1699
+  },
+  "lower_bound_proofs": [
+    {"label": "TMEM_2x16_SortedTop8_SHFL7", "metric": "SHFL", "impossible_at": 7, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.003, "vars": 2402, "clauses": 9539, "model": "arbitrary-slot-and-mode+full-local-sort+xor-in-{1}"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 1, "slots": [7,0], "pair_modes": ["CE_P0_MAX"]},
+    {"idx": 1, "stage": 0, "xor_mask": 1, "slots": [6,1], "pair_modes": ["CE_P0_MAX"]},
+    {"idx": 2, "stage": 0, "xor_mask": 1, "slots": [5,2], "pair_modes": ["CE_P0_MAX"]},
+    {"idx": 3, "stage": 0, "xor_mask": 1, "slots": [4,3], "pair_modes": ["CE_P0_MAX"]},
+    {"idx": 4, "stage": 0, "xor_mask": 1, "slots": [3,4], "pair_modes": ["CE_P0_MAX"]},
+    {"idx": 5, "stage": 0, "xor_mask": 1, "slots": [2,5], "pair_modes": ["CE_P0_MAX"]},
+    {"idx": 6, "stage": 0, "xor_mask": 1, "slots": [1,6], "pair_modes": ["CE_P0_MAX"]},
+    {"idx": 7, "stage": 0, "xor_mask": 1, "slots": [0,7], "pair_modes": ["CE_P0_MAX"]}
+  ],
+  "notes": "Single-stage antipodal CE + BitonicMerge8: exact minimum S=1, SHFL=8 (SHFL=7 proven UNSAT by CaDiCaL; 2^32 UNSAT)."
+}

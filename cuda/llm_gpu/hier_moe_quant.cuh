@@ -29,6 +29,7 @@
 
 #include <cstdint>
 #include <cmath>
+#include "dpx_common.cuh"
 
 #ifndef __CUDACC__
   #ifndef __device__
@@ -51,82 +52,21 @@ namespace llm_gpu {
 
 #ifndef SORTFORGE_LLM_GPU_SORTABLE_F32_DEFINED
 #define SORTFORGE_LLM_GPU_SORTABLE_F32_DEFINED
-__host__ __device__ __forceinline__ int32_t float_to_sortable_i32(float f) {
-#if defined(__CUDA_ARCH__)
-    uint32_t u = static_cast<uint32_t>(__float_as_int(f));
-#else
-    uint32_t u = 0;
-    __builtin_memcpy(&u, &f, sizeof(u));
-#endif
-    uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
-    return static_cast<int32_t>(u ^ mask);
-}
-
-__host__ __device__ __forceinline__ float sortable_i32_to_float(int32_t k) {
-    uint32_t u = static_cast<uint32_t>(k);
-    uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
-    uint32_t bits = u ^ mask;
-#if defined(__CUDA_ARCH__)
-    return __int_as_float(static_cast<int32_t>(bits));
-#else
-    float f = 0.0f;
-    __builtin_memcpy(&f, &bits, sizeof(f));
-    return f;
-#endif
-}
+using sortforge::dpx::float_to_sortable_i32;
+using sortforge::dpx::sortable_i32_to_float;
 #endif
 
-// Packed 32-bit Descending BF16 Key-Value: (sortable_bf16 << 16) | (0xFFFF - idx)
-// Guarantees 100% bit-exact BF16 ordering + deterministic smaller-ID tie-breaking in ONE DPX register!
-__host__ __device__ __forceinline__ int32_t pack_bf16_kv_desc(uint16_t bf16_bits, uint16_t idx) {
-    uint16_t smask = static_cast<uint16_t>(static_cast<int16_t>(bf16_bits) >> 15) & 0x7fffu;
-    int16_t skey = static_cast<int16_t>(bf16_bits ^ smask);
-    uint16_t inv_idx = static_cast<uint16_t>(0xffffu - idx);
-    return (static_cast<int32_t>(skey) << 16) | static_cast<int32_t>(inv_idx);
-}
-
-__host__ __device__ __forceinline__ uint16_t unpack_bf16_kv_idx(int32_t kv) {
-    return static_cast<uint16_t>(0xffffu - (static_cast<uint32_t>(kv) & 0xffffu));
-}
-
-__host__ __device__ __forceinline__ uint16_t unpack_bf16_kv_bits(int32_t kv) {
-    uint16_t su = static_cast<uint16_t>(static_cast<uint32_t>(kv) >> 16);
-    uint16_t smask = static_cast<uint16_t>(static_cast<int16_t>(su) >> 15) & 0x7fffu;
-    return static_cast<uint16_t>(su ^ smask);
-}
+using sortforge::dpx::pack_bf16_kv_desc;
+using sortforge::dpx::unpack_bf16_kv_idx;
+using sortforge::dpx::unpack_bf16_kv_bits;
 
 #ifndef SORTFORGE_LLM_GPU_DPX_SORT_DESC_DEFINED
 #define SORTFORGE_LLM_GPU_DPX_SORT_DESC_DEFINED
-// Hopper/Blackwell (SM90+) 2-instruction Sort2 descending: (a, b) -> (max, min)
 __device__ __forceinline__ void dpx_sort2_desc_s32(int32_t& a, int32_t& b) {
-#if defined(__CUDA_ARCH__)
-    int32_t hi = max(a, b);
-    int32_t lo = min(a, b);
-#else
-    int32_t hi = (a >= b) ? a : b;
-    int32_t lo = (a >= b) ? b : a;
-#endif
-    a = hi;
-    b = lo;
+    sortforge::dpx::sort2_desc_s32(a, b);
 }
-
-// Hopper/Blackwell (SM90+) 4-instruction DPX Sort3 descending: (a, b, c) -> (max, mid, min)
-// Compiles to: VIMNMX3 (min3 + max3) + 2x LOP3.B32 0x96 (3-input XOR: mid = a^b^c^lo^hi)!
 __device__ __forceinline__ void dpx_sort3_desc_s32(int32_t& a, int32_t& b, int32_t& c) {
-#if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-    int32_t lo = __vimin3_s32(a, b, c);
-    int32_t hi = __vimax3_s32(a, b, c);
-    int32_t t, mid;
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(t)   : "r"(a), "r"(b), "r"(c));
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(t), "r"(lo), "r"(hi));
-    a = hi; b = mid; c = lo;
-#else
-    int32_t lo = (a < b) ? ((a < c) ? a : c) : ((b < c) ? b : c);
-    int32_t hi = (a > b) ? ((a > c) ? a : c) : ((b > c) ? b : c);
-    int32_t mid = static_cast<int32_t>((static_cast<uint32_t>(a) ^ static_cast<uint32_t>(b) ^ static_cast<uint32_t>(c)) ^
-                                       static_cast<uint32_t>(lo) ^ static_cast<uint32_t>(hi));
-    a = hi; b = mid; c = lo;
-#endif
+    sortforge::dpx::sort3_desc_s32(a, b, c);
 }
 #endif
 

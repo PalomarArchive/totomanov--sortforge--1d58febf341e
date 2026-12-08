@@ -1,0 +1,38 @@
+{
+  "name": "DeepSeekV2_Top3_8_warp_xor",
+  "family": "DeepSeek-V2",
+  "model": "warp_xor",
+  "N": 8,
+  "K": 3,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "DeepSeek-V2 8-lane Warp-XOR Top-3 group selector",
+  "depth": 4,
+  "sort3": 0,
+  "sort2": 16,
+  "total_gates": 16,
+  "dpx_insns": 32,
+  "amd_cdna4_valu_insns": 32,
+  "ce_equiv": 16,
+  "baseline": "Bitonic(8)",
+  "baseline_depth": 6,
+  "baseline_cost": 6,
+  "lower_bound": "EXACT OPTIMAL D*=4 shfls PROVED (D=3 UNSAT)",
+  "notes": "Pure __shfl_xor_sync Top3(8)",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^8_UNSAT + EXHAUSTIVE_SWAR",
+  "proof_sec": 0.00015,
+  "proof_vars": 43,
+  "proof_clauses": 101,
+  "xor_layers": [
+    {"mask": 5, "dir_mask": "0x000000b8"},
+    {"mask": 1, "dir_mask": "0x00000056"},
+    {"mask": 7, "dir_mask": "0x00000071"},
+    {"mask": 4, "dir_mask": "0x0000000f"}
+  ],
+  "layers": [
+    [[5, 0], [4, 1], [7, 2], [3, 6]],
+    [[1, 0], [2, 3], [4, 5], [6, 7]],
+    [[0, 7], [6, 1], [5, 2], [4, 3]],
+    [[0, 4], [1, 5], [2, 6], [3, 7]]
+  ]
+}

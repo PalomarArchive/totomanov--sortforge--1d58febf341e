@@ -1,0 +1,28 @@
+{
+  "name": "EAGLE_4x8_SortedTop4_DPX",
+  "family": "EAGLE-3",
+  "task": "beam_merge_4x8_to_SortedTop4_pruned32to16",
+  "backend": "hopper_blackwell_dpx3",
+  "n": 32,
+  "k_out": 4,
+  "depth": 4,
+  "sort2_gates": 6,
+  "sort3_gates": 9,
+  "live_dpx_insns": 48,
+  "bitonic_baseline_depth": 15,
+  "depth_speedup_vs_bitonic": 3.750,
+  "precondition_state_space": "9^4 (6,561)",
+  "proof_type": "EXACT Monolithic Precondition CaDiCaL Tseitin UNSAT",
+  "verified": true,
+  "proof_sec": 0.001,
+  "proof_vars": 205,
+  "proof_clauses": 757,
+  "notes": "Pruned 32->16 => Hopper/Blackwell DPX-3 D=4 (3.75x vs Bitonic32 D=15!)",
+  "keep_wires_desc": [24, 25, 26, 27],
+  "layers": [
+    [[3,0,9], [2,10], [1,11,8], [19,16,25], [18,26], [17,27,24]],
+    [[0,10,11], [9,8], [16,26,27], [25,24]],
+    [[10,8,25], [11,27], [9,26,24]],
+    [[8,27,26], [25,24]]
+  ]
+}

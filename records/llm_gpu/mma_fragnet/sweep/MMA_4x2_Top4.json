@@ -1,0 +1,49 @@
+{
+  "name": "MMA_4x2_Top4",
+  "group": "MMA_4x2",
+  "arch_target": "NVIDIA SM80/SM90/SM100",
+  "family": "pipelined-opt-shfl",
+  "task": "Top-4",
+  "lanes": 4,
+  "regs_per_lane": 2,
+  "N": 8,
+  "k": 4,
+  "rows_per_warp_or_wave": 8,
+  "warp_or_wave_width": 32,
+  "allowed_xor_masks": [1,2],
+  "fragment_layout": "mma.m16n8k16: col(t,k) = 2*t + k",
+  "output_layout": "4-lane r[0] (1 winner/lane)",
+  "output_wires": [0,2,4,6],
+  "stage_depth_S": 3,
+  "total_shuffles_SHFL": 3,
+  "fminmax_ops_per_thread": 7,
+  "dpx3_ops_per_thread": 7,
+  "cdna4_ops_per_thread": 7,
+  "sort3_blocks_per_thread": 0,
+  "shared_memory_or_lds_bytes": 0,
+  "syncthreads_or_barriers": 0,
+  "baseline_smem_or_lds_bytes_per_warp": 256,
+  "baseline_bitonic_stages": 6,
+  "baseline_naive_shfl": 6,
+  "shfl_speedup_vs_naive": 2.000,
+  "stage_speedup_vs_bitonic": 2.000,
+  "verification": {
+    "swar_2n_exact": true,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^8",
+    "cadical_sec": 0.000,
+    "cadical_vars": 69,
+    "cadical_clauses": 210
+  },
+  "lower_bound_proofs": [
+    {"label": "MMA_4x2_Top4_4lane(1,1,1,1)_SHFL2", "metric": "SHFL", "impossible_at": 2, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.017, "vars": 6351, "clauses": 25629, "model": "arbitrary-slot-and-mode+full-local-sort+xor-in-{1,2}"},
+    {"label": "MMA_4x2_Top4_S1_UNSAT", "metric": "S", "impossible_at": 1, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.004, "vars": 5072, "clauses": 21189, "model": "full-2shfl-parallel-stages+Sort2+xor-in-{1,2}"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 2, "slots": [0,0,0,0], "pair_modes": ["SWAP","SWAP"]},
+    {"idx": 1, "stage": 1, "xor_mask": 1, "slots": [0,0,0,0], "pair_modes": ["SWAP","SWAP"]},
+    {"idx": 2, "stage": 2, "xor_mask": 2, "slots": [0,0,0,0], "pair_modes": ["SWAP","SWAP"]}
+  ],
+  "notes": "Pure zero-branch uniform SWAP(r[0]) mask=2,1,2 achieving exact minimum SHFL=3 (SHFL=2 and S=1 proven UNSAT by CaDiCaL)."
+}

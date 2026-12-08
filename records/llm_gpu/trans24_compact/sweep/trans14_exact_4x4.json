@@ -1,0 +1,46 @@
+{
+  "name": "Trans14-Factored",
+  "task": "exact_transposable_1_4_sparsity_4x4_bipartite_matching",
+  "valid_masks": 24,
+  "bijection_proof": {
+    "profiles": 6,
+    "ways_per_half": 2,
+    "identity": "6 * (2 * 2) = 24 = 4!",
+    "unique_masks_covered": 24,
+    "invalid_masks": 0,
+    "verified_exact_bijection": true
+  },
+  "op_counts": {
+    "bruteforce_24_naive": {"adds": 96, "binary_maxes": 23, "total_ops": 119},
+    "bruteforce_24_tight": {"adds": 72, "binary_maxes": 23, "total_ops": 95},
+    "trans14_factored_dpx": {"adds": 30, "binary_maxes": 13, "dpx_vmax3": 2, "total_dpx_ops": 45, "total_scalar_ops": 47, "tournament_depth": 2}
+  },
+  "verification": {
+    "exact_int64_tiles": 500000,
+    "exact_int64_errors": 0,
+    "packed_u14_tiles": 100000,
+    "packed_u14_errors": 0,
+    "fp32_tiles": 1000000,
+    "fp32_invalid": 0,
+    "fp32_gaps_gt_1e5": 0,
+    "fp32_max_rel_gap": 0.0000e+00,
+    "hungarian_cross_check_tiles": 50000,
+    "hungarian_errors": 0,
+    "avx2_verified_tiles": 65536,
+    "avx2_errors": 0
+  },
+  "live_avx2_benchmark": {
+    "cpu": "12th Gen Intel Core i3-12100 (Alder Lake AVX2)",
+    "tsc_ghz": 3.302,
+    "tiles_per_run": 65536,
+    "results": [
+      {"kernel": "AVX2-8Tile Trans14-Factored u32", "cycles_per_tile": 5.170, "ns_per_tile": 1.569, "mtiles_per_sec": 637.510, "gtiles_per_sec": 0.63751},
+      {"kernel": "AVX2-8Tile Trans14-Factored FP32", "cycles_per_tile": 6.499, "ns_per_tile": 1.970, "mtiles_per_sec": 507.641, "gtiles_per_sec": 0.50764},
+      {"kernel": "AVX2-8Tile BruteForce-24 FP32", "cycles_per_tile": 21.948, "ns_per_tile": 6.649, "mtiles_per_sec": 150.396, "gtiles_per_sec": 0.15040},
+      {"kernel": "Scalar Trans14-Factored u32", "cycles_per_tile": 13.579, "ns_per_tile": 4.114, "mtiles_per_sec": 243.083, "gtiles_per_sec": 0.24308},
+      {"kernel": "Scalar Trans14-Factored FP32", "cycles_per_tile": 18.203, "ns_per_tile": 5.515, "mtiles_per_sec": 181.324, "gtiles_per_sec": 0.18132},
+      {"kernel": "Scalar BruteForce-24 FP32", "cycles_per_tile": 197.117, "ns_per_tile": 59.709, "mtiles_per_sec": 16.748, "gtiles_per_sec": 0.01675},
+      {"kernel": "Scalar Hungarian-4x4 (Kuhn-Munk)", "cycles_per_tile": 353.983, "ns_per_tile": 107.201, "mtiles_per_sec": 9.328, "gtiles_per_sec": 0.00933}
+    ]
+  }
+}

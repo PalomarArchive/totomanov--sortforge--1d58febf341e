@@ -1,0 +1,33 @@
+{
+  "name": "AiterEPT_Sort5_2ce",
+  "family": "ROCm-aiter-EPT",
+  "model": "2ce",
+  "N": 5,
+  "K": 5,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "ROCm/aiter EPT=5 (160E/32 (DeepSeek-V2)) register Sort(5) replacing bubble sort",
+  "depth": 5,
+  "sort3": 0,
+  "sort2": 9,
+  "total_gates": 9,
+  "dpx_insns": 18,
+  "amd_cdna4_valu_insns": 18,
+  "ce_equiv": 9,
+  "baseline": "aiter O(N^2) bubble sort",
+  "baseline_depth": 7,
+  "baseline_cost": 10,
+  "lower_bound": "Known optimal 2-CE size/depth sorting network",
+  "notes": "Cuts 10 bubble CEs -> 9 CEs (7 -> 5 depth)",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^5_UNSAT + EXHAUSTIVE_SWAR",
+  "proof_sec": 0.00025,
+  "proof_vars": 35,
+  "proof_clauses": 71,
+  "layers": [
+    [[0, 3], [1, 4]],
+    [[0, 2], [1, 3]],
+    [[0, 1], [2, 4]],
+    [[1, 2], [3, 4]],
+    [[2, 3]]
+  ]
+}

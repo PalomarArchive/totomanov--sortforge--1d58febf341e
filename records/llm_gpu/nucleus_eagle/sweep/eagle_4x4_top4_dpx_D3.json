@@ -1,0 +1,27 @@
+{
+  "name": "EAGLE_4x4_Top4_DPX",
+  "family": "EAGLE-3",
+  "task": "beam_merge_4x4_to_Top4",
+  "backend": "hopper_blackwell_dpx3",
+  "n": 16,
+  "k_out": 4,
+  "depth": 3,
+  "sort2_gates": 8,
+  "sort3_gates": 6,
+  "live_dpx_insns": 40,
+  "bitonic_baseline_depth": 10,
+  "depth_speedup_vs_bitonic": 3.333,
+  "precondition_state_space": "5^4 (625)",
+  "proof_type": "EXACT Monolithic Precondition CaDiCaL Tseitin UNSAT",
+  "verified": true,
+  "proof_sec": 0.001,
+  "proof_vars": 113,
+  "proof_clauses": 406,
+  "notes": "EXACT DEPTH-OPTIMAL DPX-3 (D=2 proved UNSAT across all 4 L1 partitions!): D=3 (3.33x vs Bitonic16 D=10!)",
+  "keep_wires_desc": [4, 5, 7, 6],
+  "layers": [
+    [[3,0,5], [2,6], [1,7,4], [11,8,13], [10,14], [9,15,12]],
+    [[0,6,7], [5,4], [8,14,15], [13,12]],
+    [[14,4], [15,5], [13,7], [12,6]]
+  ]
+}

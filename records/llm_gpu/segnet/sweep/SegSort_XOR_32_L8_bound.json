@@ -1,0 +1,8 @@
+{
+  "name": "SegSort_XOR_32_L8_bound",
+  "N": 32, "L": 8,
+  "previous_best_depth": 11,
+  "previous_unsat_lower_bound": 7,
+  "new_unsat_lower_bound": 8,
+  "notes": "Tightened pure-XOR UNSAT lower bound via CaDiCaL + sound commutation symmetry breaking (D=8 UNSAT in 8.36s)"
+}

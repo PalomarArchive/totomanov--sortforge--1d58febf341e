@@ -1,0 +1,39 @@
+{
+  "name": "EAGLE_4x4_SortedTop4_XOR",
+  "family": "EAGLE-3",
+  "task": "beam_merge_4x4_to_SortedTop4",
+  "backend": "pure_warp_xor",
+  "n": 16,
+  "k_out": 4,
+  "depth": 6,
+  "warp_ilp_shfl_stages": 6,
+  "sort2_gates": 24,
+  "sort3_gates": 0,
+  "live_dpx_insns": 48,
+  "bitonic_baseline_depth": 10,
+  "depth_speedup_vs_bitonic": 1.667,
+  "precondition_state_space": "5^4 (625)",
+  "proof_type": "EXACT Monolithic Precondition CaDiCaL Tseitin UNSAT",
+  "verified": true,
+  "proof_sec": 0.001,
+  "proof_vars": 130,
+  "proof_clauses": 427,
+  "notes": "16-lane half-warp Pure-XOR D=6 (D=4 proved UNSAT in 2-CE; 1.67x vs Bitonic16 D=10)",
+  "keep_wires_desc": [0, 1, 2, 3],
+  "xor_schedule": [
+    {"stage": 0, "mask": 15, "active_span": 16, "note": "HalfMirror 4x4->2x4 mask=15"},
+    {"stage": 1, "mask": 2, "active_span": 8, "note": "BitonicClean(4) stride=2"},
+    {"stage": 2, "mask": 1, "active_span": 8, "note": "BitonicClean(4) stride=1"},
+    {"stage": 3, "mask": 7, "active_span": 8, "note": "HalfMirror 2x4->1x4 mask=7"},
+    {"stage": 4, "mask": 2, "active_span": 4, "note": "BitonicClean(4) stride=2"},
+    {"stage": 5, "mask": 1, "active_span": 4, "note": "BitonicClean(4) stride=1"}
+  ],
+  "layers": [
+    [[15,0], [14,1], [13,2], [12,3], [11,4], [10,5], [9,6], [8,7]],
+    [[2,0], [3,1], [6,4], [7,5]],
+    [[1,0], [3,2], [5,4], [7,6]],
+    [[7,0], [6,1], [5,2], [4,3]],
+    [[2,0], [3,1]],
+    [[1,0], [3,2]]
+  ]
+}

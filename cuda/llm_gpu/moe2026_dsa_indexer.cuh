@@ -32,6 +32,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <string.h>
+#include "dpx_common.cuh"
 
 #if defined(MOE2026_HOST_SIM)
   #ifndef MOE2026_DEV
@@ -64,29 +65,8 @@ struct KV {
     uint32_t idx;
 };
 
-MOE2026_DEV int32_t float_to_sortable_i32(float f) {
-    uint32_t u;
-#if defined(MOE2026_HOST_SIM)
-    memcpy(&u, &f, 4);
-#else
-    u = __float_as_uint(f);
-#endif
-    uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
-    return static_cast<int32_t>(u ^ mask);
-}
-
-MOE2026_DEV float sortable_i32_to_float(int32_t k) {
-    uint32_t u = static_cast<uint32_t>(k);
-    uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
-    u ^= mask;
-#if defined(MOE2026_HOST_SIM)
-    float f;
-    memcpy(&f, &u, 4);
-    return f;
-#else
-    return __uint_as_float(u);
-#endif
-}
+MOE2026_DEV int32_t float_to_sortable_i32(float f) { return sortforge::dpx::float_to_sortable_i32(f); }
+MOE2026_DEV float sortable_i32_to_float(int32_t k) { return sortforge::dpx::sortable_i32_to_float(k); }
 
 // Descending Sort2 on float scores (a >= b)
 MOE2026_DEV void sort2_desc_f32(float& a, float& b) {
@@ -106,26 +86,14 @@ MOE2026_DEV void sort2_desc_f32(float& a, float& b) {
 //   - AMD CDNA 4 MI355X (gfx950):             3 native VALU insns (fmaxf/fminf + __builtin_amdgcn_fmed3f)
 MOE2026_DEV void sort3_desc_f32(float& a, float& b, float& c) {
 #if !defined(MOE2026_HOST_SIM) && defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-    int32_t ka = float_to_sortable_i32(a);
-    int32_t kb = float_to_sortable_i32(b);
-    int32_t kc = float_to_sortable_i32(c);
-    int32_t hi = __vimax3_s32(ka, kb, kc);
-    int32_t lo = __vimin3_s32(ka, kb, kc);
-    int32_t tmp, mid;
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(ka), "r"(kb), "r"(kc));
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(hi), "r"(lo));
-    a = sortable_i32_to_float(hi);
-    b = sortable_i32_to_float(mid);
-    c = sortable_i32_to_float(lo);
+    int32_t ka = float_to_sortable_i32(a), kb = float_to_sortable_i32(b), kc = float_to_sortable_i32(c);
+    sortforge::dpx::sort3_desc_s32(ka, kb, kc);
+    a = sortable_i32_to_float(ka); b = sortable_i32_to_float(kb); c = sortable_i32_to_float(kc);
 #elif !defined(MOE2026_HOST_SIM) && (defined(__HIP_PLATFORM_AMD__) || defined(__AMDGCN__))
-    float hi  = fmaxf(fmaxf(a, b), c);
-    float mid = __builtin_amdgcn_fmed3f(a, b, c);
-    float lo  = fminf(fminf(a, b), c);
+    float hi = fmaxf(fmaxf(a, b), c), mid = __builtin_amdgcn_fmed3f(a, b, c), lo = fminf(fminf(a, b), c);
     a = hi; b = mid; c = lo;
 #else
-    sort2_desc_f32(a, b);
-    sort2_desc_f32(b, c);
-    sort2_desc_f32(a, b);
+    sort2_desc_f32(a, b); sort2_desc_f32(b, c); sort2_desc_f32(a, b);
 #endif
 }
 
@@ -144,9 +112,7 @@ MOE2026_DEV void sort3_desc_kv(KV& a, KV& b, KV& c) {
 #if !defined(MOE2026_HOST_SIM) && defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
     // Pack into 64-bit sortable key or use 32-bit DPX-3 on distinct scores with exact tie fallback:
     // Fast exact 3-element descending network using branchless predicated selects (compiles to FSETP+SEL)
-    sort2_desc_kv(a, b);
-    sort2_desc_kv(b, c);
-    sort2_desc_kv(a, b);
+    sort2_desc_kv(a, b); sort2_desc_kv(b, c); sort2_desc_kv(a, b);
 #elif !defined(MOE2026_HOST_SIM) && (defined(__HIP_PLATFORM_AMD__) || defined(__AMDGCN__))
     // AMD CDNA 4 MI355X: v_med3_f32 score fast-path when scores are distinct, atomic fallback on tie
     float s_hi  = fmaxf(fmaxf(a.val, b.val), c.val);
@@ -158,14 +124,10 @@ MOE2026_DEV void sort3_desc_kv(KV& a, KV& b, KV& c) {
         uint32_t i_mid = a.idx ^ b.idx ^ c.idx ^ i_hi ^ i_lo;
         a = {s_hi, i_hi}; b = {s_mid, i_mid}; c = {s_lo, i_lo};
     } else {
-        sort2_desc_kv(a, b);
-        sort2_desc_kv(b, c);
-        sort2_desc_kv(a, b);
+        sort2_desc_kv(a, b); sort2_desc_kv(b, c); sort2_desc_kv(a, b);
     }
 #else
-    sort2_desc_kv(a, b);
-    sort2_desc_kv(b, c);
-    sort2_desc_kv(a, b);
+    sort2_desc_kv(a, b); sort2_desc_kv(b, c); sort2_desc_kv(a, b);
 #endif
 }
 
@@ -190,9 +152,7 @@ MOE2026_DEV void sort3_asc_u32(uint32_t& a, uint32_t& b, uint32_t& c) {
     uint32_t mid = __builtin_amdgcn_umed3(a, b, c);
     a = lo; b = mid; c = hi;
 #else
-    sort2_asc_u32(a, b);
-    sort2_asc_u32(b, c);
-    sort2_asc_u32(a, b);
+    sort2_asc_u32(a, b); sort2_asc_u32(b, c); sort2_asc_u32(a, b);
 #endif
 }
 
@@ -205,22 +165,13 @@ MOE2026_DEV void sort3_asc_u32(uint32_t& a, uint32_t& b, uint32_t& c) {
 // Formally verified: KimiK2_Merge3x8_Top8_dpx3_D3.json (9^3 UNSAT, 13 Sort3 + 1 Sort2 = 54 DPX / 41 AMD VALU)
 MOE2026_DEV void kimi_k2_merge_3x8_top8_dpx3(KV w[24]) {
     // Layer 0 (8x Sort3): antipodal 3-way filter — kills 12 of 24 wires immediately!
-    sort3_desc_kv(w[0], w[15], w[16]);
-    sort3_desc_kv(w[1], w[14], w[17]);
-    sort3_desc_kv(w[2], w[13], w[18]);
-    sort3_desc_kv(w[3], w[12], w[19]);
-    sort3_desc_kv(w[4], w[11], w[20]);
-    sort3_desc_kv(w[5], w[10], w[21]);
-    sort3_desc_kv(w[6], w[9],  w[22]);
-    sort3_desc_kv(w[7], w[8],  w[23]);
+    sort3_desc_kv(w[0], w[15], w[16]); sort3_desc_kv(w[1], w[14], w[17]); sort3_desc_kv(w[2], w[13], w[18]);
+    sort3_desc_kv(w[3], w[12], w[19]); sort3_desc_kv(w[4], w[11], w[20]); sort3_desc_kv(w[5], w[10], w[21]);
+    sort3_desc_kv(w[6], w[9],  w[22]); sort3_desc_kv(w[7], w[8],  w[23]);
     // Layer 1 (3x Sort3 on surviving 12 wires)
-    sort3_desc_kv(w[1], w[2], w[15]);
-    sort3_desc_kv(w[3], w[6], w[14]);
-    sort3_desc_kv(w[4], w[5], w[7]);
+    sort3_desc_kv(w[1], w[2], w[15]); sort3_desc_kv(w[3], w[6], w[14]); sort3_desc_kv(w[4], w[5], w[7]);
     // Layer 2 (2x Sort3 + 1x Sort2 -> exact Top-8 on w[0..7])
-    sort2_desc_kv(w[4], w[12]);
-    sort3_desc_kv(w[5], w[14], w[13]);
-    sort3_desc_kv(w[6], w[7],  w[15]);
+    sort2_desc_kv(w[4], w[12]); sort3_desc_kv(w[5], w[14], w[13]); sort3_desc_kv(w[6], w[7],  w[15]);
 }
 
 // Native D=5 3-Way Sorted Merge: 3 sorted descending 8-runs w[0..7], w[8..15], w[16..23]
@@ -228,33 +179,18 @@ MOE2026_DEV void kimi_k2_merge_3x8_top8_dpx3(KV w[24]) {
 // Formally verified: KimiK2_Merge3x8_SortedTop8_dpx3_D5.json (9^3 UNSAT, 20 Sort3 + 3 Sort2 = 86 DPX / 66 AMD VALU)
 MOE2026_DEV void kimi_k2_merge_3x8_sorted_top8_dpx3(KV w[24]) {
     // Layer 0
-    sort3_desc_kv(w[0], w[15], w[16]);
-    sort3_desc_kv(w[1], w[14], w[17]);
-    sort3_desc_kv(w[2], w[13], w[18]);
-    sort3_desc_kv(w[3], w[12], w[19]);
-    sort3_desc_kv(w[4], w[11], w[20]);
-    sort3_desc_kv(w[5], w[10], w[21]);
-    sort3_desc_kv(w[6], w[9],  w[22]);
-    sort3_desc_kv(w[7], w[8],  w[23]);
+    sort3_desc_kv(w[0], w[15], w[16]); sort3_desc_kv(w[1], w[14], w[17]); sort3_desc_kv(w[2], w[13], w[18]);
+    sort3_desc_kv(w[3], w[12], w[19]); sort3_desc_kv(w[4], w[11], w[20]); sort3_desc_kv(w[5], w[10], w[21]);
+    sort3_desc_kv(w[6], w[9],  w[22]); sort3_desc_kv(w[7], w[8],  w[23]);
     // Layer 1
-    sort2_desc_kv(w[1], w[5]);
-    sort3_desc_kv(w[0], w[2], w[7]);
-    sort3_desc_kv(w[3], w[6], w[14]);
-    sort3_desc_kv(w[15], w[13], w[12]);
+    sort2_desc_kv(w[1], w[5]); sort3_desc_kv(w[0], w[2], w[7]); sort3_desc_kv(w[3], w[6], w[14]); sort3_desc_kv(w[15], w[13], w[12]);
     // Layer 2
-    sort2_desc_kv(w[14], w[13]);
-    sort3_desc_kv(w[0], w[1], w[2]);
-    sort3_desc_kv(w[3], w[5], w[15]);
-    sort3_desc_kv(w[4], w[6], w[7]);
+    sort2_desc_kv(w[14], w[13]); sort3_desc_kv(w[0], w[1], w[2]); sort3_desc_kv(w[3], w[5], w[15]); sort3_desc_kv(w[4], w[6], w[7]);
     // Layer 3
-    sort3_desc_kv(w[0], w[4], w[5]);
-    sort3_desc_kv(w[1], w[3], w[13]);
-    sort3_desc_kv(w[2], w[6], w[12]);
+    sort3_desc_kv(w[0], w[4], w[5]); sort3_desc_kv(w[1], w[3], w[13]); sort3_desc_kv(w[2], w[6], w[12]);
     sort3_desc_kv(w[7], w[15], w[14]);
     // Layer 4
-    sort2_desc_kv(w[0], w[1]);
-    sort3_desc_kv(w[2], w[3], w[4]);
-    sort3_desc_kv(w[5], w[6], w[7]);
+    sort2_desc_kv(w[0], w[1]); sort3_desc_kv(w[2], w[3], w[4]); sort3_desc_kv(w[5], w[6], w[7]);
 }
 
 // ============================================================================
@@ -267,26 +203,14 @@ MOE2026_DEV void kimi_k2_merge_3x8_sorted_top8_dpx3(KV w[24]) {
 // Beats padded 2x16->SortedTop-16 (D*=4, 96 DPX) by 1 full layer and 43.8% fewer instructions!
 MOE2026_DEV void qwen3_merge_2x10_sorted_top10_dpx3(KV w[20]) {
     // Layer 0
-    sort2_desc_kv(w[7], w[18]);
-    sort2_desc_kv(w[4], w[12]);
-    sort2_desc_kv(w[1], w[15]);
-    sort2_desc_kv(w[8], w[17]);
-    sort2_desc_kv(w[5], w[11]);
-    sort2_desc_kv(w[2], w[14]);
-    sort3_desc_kv(w[0], w[9], w[16]);
-    sort3_desc_kv(w[6], w[10], w[19]);
+    sort2_desc_kv(w[7], w[18]); sort2_desc_kv(w[4], w[12]); sort2_desc_kv(w[1], w[15]); sort2_desc_kv(w[8], w[17]);
+    sort2_desc_kv(w[5], w[11]); sort2_desc_kv(w[2], w[14]); sort3_desc_kv(w[0], w[9], w[16]); sort3_desc_kv(w[6], w[10], w[19]);
     sort2_desc_kv(w[3], w[13]);
     // Layer 1
-    sort2_desc_kv(w[1], w[4]);
-    sort3_desc_kv(w[7], w[12], w[15]);
-    sort2_desc_kv(w[2], w[5]);
-    sort3_desc_kv(w[8], w[11], w[14]);
-    sort3_desc_kv(w[0], w[3], w[6]);
-    sort3_desc_kv(w[9], w[10], w[13]);
+    sort2_desc_kv(w[1], w[4]); sort3_desc_kv(w[7], w[12], w[15]); sort2_desc_kv(w[2], w[5]); sort3_desc_kv(w[8], w[11], w[14]);
+    sort3_desc_kv(w[0], w[3], w[6]); sort3_desc_kv(w[9], w[10], w[13]);
     // Layer 2
-    sort3_desc_kv(w[1], w[2], w[3]);
-    sort3_desc_kv(w[4], w[5], w[6]);
-    sort3_desc_kv(w[7], w[8], w[9]);
+    sort3_desc_kv(w[1], w[2], w[3]); sort3_desc_kv(w[4], w[5], w[6]); sort3_desc_kv(w[7], w[8], w[9]);
 }
 
 // Exact Optimal D*=1 Antipodal Merge: 2 sorted descending 10-runs -> exact unordered Top-10 on w[0..9]
@@ -342,12 +266,8 @@ MOE2026_DEV void dpx_merge8x8_desc(KV w[16]) {
     sort3_desc_kv(w[0], w[3], w[6]); sort3_desc_kv(w[9], w[12], w[15]);
     sort3_desc_kv(w[1], w[4], w[7]); sort3_desc_kv(w[8], w[11], w[14]);
     // Layer 2 (final triples shifted by virtual +inf at slot -1):
-    sort2_desc_kv(w[0], w[1]);
-    sort3_desc_kv(w[2], w[3], w[4]);
-    sort3_desc_kv(w[5], w[6], w[7]);
-    sort3_desc_kv(w[8], w[9], w[10]);
-    sort3_desc_kv(w[11], w[12], w[13]);
-    sort2_desc_kv(w[14], w[15]);
+    sort2_desc_kv(w[0], w[1]); sort3_desc_kv(w[2], w[3], w[4]); sort3_desc_kv(w[5], w[6], w[7]); sort3_desc_kv(w[8], w[9], w[10]);
+    sort3_desc_kv(w[11], w[12], w[13]); sort2_desc_kv(w[14], w[15]);
 }
 
 MOE2026_DEV void dpx_sort16_desc(KV w[16]) {

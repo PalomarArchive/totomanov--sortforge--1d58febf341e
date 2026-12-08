@@ -1,0 +1,52 @@
+{
+  "name": "MMA_4x2_Sort8",
+  "group": "MMA_4x2",
+  "arch_target": "NVIDIA SM80/SM90/SM100",
+  "family": "bitonic-3stage",
+  "task": "Sort-8 (min-S)",
+  "lanes": 4,
+  "regs_per_lane": 2,
+  "N": 8,
+  "k": 8,
+  "rows_per_warp_or_wave": 8,
+  "warp_or_wave_width": 32,
+  "allowed_xor_masks": [1,2],
+  "fragment_layout": "mma.m16n8k16: col(t,k) = 2*t + k",
+  "output_layout": "4-lane blocked desc (t0:0..1 .. t3:6..7)",
+  "output_wires": [0,1,2,3,4,5,6,7],
+  "stage_depth_S": 3,
+  "total_shuffles_SHFL": 6,
+  "fminmax_ops_per_thread": 14,
+  "dpx3_ops_per_thread": 14,
+  "cdna4_ops_per_thread": 14,
+  "sort3_blocks_per_thread": 0,
+  "shared_memory_or_lds_bytes": 0,
+  "syncthreads_or_barriers": 0,
+  "baseline_smem_or_lds_bytes_per_warp": 256,
+  "baseline_bitonic_stages": 6,
+  "baseline_naive_shfl": 6,
+  "shfl_speedup_vs_naive": 1.000,
+  "stage_speedup_vs_bitonic": 2.000,
+  "verification": {
+    "swar_2n_exact": true,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^8",
+    "cadical_sec": 0.000,
+    "cadical_vars": 71,
+    "cadical_clauses": 190
+  },
+  "lower_bound_proofs": [
+    {"label": "MMA_4x2_Sort8_S2_UNSAT", "metric": "S", "impossible_at": 2, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.013, "vars": 10143, "clauses": 42101, "model": "full-2shfl-parallel-stages+Sort2+xor-in-{1,2}"},
+    {"label": "MMA_4x2_Sort8_SHFL4", "metric": "SHFL", "impossible_at": 4, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.110, "vars": 12701, "clauses": 50981, "model": "arbitrary-slot-and-mode+full-local-sort+xor-in-{1,2}"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 1, "slots": [0,1,0,1], "pair_modes": ["CE_P0_MAX","CE_P1_MAX"]},
+    {"idx": 1, "stage": 0, "xor_mask": 1, "slots": [1,0,1,0], "pair_modes": ["CE_P0_MAX","CE_P1_MAX"]},
+    {"idx": 2, "stage": 1, "xor_mask": 2, "slots": [0,0,1,1], "pair_modes": ["CE_P0_MAX","CE_P0_MAX"]},
+    {"idx": 3, "stage": 1, "xor_mask": 2, "slots": [1,1,0,0], "pair_modes": ["CE_P0_MAX","CE_P0_MAX"]},
+    {"idx": 4, "stage": 2, "xor_mask": 1, "slots": [0,1,0,1], "pair_modes": ["CE_P0_MAX","CE_P0_MAX"]},
+    {"idx": 5, "stage": 2, "xor_mask": 1, "slots": [1,0,1,0], "pair_modes": ["CE_P0_MAX","CE_P0_MAX"]}
+  ],
+  "notes": "Exact minimum stage depth S=3 (S=2 proven UNSAT by CaDiCaL); zero-branch 3-stage Bitonic Merge-Split (SHFL=6)."
+}

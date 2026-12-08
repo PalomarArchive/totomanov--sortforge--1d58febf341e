@@ -1,0 +1,24 @@
+{
+  "name": "Sparse_8_16_2CE",
+  "task": "unordered_topk:8_of_16",
+  "arch": "Unconstrained 2-CE",
+  "M": 16,
+  "K": 8,
+  "depth": 7,
+  "total_ces": 46,
+  "full_ces": 38,
+  "half_ces_dead_output": 8,
+  "effective_insns": 84,
+  "verified_states_2M": 65536,
+  "optimality": "D=7, C=46 (2xSort8+8 Halver; D=4 UNSAT std+pinL0; D=6 UNSAT after 4xSort4)",
+  "direction": "descending (max->a, min->b; unordered Top-K on wires 0..K-1)",
+  "layers": [
+    [[0,1], [8,9], [2,3], [10,11], [4,5], [12,13], [6,7], [14,15]],
+    [[0,2], [8,10], [1,3], [9,11], [4,6], [12,14], [5,7], [13,15]],
+    [[1,2], [9,10], [5,6], [13,14], [0,4], [8,12], [3,7], [11,15]],
+    [[1,5], [9,13], [2,6], [10,14], [0,15], [7,8]],
+    [[2,4], [10,12], [3,5], [11,13]],
+    [[1,2], [9,10], [3,4], [11,12], [5,6], [13,14]],
+    [[1,14], [2,13], [3,12], [4,11], [5,10], [6,9]]
+  ]
+}

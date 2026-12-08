@@ -1,0 +1,29 @@
+{
+  "name": "MoE_K6_Merge2x6_Top6",
+  "family": "MoE2026-K6",
+  "model": "2ce",
+  "N": 12,
+  "K": 6,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "2x6 sorted-run merge -> exact unordered Top-6 on wires 0..5",
+  "depth": 1,
+  "sort3": 0,
+  "sort2": 6,
+  "total_gates": 6,
+  "dpx_insns": 12,
+  "amd_cdna4_valu_insns": 12,
+  "ce_equiv": 6,
+  "baseline": "Padded 2x8 merge",
+  "baseline_depth": 1,
+  "baseline_cost": 8,
+  "lower_bound": "EXACT OPTIMAL D*=1 (D=0 trivial UNSAT)",
+  "notes": "Antipodal 6 CEs (25% less traffic/CEs vs padded 2x8)",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_7^2_UNSAT",
+  "proof_sec": 0.00008,
+  "proof_vars": 27,
+  "proof_clauses": 51,
+  "layers": [
+    [[0, 11], [1, 10], [2, 9], [3, 8], [4, 7], [5, 6]]
+  ]
+}

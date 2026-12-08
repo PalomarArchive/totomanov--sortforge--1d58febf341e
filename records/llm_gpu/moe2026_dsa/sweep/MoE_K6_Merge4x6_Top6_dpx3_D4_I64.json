@@ -1,0 +1,32 @@
+{
+  "name": "MoE_K6_Merge4x6_Top6_dpx3",
+  "family": "MoE2026-K6",
+  "model": "dpx3",
+  "N": 24,
+  "K": 6,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "4x6 sorted-run merge -> exact unordered Top-6 on wires 0..5 (DPX-3 / CDNA4)",
+  "depth": 4,
+  "sort3": 4,
+  "sort2": 24,
+  "total_gates": 28,
+  "dpx_insns": 64,
+  "amd_cdna4_valu_insns": 60,
+  "ce_equiv": 36,
+  "baseline": "Padded 4x8 DPX-3 merge",
+  "baseline_depth": 4,
+  "baseline_cost": 96,
+  "lower_bound": "2x Merge2x6_SortedTop6 (D=3) + antipodal Merge2x6_Top6 (D=1) = D=4",
+  "notes": "7^4 = 2401 state space verified via CaDiCaL Tseitin UNSAT",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_7^4_UNSAT",
+  "proof_sec": 0.00050,
+  "proof_vars": 87,
+  "proof_clauses": 225,
+  "layers": [
+    [[0, 8], [3, 11], [1, 7], [4, 10], [2, 6], [5, 9], [12, 20], [15, 23], [13, 19], [16, 22], [14, 18], [17, 21]],
+    [[3, 8], [4, 7], [5, 6], [15, 20], [16, 19], [17, 18]],
+    [[0, 1, 2], [3, 4, 5], [12, 13, 14], [15, 16, 17]],
+    [[0, 17], [1, 16], [2, 15], [3, 14], [4, 13], [5, 12]]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "AiterEPT_Sort10_dpx3",
+  "family": "ROCm-aiter-EPT",
+  "model": "dpx3",
+  "N": 10,
+  "K": 10,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "ROCm/aiter EPT=10 (320E/32) DPX-3 / AMD v_med3_f32 Sort(10)",
+  "depth": 5,
+  "sort3": 10,
+  "sort2": 7,
+  "total_gates": 17,
+  "dpx_insns": 54,
+  "amd_cdna4_valu_insns": 44,
+  "ce_equiv": 37,
+  "baseline": "aiter O(N^2) bubble sort",
+  "baseline_depth": 17,
+  "baseline_cost": 90,
+  "lower_bound": "Optimal/record DPX-3 depth sorting network",
+  "notes": "Only 17 gates (10 s3 + 7 s2) = 54 DPX / 44 AMD VALU vs 45 bubble CEs",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^10_UNSAT + EXHAUSTIVE_SWAR",
+  "proof_sec": 0.00029,
+  "proof_vars": 81,
+  "proof_clauses": 219,
+  "layers": [
+    [[0, 1, 2], [3, 4, 5], [6, 7], [8, 9]],
+    [[3, 7], [0, 6, 9], [1, 5, 8]],
+    [[0, 1, 3], [2, 7, 9], [4, 5, 6]],
+    [[1, 4], [6, 9], [7, 8], [2, 3, 5]],
+    [[8, 9], [2, 3, 4], [5, 6, 7]]
+  ]
+}

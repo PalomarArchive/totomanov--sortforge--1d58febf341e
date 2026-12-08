@@ -1,0 +1,32 @@
+{
+  "name": "MoE_K6_Merge2x6_SortedTop6_2ce",
+  "family": "MoE2026-K6",
+  "model": "2ce",
+  "N": 12,
+  "K": 6,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "2x6 sorted-run merge -> exact SortedTop-6 descending on wires 0..5 (2-CE)",
+  "depth": 4,
+  "sort3": 0,
+  "sort2": 15,
+  "total_gates": 15,
+  "dpx_insns": 30,
+  "amd_cdna4_valu_insns": 30,
+  "ce_equiv": 15,
+  "baseline": "Padded 2x8 Bitonic Merge",
+  "baseline_depth": 4,
+  "baseline_cost": 20,
+  "lower_bound": "EXACT OPTIMAL D*=4 PROVED (D=3 unconditional UNSAT in 0.045075s)",
+  "notes": "Exact SAT-forged 2-CE 2x6->SortedTop6",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_7^2_UNSAT + D=3_UNSAT",
+  "proof_sec": 0.00024,
+  "proof_vars": 60,
+  "proof_clauses": 125,
+  "layers": [
+    [[0, 8], [1, 9], [2, 10], [3, 11]],
+    [[2, 6], [3, 7], [4, 8], [5, 9]],
+    [[0, 2], [1, 3], [4, 6], [5, 7]],
+    [[1, 2], [3, 4], [5, 6]]
+  ]
+}

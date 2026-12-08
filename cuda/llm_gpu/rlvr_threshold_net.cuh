@@ -26,7 +26,6 @@
 #if defined(RLVR_THRESHOLD_HOST_SIM)
   #include <cstring>
   #include <algorithm>
-  #include <bit>
   #define RLVR_HD inline
 #elif defined(__HIP_PLATFORM_AMD__)
   #include <hip/hip_runtime.h>
@@ -214,24 +213,15 @@ RLVR_HD float rlvr_select_3_of_16_dpx3(const float in[16]) {
     #pragma unroll
     for (int i = 0; i < 16; ++i) k[i] = canonicalize_key(in[i]);
     // Layer 0
-    dpx_sort3_desc(k[3], k[1], k[2]);
-    dpx_sort3_desc(k[0], k[4], k[5]);
-    dpx_sort3_desc(k[6], k[7], k[8]);
-    dpx_sort3_desc(k[9], k[10], k[11]);
-    dpx_sort3_desc(k[12], k[13], k[14]);
+    dpx_sort3_desc(k[3], k[1], k[2]); dpx_sort3_desc(k[0], k[4], k[5]); dpx_sort3_desc(k[6], k[7], k[8]);
+    dpx_sort3_desc(k[9], k[10], k[11]); dpx_sort3_desc(k[12], k[13], k[14]);
     // Layer 1
-    dpx_sort3_desc(k[3], k[0], k[6]);
-    k[1] = dpx_max3(k[1], k[4], k[7]);
-    k[2] = dpx_max3(k[2], k[5], k[8]);
-    dpx_sort3_desc(k[9], k[12], k[15]);
-    k[10] = dpx_max2(k[10], k[13]);
-    k[11] = dpx_max2(k[11], k[14]);
+    dpx_sort3_desc(k[3], k[0], k[6]); k[1] = dpx_max3(k[1], k[4], k[7]); k[2] = dpx_max3(k[2], k[5], k[8]);
+    dpx_sort3_desc(k[9], k[12], k[15]); k[10] = dpx_max2(k[10], k[13]); k[11] = dpx_max2(k[11], k[14]);
     // Layer 2
     dpx_maxmed3_desc(k[3], k[0], k[3], k[0], k[10]);
     // Layer 3
-    k[11] = dpx_max3(k[11], k[1], k[15]);
-    k[0] = dpx_med3(k[12], k[0], k[3]);
-    k[9] = dpx_max3(k[9], k[2], k[6]);
+    k[11] = dpx_max3(k[11], k[1], k[15]); k[0] = dpx_med3(k[12], k[0], k[3]); k[9] = dpx_max3(k[9], k[2], k[6]);
     // Layer 4
     k[0] = dpx_med3(k[11], k[0], k[9]);
     return key_to_float(k[0]);
@@ -244,28 +234,16 @@ RLVR_HD float rlvr_select_4_of_16_dpx3(const float in[16]) {
     #pragma unroll
     for (int i = 0; i < 16; ++i) k[i] = canonicalize_key(in[i]);
     // Layer 0
-    dpx_sort3_desc(k[14], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort3_desc(k[6], k[7], k[8]);
-    dpx_sort3_desc(k[9], k[10], k[11]);
-    dpx_sort3_desc(k[12], k[13], k[0]);
+    dpx_sort3_desc(k[14], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort3_desc(k[6], k[7], k[8]);
+    dpx_sort3_desc(k[9], k[10], k[11]); dpx_sort3_desc(k[12], k[13], k[0]);
     // Layer 1
-    dpx_sort3_desc(k[14], k[3], k[6]);
-    dpx_sort3_desc(k[1], k[4], k[7]);
-    dpx_maxmed3_desc(k[2], k[5], k[2], k[5], k[8]);
-    dpx_sort3_desc(k[9], k[12], k[15]);
-    dpx_sort2_desc(k[10], k[13]);
-    dpx_sort2_desc(k[11], k[0]);
+    dpx_sort3_desc(k[14], k[3], k[6]); dpx_sort3_desc(k[1], k[4], k[7]); dpx_maxmed3_desc(k[2], k[5], k[2], k[5], k[8]);
+    dpx_sort3_desc(k[9], k[12], k[15]); dpx_sort2_desc(k[10], k[13]); dpx_sort2_desc(k[11], k[0]);
     // Layer 2
-    k[2] = dpx_max2(k[2], k[13]);
-    k[0] = dpx_min2(k[5], k[0]);
-    k[1] = dpx_max3(k[1], k[11], k[15]);
-    dpx_maxmed3_desc(k[4], k[6], k[4], k[6], k[9]);
-    dpx_maxmed3_desc(k[7], k[10], k[7], k[10], k[12]);
+    k[2] = dpx_max2(k[2], k[13]); k[0] = dpx_min2(k[5], k[0]); k[1] = dpx_max3(k[1], k[11], k[15]);
+    dpx_maxmed3_desc(k[4], k[6], k[4], k[6], k[9]); dpx_maxmed3_desc(k[7], k[10], k[7], k[10], k[12]);
     // Layer 3
-    k[1] = dpx_med3(k[10], k[1], k[14]);
-    k[0] = dpx_max3(k[0], k[6], k[7]);
-    k[3] = dpx_med3(k[4], k[3], k[2]);
+    k[1] = dpx_med3(k[10], k[1], k[14]); k[0] = dpx_max3(k[0], k[6], k[7]); k[3] = dpx_med3(k[4], k[3], k[2]);
     // Layer 4
     k[0] = dpx_med3(k[1], k[0], k[3]);
     return key_to_float(k[0]);
@@ -278,78 +256,37 @@ RLVR_HD float rlvr_select_6_of_32_dpx3(const float in[32]) {
     #pragma unroll
     for (int i = 0; i < 32; ++i) k[i] = canonicalize_key(in[i]);
     // Layer 0
-    dpx_sort3_desc(k[5], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[0]);
-    dpx_sort3_desc(k[6], k[7], k[8]);
-    dpx_sort3_desc(k[9], k[10], k[11]);
-    dpx_sort3_desc(k[12], k[13], k[14]);
-    dpx_sort3_desc(k[15], k[16], k[17]);
-    dpx_sort3_desc(k[18], k[19], k[20]);
-    dpx_sort3_desc(k[21], k[22], k[23]);
-    dpx_sort3_desc(k[24], k[25], k[26]);
-    dpx_sort2_desc(k[27], k[28]);
-    dpx_sort3_desc(k[29], k[30], k[31]);
+    dpx_sort3_desc(k[5], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[0]); dpx_sort3_desc(k[6], k[7], k[8]);
+    dpx_sort3_desc(k[9], k[10], k[11]); dpx_sort3_desc(k[12], k[13], k[14]); dpx_sort3_desc(k[15], k[16], k[17]);
+    dpx_sort3_desc(k[18], k[19], k[20]); dpx_sort3_desc(k[21], k[22], k[23]); dpx_sort3_desc(k[24], k[25], k[26]);
+    dpx_sort2_desc(k[27], k[28]); dpx_sort3_desc(k[29], k[30], k[31]);
     // Layer 1
-    dpx_sort3_desc(k[5], k[3], k[6]);
-    dpx_sort3_desc(k[1], k[4], k[7]);
-    dpx_maxmed3_desc(k[2], k[0], k[2], k[0], k[8]);
-    dpx_sort3_desc(k[9], k[12], k[15]);
-    dpx_sort3_desc(k[10], k[13], k[16]);
-    dpx_maxmed3_desc(k[11], k[14], k[11], k[14], k[17]);
-    dpx_sort3_desc(k[18], k[21], k[24]);
-    dpx_sort3_desc(k[19], k[22], k[25]);
-    dpx_maxmed3_desc(k[20], k[23], k[20], k[23], k[26]);
-    dpx_sort2_desc(k[27], k[29]);
-    dpx_sort2_desc(k[28], k[31]);
+    dpx_sort3_desc(k[5], k[3], k[6]); dpx_sort3_desc(k[1], k[4], k[7]); dpx_maxmed3_desc(k[2], k[0], k[2], k[0], k[8]);
+    dpx_sort3_desc(k[9], k[12], k[15]); dpx_sort3_desc(k[10], k[13], k[16]); dpx_maxmed3_desc(k[11], k[14], k[11], k[14], k[17]);
+    dpx_sort3_desc(k[18], k[21], k[24]); dpx_sort3_desc(k[19], k[22], k[25]); dpx_maxmed3_desc(k[20], k[23], k[20], k[23], k[26]);
+    dpx_sort2_desc(k[27], k[29]); dpx_sort2_desc(k[28], k[31]);
     // Layer 2
-    dpx_sort3_desc(k[2], k[4], k[6]);
-    k[0] = dpx_max2(k[0], k[7]);
-    dpx_sort3_desc(k[11], k[13], k[15]);
-    k[14] = dpx_max2(k[14], k[16]);
-    dpx_sort3_desc(k[20], k[22], k[24]);
-    k[23] = dpx_max2(k[23], k[25]);
+    dpx_sort3_desc(k[2], k[4], k[6]); k[0] = dpx_max2(k[0], k[7]); dpx_sort3_desc(k[11], k[13], k[15]);
+    k[14] = dpx_max2(k[14], k[16]); dpx_sort3_desc(k[20], k[22], k[24]); k[23] = dpx_max2(k[23], k[25]);
     dpx_sort3_desc(k[28], k[29], k[30]);
     // Layer 3
-    dpx_sort3_desc(k[1], k[2], k[3]);
-    k[0] = dpx_max2(k[0], k[6]);
-    dpx_sort3_desc(k[10], k[11], k[12]);
-    k[14] = dpx_max2(k[14], k[15]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
-    k[23] = dpx_max2(k[23], k[24]);
+    dpx_sort3_desc(k[1], k[2], k[3]); k[0] = dpx_max2(k[0], k[6]); dpx_sort3_desc(k[10], k[11], k[12]);
+    k[14] = dpx_max2(k[14], k[15]); dpx_sort3_desc(k[19], k[20], k[21]); k[23] = dpx_max2(k[23], k[24]);
     // Layer 4
-    k[5] = dpx_max2(k[5], k[14]);
-    k[1] = dpx_max2(k[1], k[13]);
-    k[2] = dpx_max2(k[2], k[12]);
-    k[3] = dpx_max2(k[3], k[11]);
-    k[4] = dpx_max2(k[4], k[10]);
-    k[0] = dpx_max2(k[0], k[9]);
-    k[19] = dpx_max2(k[19], k[31]);
-    k[20] = dpx_max2(k[20], k[30]);
-    k[21] = dpx_max2(k[21], k[29]);
-    k[22] = dpx_max2(k[22], k[28]);
-    k[23] = dpx_max2(k[23], k[27]);
+    k[5] = dpx_max2(k[5], k[14]); k[1] = dpx_max2(k[1], k[13]); k[2] = dpx_max2(k[2], k[12]); k[3] = dpx_max2(k[3], k[11]);
+    k[4] = dpx_max2(k[4], k[10]); k[0] = dpx_max2(k[0], k[9]); k[19] = dpx_max2(k[19], k[31]); k[20] = dpx_max2(k[20], k[30]);
+    k[21] = dpx_max2(k[21], k[29]); k[22] = dpx_max2(k[22], k[28]); k[23] = dpx_max2(k[23], k[27]);
     // Layer 5
-    dpx_sort2_desc(k[5], k[3]);
-    dpx_sort2_desc(k[1], k[4]);
-    dpx_sort2_desc(k[2], k[0]);
-    dpx_sort2_desc(k[18], k[21]);
-    dpx_sort2_desc(k[19], k[22]);
-    dpx_sort2_desc(k[20], k[23]);
+    dpx_sort2_desc(k[5], k[3]); dpx_sort2_desc(k[1], k[4]); dpx_sort2_desc(k[2], k[0]); dpx_sort2_desc(k[18], k[21]);
+    dpx_sort2_desc(k[19], k[22]); dpx_sort2_desc(k[20], k[23]);
     // Layer 6
-    dpx_sort3_desc(k[5], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[0]);
-    dpx_sort3_desc(k[18], k[19], k[20]);
+    dpx_sort3_desc(k[5], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[0]); dpx_sort3_desc(k[18], k[19], k[20]);
     dpx_sort3_desc(k[21], k[22], k[23]);
     // Layer 7
-    k[5] = dpx_max2(k[5], k[23]);
-    k[1] = dpx_max2(k[1], k[22]);
-    k[2] = dpx_max2(k[2], k[21]);
-    k[3] = dpx_max2(k[3], k[20]);
-    k[4] = dpx_max2(k[4], k[19]);
-    k[0] = dpx_max2(k[0], k[18]);
+    k[5] = dpx_max2(k[5], k[23]); k[1] = dpx_max2(k[1], k[22]); k[2] = dpx_max2(k[2], k[21]); k[3] = dpx_max2(k[3], k[20]);
+    k[4] = dpx_max2(k[4], k[19]); k[0] = dpx_max2(k[0], k[18]);
     // Layer 8
-    k[2] = dpx_min3(k[5], k[1], k[2]);
-    k[0] = dpx_min3(k[3], k[4], k[0]);
+    k[2] = dpx_min3(k[5], k[1], k[2]); k[0] = dpx_min3(k[3], k[4], k[0]);
     // Layer 9
     k[0] = dpx_min2(k[2], k[0]);
     return key_to_float(k[0]);
@@ -362,85 +299,40 @@ RLVR_HD float rlvr_select_7_of_32_dpx3(const float in[32]) {
     #pragma unroll
     for (int i = 0; i < 32; ++i) k[i] = canonicalize_key(in[i]);
     // Layer 0
-    dpx_sort3_desc(k[6], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort2_desc(k[0], k[7]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort3_desc(k[11], k[12], k[13]);
-    dpx_sort2_desc(k[14], k[15]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
-    dpx_sort2_desc(k[22], k[23]);
-    dpx_sort3_desc(k[24], k[25], k[26]);
-    dpx_sort3_desc(k[27], k[28], k[29]);
-    dpx_sort2_desc(k[30], k[31]);
+    dpx_sort3_desc(k[6], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort2_desc(k[0], k[7]); dpx_sort3_desc(k[8], k[9], k[10]);
+    dpx_sort3_desc(k[11], k[12], k[13]); dpx_sort2_desc(k[14], k[15]); dpx_sort3_desc(k[16], k[17], k[18]);
+    dpx_sort3_desc(k[19], k[20], k[21]); dpx_sort2_desc(k[22], k[23]); dpx_sort3_desc(k[24], k[25], k[26]);
+    dpx_sort3_desc(k[27], k[28], k[29]); dpx_sort2_desc(k[30], k[31]);
     // Layer 1
-    dpx_sort2_desc(k[6], k[3]);
-    dpx_sort3_desc(k[1], k[4], k[0]);
-    dpx_sort3_desc(k[2], k[5], k[7]);
-    dpx_sort2_desc(k[8], k[11]);
-    dpx_sort3_desc(k[9], k[12], k[14]);
-    dpx_sort3_desc(k[10], k[13], k[15]);
-    dpx_sort2_desc(k[16], k[19]);
-    dpx_sort3_desc(k[17], k[20], k[22]);
-    dpx_sort3_desc(k[18], k[21], k[23]);
-    dpx_sort2_desc(k[24], k[27]);
-    dpx_sort3_desc(k[25], k[28], k[30]);
-    dpx_sort3_desc(k[26], k[29], k[31]);
+    dpx_sort2_desc(k[6], k[3]); dpx_sort3_desc(k[1], k[4], k[0]); dpx_sort3_desc(k[2], k[5], k[7]); dpx_sort2_desc(k[8], k[11]);
+    dpx_sort3_desc(k[9], k[12], k[14]); dpx_sort3_desc(k[10], k[13], k[15]); dpx_sort2_desc(k[16], k[19]);
+    dpx_sort3_desc(k[17], k[20], k[22]); dpx_sort3_desc(k[18], k[21], k[23]); dpx_sort2_desc(k[24], k[27]);
+    dpx_sort3_desc(k[25], k[28], k[30]); dpx_sort3_desc(k[26], k[29], k[31]);
     // Layer 2
-    dpx_sort3_desc(k[2], k[3], k[4]);
-    dpx_sort3_desc(k[10], k[11], k[12]);
-    dpx_sort3_desc(k[18], k[19], k[20]);
+    dpx_sort3_desc(k[2], k[3], k[4]); dpx_sort3_desc(k[10], k[11], k[12]); dpx_sort3_desc(k[18], k[19], k[20]);
     dpx_sort3_desc(k[26], k[27], k[28]);
     // Layer 3
-    dpx_sort3_desc(k[6], k[1], k[2]);
-    dpx_sort3_desc(k[4], k[5], k[0]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort3_desc(k[12], k[13], k[14]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[20], k[21], k[22]);
-    dpx_sort3_desc(k[24], k[25], k[26]);
-    dpx_sort3_desc(k[28], k[29], k[30]);
+    dpx_sort3_desc(k[6], k[1], k[2]); dpx_sort3_desc(k[4], k[5], k[0]); dpx_sort3_desc(k[8], k[9], k[10]);
+    dpx_sort3_desc(k[12], k[13], k[14]); dpx_sort3_desc(k[16], k[17], k[18]); dpx_sort3_desc(k[20], k[21], k[22]);
+    dpx_sort3_desc(k[24], k[25], k[26]); dpx_sort3_desc(k[28], k[29], k[30]);
     // Layer 4
-    dpx_sort2_desc(k[6], k[10]);
-    dpx_sort2_desc(k[1], k[9]);
-    dpx_sort2_desc(k[2], k[8]);
-    k[4] = dpx_max2(k[4], k[15]);
-    k[5] = dpx_max2(k[5], k[14]);
-    k[0] = dpx_max2(k[0], k[13]);
-    k[7] = dpx_max2(k[7], k[12]);
-    dpx_sort2_desc(k[16], k[26]);
-    dpx_sort2_desc(k[17], k[25]);
-    dpx_sort2_desc(k[18], k[24]);
-    k[20] = dpx_max2(k[20], k[31]);
-    k[21] = dpx_max2(k[21], k[30]);
-    k[22] = dpx_max2(k[22], k[29]);
-    k[23] = dpx_max2(k[23], k[28]);
+    dpx_sort2_desc(k[6], k[10]); dpx_sort2_desc(k[1], k[9]); dpx_sort2_desc(k[2], k[8]); k[4] = dpx_max2(k[4], k[15]);
+    k[5] = dpx_max2(k[5], k[14]); k[0] = dpx_max2(k[0], k[13]); k[7] = dpx_max2(k[7], k[12]); dpx_sort2_desc(k[16], k[26]);
+    dpx_sort2_desc(k[17], k[25]); dpx_sort2_desc(k[18], k[24]); k[20] = dpx_max2(k[20], k[31]); k[21] = dpx_max2(k[21], k[30]);
+    k[22] = dpx_max2(k[22], k[29]); k[23] = dpx_max2(k[23], k[28]);
     // Layer 5
-    dpx_sort3_desc(k[6], k[1], k[2]);
-    dpx_maxmed3_desc(k[3], k[0], k[3], k[0], k[10]);
-    dpx_maxmed3_desc(k[4], k[7], k[4], k[7], k[9]);
-    dpx_maxmed3_desc(k[5], k[8], k[5], k[8], k[11]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_maxmed3_desc(k[19], k[22], k[19], k[22], k[26]);
-    dpx_maxmed3_desc(k[20], k[23], k[20], k[23], k[25]);
+    dpx_sort3_desc(k[6], k[1], k[2]); dpx_maxmed3_desc(k[3], k[0], k[3], k[0], k[10]); dpx_maxmed3_desc(k[4], k[7], k[4], k[7], k[9]);
+    dpx_maxmed3_desc(k[5], k[8], k[5], k[8], k[11]); dpx_sort3_desc(k[16], k[17], k[18]);
+    dpx_maxmed3_desc(k[19], k[22], k[19], k[22], k[26]); dpx_maxmed3_desc(k[20], k[23], k[20], k[23], k[25]);
     dpx_maxmed3_desc(k[21], k[24], k[21], k[24], k[27]);
     // Layer 6
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    k[0] = dpx_max3(k[0], k[7], k[8]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
+    dpx_sort3_desc(k[3], k[4], k[5]); k[0] = dpx_max3(k[0], k[7], k[8]); dpx_sort3_desc(k[19], k[20], k[21]);
     k[22] = dpx_max3(k[22], k[23], k[24]);
     // Layer 7
-    k[6] = dpx_max2(k[6], k[22]);
-    k[1] = dpx_max2(k[1], k[21]);
-    k[2] = dpx_max2(k[2], k[20]);
-    k[3] = dpx_max2(k[3], k[19]);
-    k[4] = dpx_max2(k[4], k[18]);
-    k[5] = dpx_max2(k[5], k[17]);
-    k[0] = dpx_max2(k[0], k[16]);
+    k[6] = dpx_max2(k[6], k[22]); k[1] = dpx_max2(k[1], k[21]); k[2] = dpx_max2(k[2], k[20]); k[3] = dpx_max2(k[3], k[19]);
+    k[4] = dpx_max2(k[4], k[18]); k[5] = dpx_max2(k[5], k[17]); k[0] = dpx_max2(k[0], k[16]);
     // Layer 8
-    k[2] = dpx_min3(k[6], k[1], k[2]);
-    k[5] = dpx_min3(k[3], k[4], k[5]);
+    k[2] = dpx_min3(k[6], k[1], k[2]); k[5] = dpx_min3(k[3], k[4], k[5]);
     // Layer 9
     k[0] = dpx_min3(k[2], k[5], k[0]);
     return key_to_float(k[0]);
@@ -453,87 +345,40 @@ RLVR_HD float rlvr_select_8_of_32_dpx3(const float in[32]) {
     #pragma unroll
     for (int i = 0; i < 32; ++i) k[i] = canonicalize_key(in[i]);
     // Layer 0
-    dpx_sort3_desc(k[7], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort2_desc(k[6], k[0]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort3_desc(k[11], k[12], k[13]);
-    dpx_sort2_desc(k[14], k[15]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
-    dpx_sort2_desc(k[22], k[23]);
-    dpx_sort3_desc(k[24], k[25], k[26]);
-    dpx_sort3_desc(k[27], k[28], k[29]);
-    dpx_sort2_desc(k[30], k[31]);
+    dpx_sort3_desc(k[7], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort2_desc(k[6], k[0]); dpx_sort3_desc(k[8], k[9], k[10]);
+    dpx_sort3_desc(k[11], k[12], k[13]); dpx_sort2_desc(k[14], k[15]); dpx_sort3_desc(k[16], k[17], k[18]);
+    dpx_sort3_desc(k[19], k[20], k[21]); dpx_sort2_desc(k[22], k[23]); dpx_sort3_desc(k[24], k[25], k[26]);
+    dpx_sort3_desc(k[27], k[28], k[29]); dpx_sort2_desc(k[30], k[31]);
     // Layer 1
-    dpx_sort2_desc(k[7], k[3]);
-    dpx_sort3_desc(k[1], k[4], k[6]);
-    dpx_sort3_desc(k[2], k[5], k[0]);
-    dpx_sort2_desc(k[8], k[11]);
-    dpx_sort3_desc(k[9], k[12], k[14]);
-    dpx_sort3_desc(k[10], k[13], k[15]);
-    dpx_sort2_desc(k[16], k[19]);
-    dpx_sort3_desc(k[17], k[20], k[22]);
-    dpx_sort3_desc(k[18], k[21], k[23]);
-    dpx_sort2_desc(k[24], k[27]);
-    dpx_sort3_desc(k[25], k[28], k[30]);
-    dpx_sort3_desc(k[26], k[29], k[31]);
+    dpx_sort2_desc(k[7], k[3]); dpx_sort3_desc(k[1], k[4], k[6]); dpx_sort3_desc(k[2], k[5], k[0]); dpx_sort2_desc(k[8], k[11]);
+    dpx_sort3_desc(k[9], k[12], k[14]); dpx_sort3_desc(k[10], k[13], k[15]); dpx_sort2_desc(k[16], k[19]);
+    dpx_sort3_desc(k[17], k[20], k[22]); dpx_sort3_desc(k[18], k[21], k[23]); dpx_sort2_desc(k[24], k[27]);
+    dpx_sort3_desc(k[25], k[28], k[30]); dpx_sort3_desc(k[26], k[29], k[31]);
     // Layer 2
-    dpx_sort3_desc(k[2], k[3], k[4]);
-    dpx_sort3_desc(k[10], k[11], k[12]);
-    dpx_sort3_desc(k[18], k[19], k[20]);
+    dpx_sort3_desc(k[2], k[3], k[4]); dpx_sort3_desc(k[10], k[11], k[12]); dpx_sort3_desc(k[18], k[19], k[20]);
     dpx_sort3_desc(k[26], k[27], k[28]);
     // Layer 3
-    dpx_sort3_desc(k[7], k[1], k[2]);
-    dpx_sort3_desc(k[4], k[5], k[6]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort3_desc(k[12], k[13], k[14]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[20], k[21], k[22]);
-    dpx_sort3_desc(k[24], k[25], k[26]);
-    dpx_sort3_desc(k[28], k[29], k[30]);
+    dpx_sort3_desc(k[7], k[1], k[2]); dpx_sort3_desc(k[4], k[5], k[6]); dpx_sort3_desc(k[8], k[9], k[10]);
+    dpx_sort3_desc(k[12], k[13], k[14]); dpx_sort3_desc(k[16], k[17], k[18]); dpx_sort3_desc(k[20], k[21], k[22]);
+    dpx_sort3_desc(k[24], k[25], k[26]); dpx_sort3_desc(k[28], k[29], k[30]);
     // Layer 4
-    dpx_sort2_desc(k[7], k[10]);
-    dpx_sort2_desc(k[1], k[9]);
-    dpx_sort2_desc(k[2], k[8]);
-    k[4] = dpx_max2(k[4], k[15]);
-    k[5] = dpx_max2(k[5], k[14]);
-    k[6] = dpx_max2(k[6], k[13]);
-    k[0] = dpx_max2(k[0], k[12]);
-    dpx_sort2_desc(k[16], k[26]);
-    dpx_sort2_desc(k[17], k[25]);
-    dpx_sort2_desc(k[18], k[24]);
-    k[20] = dpx_max2(k[20], k[31]);
-    k[21] = dpx_max2(k[21], k[30]);
-    k[22] = dpx_max2(k[22], k[29]);
-    k[23] = dpx_max2(k[23], k[28]);
+    dpx_sort2_desc(k[7], k[10]); dpx_sort2_desc(k[1], k[9]); dpx_sort2_desc(k[2], k[8]); k[4] = dpx_max2(k[4], k[15]);
+    k[5] = dpx_max2(k[5], k[14]); k[6] = dpx_max2(k[6], k[13]); k[0] = dpx_max2(k[0], k[12]); dpx_sort2_desc(k[16], k[26]);
+    dpx_sort2_desc(k[17], k[25]); dpx_sort2_desc(k[18], k[24]); k[20] = dpx_max2(k[20], k[31]); k[21] = dpx_max2(k[21], k[30]);
+    k[22] = dpx_max2(k[22], k[29]); k[23] = dpx_max2(k[23], k[28]);
     // Layer 5
-    dpx_sort3_desc(k[7], k[1], k[2]);
-    dpx_maxmed3_desc(k[3], k[6], k[3], k[6], k[10]);
-    dpx_maxmed3_desc(k[4], k[0], k[4], k[0], k[9]);
-    dpx_maxmed3_desc(k[5], k[8], k[5], k[8], k[11]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_maxmed3_desc(k[19], k[22], k[19], k[22], k[26]);
-    dpx_maxmed3_desc(k[20], k[23], k[20], k[23], k[25]);
+    dpx_sort3_desc(k[7], k[1], k[2]); dpx_maxmed3_desc(k[3], k[6], k[3], k[6], k[10]); dpx_maxmed3_desc(k[4], k[0], k[4], k[0], k[9]);
+    dpx_maxmed3_desc(k[5], k[8], k[5], k[8], k[11]); dpx_sort3_desc(k[16], k[17], k[18]);
+    dpx_maxmed3_desc(k[19], k[22], k[19], k[22], k[26]); dpx_maxmed3_desc(k[20], k[23], k[20], k[23], k[25]);
     dpx_maxmed3_desc(k[21], k[24], k[21], k[24], k[27]);
     // Layer 6
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_maxmed3_desc(k[6], k[0], k[6], k[0], k[8]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
+    dpx_sort3_desc(k[3], k[4], k[5]); dpx_maxmed3_desc(k[6], k[0], k[6], k[0], k[8]); dpx_sort3_desc(k[19], k[20], k[21]);
     dpx_maxmed3_desc(k[22], k[23], k[22], k[23], k[24]);
     // Layer 7
-    k[7] = dpx_max2(k[7], k[23]);
-    k[1] = dpx_max2(k[1], k[22]);
-    k[2] = dpx_max2(k[2], k[21]);
-    k[3] = dpx_max2(k[3], k[20]);
-    k[4] = dpx_max2(k[4], k[19]);
-    k[5] = dpx_max2(k[5], k[18]);
-    k[6] = dpx_max2(k[6], k[17]);
-    k[0] = dpx_max2(k[0], k[16]);
+    k[7] = dpx_max2(k[7], k[23]); k[1] = dpx_max2(k[1], k[22]); k[2] = dpx_max2(k[2], k[21]); k[3] = dpx_max2(k[3], k[20]);
+    k[4] = dpx_max2(k[4], k[19]); k[5] = dpx_max2(k[5], k[18]); k[6] = dpx_max2(k[6], k[17]); k[0] = dpx_max2(k[0], k[16]);
     // Layer 8
-    k[2] = dpx_min3(k[7], k[1], k[2]);
-    k[5] = dpx_min3(k[3], k[4], k[5]);
-    k[0] = dpx_min2(k[6], k[0]);
+    k[2] = dpx_min3(k[7], k[1], k[2]); k[5] = dpx_min3(k[3], k[4], k[5]); k[0] = dpx_min2(k[6], k[0]);
     // Layer 9
     k[0] = dpx_min3(k[2], k[5], k[0]);
     return key_to_float(k[0]);
@@ -546,236 +391,91 @@ RLVR_HD float rlvr_select_13_of_64_dpx3(const float in[64]) {
     #pragma unroll
     for (int i = 0; i < 64; ++i) k[i] = canonicalize_key(in[i]);
     // Layer 0
-    dpx_sort3_desc(k[12], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort2_desc(k[6], k[7]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort3_desc(k[11], k[0], k[13]);
-    dpx_sort2_desc(k[14], k[15]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
-    dpx_sort2_desc(k[22], k[23]);
-    dpx_sort3_desc(k[24], k[25], k[26]);
-    dpx_sort3_desc(k[27], k[28], k[29]);
-    dpx_sort2_desc(k[30], k[31]);
-    dpx_sort3_desc(k[32], k[33], k[34]);
-    dpx_sort3_desc(k[35], k[36], k[37]);
-    dpx_sort2_desc(k[38], k[39]);
-    dpx_sort3_desc(k[40], k[41], k[42]);
-    dpx_sort3_desc(k[43], k[44], k[45]);
-    dpx_sort2_desc(k[46], k[47]);
-    dpx_sort3_desc(k[48], k[49], k[50]);
-    dpx_sort3_desc(k[51], k[52], k[53]);
-    dpx_sort2_desc(k[54], k[55]);
-    dpx_sort3_desc(k[56], k[57], k[58]);
-    dpx_sort3_desc(k[59], k[60], k[61]);
-    dpx_sort2_desc(k[62], k[63]);
+    dpx_sort3_desc(k[12], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort2_desc(k[6], k[7]);
+    dpx_sort3_desc(k[8], k[9], k[10]); dpx_sort3_desc(k[11], k[0], k[13]); dpx_sort2_desc(k[14], k[15]);
+    dpx_sort3_desc(k[16], k[17], k[18]); dpx_sort3_desc(k[19], k[20], k[21]); dpx_sort2_desc(k[22], k[23]);
+    dpx_sort3_desc(k[24], k[25], k[26]); dpx_sort3_desc(k[27], k[28], k[29]); dpx_sort2_desc(k[30], k[31]);
+    dpx_sort3_desc(k[32], k[33], k[34]); dpx_sort3_desc(k[35], k[36], k[37]); dpx_sort2_desc(k[38], k[39]);
+    dpx_sort3_desc(k[40], k[41], k[42]); dpx_sort3_desc(k[43], k[44], k[45]); dpx_sort2_desc(k[46], k[47]);
+    dpx_sort3_desc(k[48], k[49], k[50]); dpx_sort3_desc(k[51], k[52], k[53]); dpx_sort2_desc(k[54], k[55]);
+    dpx_sort3_desc(k[56], k[57], k[58]); dpx_sort3_desc(k[59], k[60], k[61]); dpx_sort2_desc(k[62], k[63]);
     // Layer 1
-    dpx_sort2_desc(k[12], k[3]);
-    dpx_sort3_desc(k[1], k[4], k[6]);
-    dpx_sort3_desc(k[2], k[5], k[7]);
-    dpx_sort2_desc(k[8], k[11]);
-    dpx_sort3_desc(k[9], k[0], k[14]);
-    dpx_sort3_desc(k[10], k[13], k[15]);
-    dpx_sort2_desc(k[16], k[19]);
-    dpx_sort3_desc(k[17], k[20], k[22]);
-    dpx_sort3_desc(k[18], k[21], k[23]);
-    dpx_sort2_desc(k[24], k[27]);
-    dpx_sort3_desc(k[25], k[28], k[30]);
-    dpx_sort3_desc(k[26], k[29], k[31]);
-    dpx_sort2_desc(k[32], k[35]);
-    dpx_sort3_desc(k[33], k[36], k[38]);
-    dpx_sort3_desc(k[34], k[37], k[39]);
-    dpx_sort2_desc(k[40], k[43]);
-    dpx_sort3_desc(k[41], k[44], k[46]);
-    dpx_sort3_desc(k[42], k[45], k[47]);
-    dpx_sort2_desc(k[48], k[51]);
-    dpx_sort3_desc(k[49], k[52], k[54]);
-    dpx_sort3_desc(k[50], k[53], k[55]);
-    dpx_sort2_desc(k[56], k[59]);
-    dpx_sort3_desc(k[57], k[60], k[62]);
-    dpx_sort3_desc(k[58], k[61], k[63]);
+    dpx_sort2_desc(k[12], k[3]); dpx_sort3_desc(k[1], k[4], k[6]); dpx_sort3_desc(k[2], k[5], k[7]); dpx_sort2_desc(k[8], k[11]);
+    dpx_sort3_desc(k[9], k[0], k[14]); dpx_sort3_desc(k[10], k[13], k[15]); dpx_sort2_desc(k[16], k[19]);
+    dpx_sort3_desc(k[17], k[20], k[22]); dpx_sort3_desc(k[18], k[21], k[23]); dpx_sort2_desc(k[24], k[27]);
+    dpx_sort3_desc(k[25], k[28], k[30]); dpx_sort3_desc(k[26], k[29], k[31]); dpx_sort2_desc(k[32], k[35]);
+    dpx_sort3_desc(k[33], k[36], k[38]); dpx_sort3_desc(k[34], k[37], k[39]); dpx_sort2_desc(k[40], k[43]);
+    dpx_sort3_desc(k[41], k[44], k[46]); dpx_sort3_desc(k[42], k[45], k[47]); dpx_sort2_desc(k[48], k[51]);
+    dpx_sort3_desc(k[49], k[52], k[54]); dpx_sort3_desc(k[50], k[53], k[55]); dpx_sort2_desc(k[56], k[59]);
+    dpx_sort3_desc(k[57], k[60], k[62]); dpx_sort3_desc(k[58], k[61], k[63]);
     // Layer 2
-    dpx_sort3_desc(k[2], k[3], k[4]);
-    dpx_sort3_desc(k[10], k[11], k[0]);
-    dpx_sort3_desc(k[18], k[19], k[20]);
-    dpx_sort3_desc(k[26], k[27], k[28]);
-    dpx_sort3_desc(k[34], k[35], k[36]);
-    dpx_sort3_desc(k[42], k[43], k[44]);
-    dpx_sort3_desc(k[50], k[51], k[52]);
-    dpx_sort3_desc(k[58], k[59], k[60]);
+    dpx_sort3_desc(k[2], k[3], k[4]); dpx_sort3_desc(k[10], k[11], k[0]); dpx_sort3_desc(k[18], k[19], k[20]);
+    dpx_sort3_desc(k[26], k[27], k[28]); dpx_sort3_desc(k[34], k[35], k[36]); dpx_sort3_desc(k[42], k[43], k[44]);
+    dpx_sort3_desc(k[50], k[51], k[52]); dpx_sort3_desc(k[58], k[59], k[60]);
     // Layer 3
-    dpx_sort3_desc(k[12], k[1], k[2]);
-    dpx_sort3_desc(k[4], k[5], k[6]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort3_desc(k[0], k[13], k[14]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[20], k[21], k[22]);
-    dpx_sort3_desc(k[24], k[25], k[26]);
-    dpx_sort3_desc(k[28], k[29], k[30]);
-    dpx_sort3_desc(k[32], k[33], k[34]);
-    dpx_sort3_desc(k[36], k[37], k[38]);
-    dpx_sort3_desc(k[40], k[41], k[42]);
-    dpx_sort3_desc(k[44], k[45], k[46]);
-    dpx_sort3_desc(k[48], k[49], k[50]);
-    dpx_sort3_desc(k[52], k[53], k[54]);
-    dpx_sort3_desc(k[56], k[57], k[58]);
+    dpx_sort3_desc(k[12], k[1], k[2]); dpx_sort3_desc(k[4], k[5], k[6]); dpx_sort3_desc(k[8], k[9], k[10]);
+    dpx_sort3_desc(k[0], k[13], k[14]); dpx_sort3_desc(k[16], k[17], k[18]); dpx_sort3_desc(k[20], k[21], k[22]);
+    dpx_sort3_desc(k[24], k[25], k[26]); dpx_sort3_desc(k[28], k[29], k[30]); dpx_sort3_desc(k[32], k[33], k[34]);
+    dpx_sort3_desc(k[36], k[37], k[38]); dpx_sort3_desc(k[40], k[41], k[42]); dpx_sort3_desc(k[44], k[45], k[46]);
+    dpx_sort3_desc(k[48], k[49], k[50]); dpx_sort3_desc(k[52], k[53], k[54]); dpx_sort3_desc(k[56], k[57], k[58]);
     dpx_sort3_desc(k[60], k[61], k[62]);
     // Layer 4
-    dpx_sort2_desc(k[12], k[10]);
-    dpx_sort2_desc(k[1], k[9]);
-    dpx_sort2_desc(k[2], k[8]);
-    dpx_sort2_desc(k[4], k[15]);
-    dpx_sort2_desc(k[5], k[14]);
-    dpx_sort2_desc(k[6], k[13]);
-    dpx_sort2_desc(k[7], k[0]);
-    dpx_sort2_desc(k[16], k[26]);
-    dpx_sort2_desc(k[17], k[25]);
-    dpx_sort2_desc(k[18], k[24]);
-    dpx_sort2_desc(k[20], k[31]);
-    dpx_sort2_desc(k[21], k[30]);
-    dpx_sort2_desc(k[22], k[29]);
-    dpx_sort2_desc(k[23], k[28]);
-    dpx_sort2_desc(k[32], k[42]);
-    dpx_sort2_desc(k[33], k[41]);
-    dpx_sort2_desc(k[34], k[40]);
-    dpx_sort2_desc(k[36], k[47]);
-    dpx_sort2_desc(k[37], k[46]);
-    dpx_sort2_desc(k[38], k[45]);
-    dpx_sort2_desc(k[39], k[44]);
-    dpx_sort2_desc(k[48], k[58]);
-    dpx_sort2_desc(k[49], k[57]);
-    dpx_sort2_desc(k[50], k[56]);
-    dpx_sort2_desc(k[52], k[63]);
-    dpx_sort2_desc(k[53], k[62]);
-    dpx_sort2_desc(k[54], k[61]);
-    dpx_sort2_desc(k[55], k[60]);
+    dpx_sort2_desc(k[12], k[10]); dpx_sort2_desc(k[1], k[9]); dpx_sort2_desc(k[2], k[8]); dpx_sort2_desc(k[4], k[15]);
+    dpx_sort2_desc(k[5], k[14]); dpx_sort2_desc(k[6], k[13]); dpx_sort2_desc(k[7], k[0]); dpx_sort2_desc(k[16], k[26]);
+    dpx_sort2_desc(k[17], k[25]); dpx_sort2_desc(k[18], k[24]); dpx_sort2_desc(k[20], k[31]); dpx_sort2_desc(k[21], k[30]);
+    dpx_sort2_desc(k[22], k[29]); dpx_sort2_desc(k[23], k[28]); dpx_sort2_desc(k[32], k[42]); dpx_sort2_desc(k[33], k[41]);
+    dpx_sort2_desc(k[34], k[40]); dpx_sort2_desc(k[36], k[47]); dpx_sort2_desc(k[37], k[46]); dpx_sort2_desc(k[38], k[45]);
+    dpx_sort2_desc(k[39], k[44]); dpx_sort2_desc(k[48], k[58]); dpx_sort2_desc(k[49], k[57]); dpx_sort2_desc(k[50], k[56]);
+    dpx_sort2_desc(k[52], k[63]); dpx_sort2_desc(k[53], k[62]); dpx_sort2_desc(k[54], k[61]); dpx_sort2_desc(k[55], k[60]);
     // Layer 5
-    dpx_sort3_desc(k[12], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[6], k[10]);
-    dpx_sort3_desc(k[4], k[7], k[9]);
-    dpx_sort3_desc(k[5], k[8], k[11]);
-    dpx_sort2_desc(k[0], k[15]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[19], k[22], k[26]);
-    dpx_sort3_desc(k[20], k[23], k[25]);
-    dpx_sort3_desc(k[21], k[24], k[27]);
-    dpx_sort2_desc(k[28], k[31]);
-    dpx_sort3_desc(k[32], k[33], k[34]);
-    dpx_sort3_desc(k[35], k[38], k[42]);
-    dpx_sort3_desc(k[36], k[39], k[41]);
-    dpx_sort3_desc(k[37], k[40], k[43]);
-    dpx_sort2_desc(k[44], k[47]);
-    dpx_sort3_desc(k[48], k[49], k[50]);
-    dpx_sort3_desc(k[51], k[54], k[58]);
-    dpx_sort3_desc(k[52], k[55], k[57]);
-    dpx_sort3_desc(k[53], k[56], k[59]);
-    dpx_sort2_desc(k[60], k[63]);
+    dpx_sort3_desc(k[12], k[1], k[2]); dpx_sort3_desc(k[3], k[6], k[10]); dpx_sort3_desc(k[4], k[7], k[9]);
+    dpx_sort3_desc(k[5], k[8], k[11]); dpx_sort2_desc(k[0], k[15]); dpx_sort3_desc(k[16], k[17], k[18]);
+    dpx_sort3_desc(k[19], k[22], k[26]); dpx_sort3_desc(k[20], k[23], k[25]); dpx_sort3_desc(k[21], k[24], k[27]);
+    dpx_sort2_desc(k[28], k[31]); dpx_sort3_desc(k[32], k[33], k[34]); dpx_sort3_desc(k[35], k[38], k[42]);
+    dpx_sort3_desc(k[36], k[39], k[41]); dpx_sort3_desc(k[37], k[40], k[43]); dpx_sort2_desc(k[44], k[47]);
+    dpx_sort3_desc(k[48], k[49], k[50]); dpx_sort3_desc(k[51], k[54], k[58]); dpx_sort3_desc(k[52], k[55], k[57]);
+    dpx_sort3_desc(k[53], k[56], k[59]); dpx_sort2_desc(k[60], k[63]);
     // Layer 6
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort3_desc(k[6], k[7], k[8]);
-    dpx_sort3_desc(k[9], k[10], k[11]);
-    dpx_sort3_desc(k[0], k[13], k[14]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
-    dpx_sort3_desc(k[22], k[23], k[24]);
-    dpx_sort3_desc(k[25], k[26], k[27]);
-    dpx_sort3_desc(k[28], k[29], k[30]);
-    dpx_sort3_desc(k[35], k[36], k[37]);
-    dpx_sort3_desc(k[38], k[39], k[40]);
-    dpx_sort3_desc(k[41], k[42], k[43]);
-    dpx_sort3_desc(k[44], k[45], k[46]);
-    dpx_sort3_desc(k[51], k[52], k[53]);
-    dpx_sort3_desc(k[54], k[55], k[56]);
-    dpx_sort3_desc(k[57], k[58], k[59]);
+    dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort3_desc(k[6], k[7], k[8]); dpx_sort3_desc(k[9], k[10], k[11]);
+    dpx_sort3_desc(k[0], k[13], k[14]); dpx_sort3_desc(k[19], k[20], k[21]); dpx_sort3_desc(k[22], k[23], k[24]);
+    dpx_sort3_desc(k[25], k[26], k[27]); dpx_sort3_desc(k[28], k[29], k[30]); dpx_sort3_desc(k[35], k[36], k[37]);
+    dpx_sort3_desc(k[38], k[39], k[40]); dpx_sort3_desc(k[41], k[42], k[43]); dpx_sort3_desc(k[44], k[45], k[46]);
+    dpx_sort3_desc(k[51], k[52], k[53]); dpx_sort3_desc(k[54], k[55], k[56]); dpx_sort3_desc(k[57], k[58], k[59]);
     dpx_sort3_desc(k[60], k[61], k[62]);
     // Layer 7
-    k[15] = dpx_max2(k[15], k[30]);
-    k[0] = dpx_max2(k[0], k[24]);
-    dpx_sort2_desc(k[6], k[21]);
-    dpx_sort2_desc(k[12], k[18]);
-    dpx_sort2_desc(k[7], k[17]);
-    k[13] = dpx_max2(k[13], k[29]);
-    dpx_maxmed3_desc(k[1], k[10], k[1], k[10], k[23]);
-    dpx_sort2_desc(k[2], k[16]);
-    dpx_sort2_desc(k[8], k[19]);
-    k[11] = dpx_max2(k[11], k[25]);
-    k[14] = dpx_max2(k[14], k[31]);
-    k[47] = dpx_max2(k[47], k[62]);
-    k[44] = dpx_max2(k[44], k[56]);
-    dpx_sort2_desc(k[38], k[53]);
-    dpx_sort2_desc(k[32], k[50]);
-    dpx_sort2_desc(k[39], k[49]);
-    k[45] = dpx_max2(k[45], k[61]);
-    dpx_maxmed3_desc(k[33], k[42], k[33], k[42], k[55]);
-    dpx_sort2_desc(k[34], k[48]);
-    dpx_sort2_desc(k[40], k[51]);
-    k[43] = dpx_max2(k[43], k[57]);
-    k[46] = dpx_max2(k[46], k[63]);
+    k[15] = dpx_max2(k[15], k[30]); k[0] = dpx_max2(k[0], k[24]); dpx_sort2_desc(k[6], k[21]); dpx_sort2_desc(k[12], k[18]);
+    dpx_sort2_desc(k[7], k[17]); k[13] = dpx_max2(k[13], k[29]); dpx_maxmed3_desc(k[1], k[10], k[1], k[10], k[23]);
+    dpx_sort2_desc(k[2], k[16]); dpx_sort2_desc(k[8], k[19]); k[11] = dpx_max2(k[11], k[25]); k[14] = dpx_max2(k[14], k[31]);
+    k[47] = dpx_max2(k[47], k[62]); k[44] = dpx_max2(k[44], k[56]); dpx_sort2_desc(k[38], k[53]); dpx_sort2_desc(k[32], k[50]);
+    dpx_sort2_desc(k[39], k[49]); k[45] = dpx_max2(k[45], k[61]); dpx_maxmed3_desc(k[33], k[42], k[33], k[42], k[55]);
+    dpx_sort2_desc(k[34], k[48]); dpx_sort2_desc(k[40], k[51]); k[43] = dpx_max2(k[43], k[57]); k[46] = dpx_max2(k[46], k[63]);
     // Layer 8
-    k[15] = dpx_max2(k[15], k[21]);
-    dpx_sort2_desc(k[3], k[0]);
-    dpx_maxmed3_desc(k[9], k[18], k[9], k[18], k[27]);
-    dpx_sort2_desc(k[1], k[7]);
-    k[17] = dpx_max2(k[17], k[26]);
-    dpx_maxmed3_desc(k[4], k[13], k[4], k[13], k[20]);
-    dpx_sort2_desc(k[11], k[16]);
-    k[19] = dpx_max2(k[19], k[28]);
-    dpx_maxmed3_desc(k[5], k[14], k[5], k[14], k[22]);
-    k[47] = dpx_max2(k[47], k[53]);
-    dpx_sort2_desc(k[35], k[44]);
-    dpx_maxmed3_desc(k[41], k[50], k[41], k[50], k[59]);
-    dpx_sort2_desc(k[33], k[39]);
-    k[49] = dpx_max2(k[49], k[58]);
-    dpx_maxmed3_desc(k[36], k[45], k[36], k[45], k[52]);
-    dpx_sort2_desc(k[43], k[48]);
-    k[51] = dpx_max2(k[51], k[60]);
-    dpx_maxmed3_desc(k[37], k[46], k[37], k[46], k[54]);
+    k[15] = dpx_max2(k[15], k[21]); dpx_sort2_desc(k[3], k[0]); dpx_maxmed3_desc(k[9], k[18], k[9], k[18], k[27]);
+    dpx_sort2_desc(k[1], k[7]); k[17] = dpx_max2(k[17], k[26]); dpx_maxmed3_desc(k[4], k[13], k[4], k[13], k[20]);
+    dpx_sort2_desc(k[11], k[16]); k[19] = dpx_max2(k[19], k[28]); dpx_maxmed3_desc(k[5], k[14], k[5], k[14], k[22]);
+    k[47] = dpx_max2(k[47], k[53]); dpx_sort2_desc(k[35], k[44]); dpx_maxmed3_desc(k[41], k[50], k[41], k[50], k[59]);
+    dpx_sort2_desc(k[33], k[39]); k[49] = dpx_max2(k[49], k[58]); dpx_maxmed3_desc(k[36], k[45], k[36], k[45], k[52]);
+    dpx_sort2_desc(k[43], k[48]); k[51] = dpx_max2(k[51], k[60]); dpx_maxmed3_desc(k[37], k[46], k[37], k[46], k[54]);
     // Layer 9
-    k[0] = dpx_max3(k[0], k[15], k[18]);
-    dpx_sort3_desc(k[3], k[6], k[9]);
-    dpx_sort2_desc(k[4], k[7]);
-    dpx_maxmed3_desc(k[10], k[13], k[10], k[13], k[17]);
-    dpx_sort3_desc(k[5], k[8], k[11]);
-    k[14] = dpx_max3(k[14], k[16], k[19]);
-    k[44] = dpx_max3(k[44], k[47], k[50]);
-    dpx_sort3_desc(k[35], k[38], k[41]);
-    dpx_sort2_desc(k[36], k[39]);
-    dpx_maxmed3_desc(k[42], k[45], k[42], k[45], k[49]);
-    dpx_sort3_desc(k[37], k[40], k[43]);
-    k[46] = dpx_max3(k[46], k[48], k[51]);
+    k[0] = dpx_max3(k[0], k[15], k[18]); dpx_sort3_desc(k[3], k[6], k[9]); dpx_sort2_desc(k[4], k[7]);
+    dpx_maxmed3_desc(k[10], k[13], k[10], k[13], k[17]); dpx_sort3_desc(k[5], k[8], k[11]); k[14] = dpx_max3(k[14], k[16], k[19]);
+    k[44] = dpx_max3(k[44], k[47], k[50]); dpx_sort3_desc(k[35], k[38], k[41]); dpx_sort2_desc(k[36], k[39]);
+    dpx_maxmed3_desc(k[42], k[45], k[42], k[45], k[49]); dpx_sort3_desc(k[37], k[40], k[43]); k[46] = dpx_max3(k[46], k[48], k[51]);
     // Layer 10
-    dpx_sort3_desc(k[12], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort3_desc(k[6], k[7], k[8]);
-    dpx_sort3_desc(k[9], k[10], k[11]);
-    k[0] = dpx_max3(k[0], k[13], k[14]);
-    dpx_sort3_desc(k[32], k[33], k[34]);
-    dpx_sort3_desc(k[35], k[36], k[37]);
-    dpx_sort3_desc(k[38], k[39], k[40]);
-    dpx_sort3_desc(k[41], k[42], k[43]);
+    dpx_sort3_desc(k[12], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort3_desc(k[6], k[7], k[8]);
+    dpx_sort3_desc(k[9], k[10], k[11]); k[0] = dpx_max3(k[0], k[13], k[14]); dpx_sort3_desc(k[32], k[33], k[34]);
+    dpx_sort3_desc(k[35], k[36], k[37]); dpx_sort3_desc(k[38], k[39], k[40]); dpx_sort3_desc(k[41], k[42], k[43]);
     k[44] = dpx_max3(k[44], k[45], k[46]);
     // Layer 11
-    k[12] = dpx_max2(k[12], k[44]);
-    k[1] = dpx_max2(k[1], k[43]);
-    k[2] = dpx_max2(k[2], k[42]);
-    k[3] = dpx_max2(k[3], k[41]);
-    k[4] = dpx_max2(k[4], k[40]);
-    k[5] = dpx_max2(k[5], k[39]);
-    k[6] = dpx_max2(k[6], k[38]);
-    k[7] = dpx_max2(k[7], k[37]);
-    k[8] = dpx_max2(k[8], k[36]);
-    k[9] = dpx_max2(k[9], k[35]);
-    k[10] = dpx_max2(k[10], k[34]);
-    k[11] = dpx_max2(k[11], k[33]);
+    k[12] = dpx_max2(k[12], k[44]); k[1] = dpx_max2(k[1], k[43]); k[2] = dpx_max2(k[2], k[42]); k[3] = dpx_max2(k[3], k[41]);
+    k[4] = dpx_max2(k[4], k[40]); k[5] = dpx_max2(k[5], k[39]); k[6] = dpx_max2(k[6], k[38]); k[7] = dpx_max2(k[7], k[37]);
+    k[8] = dpx_max2(k[8], k[36]); k[9] = dpx_max2(k[9], k[35]); k[10] = dpx_max2(k[10], k[34]); k[11] = dpx_max2(k[11], k[33]);
     k[0] = dpx_max2(k[0], k[32]);
     // Layer 12
-    k[2] = dpx_min3(k[12], k[1], k[2]);
-    k[5] = dpx_min3(k[3], k[4], k[5]);
-    k[8] = dpx_min3(k[6], k[7], k[8]);
+    k[2] = dpx_min3(k[12], k[1], k[2]); k[5] = dpx_min3(k[3], k[4], k[5]); k[8] = dpx_min3(k[6], k[7], k[8]);
     k[11] = dpx_min3(k[9], k[10], k[11]);
     // Layer 13
-    k[8] = dpx_min3(k[2], k[5], k[8]);
-    k[0] = dpx_min2(k[11], k[0]);
+    k[8] = dpx_min3(k[2], k[5], k[8]); k[0] = dpx_min2(k[11], k[0]);
     // Layer 14
     k[0] = dpx_min2(k[8], k[0]);
     return key_to_float(k[0]);
@@ -788,242 +488,91 @@ RLVR_HD float rlvr_select_16_of_64_dpx3(const float in[64]) {
     #pragma unroll
     for (int i = 0; i < 64; ++i) k[i] = canonicalize_key(in[i]);
     // Layer 0
-    dpx_sort3_desc(k[15], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort2_desc(k[6], k[7]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort3_desc(k[11], k[12], k[13]);
-    dpx_sort2_desc(k[14], k[0]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
-    dpx_sort2_desc(k[22], k[23]);
-    dpx_sort3_desc(k[24], k[25], k[26]);
-    dpx_sort3_desc(k[27], k[28], k[29]);
-    dpx_sort2_desc(k[30], k[31]);
-    dpx_sort3_desc(k[32], k[33], k[34]);
-    dpx_sort3_desc(k[35], k[36], k[37]);
-    dpx_sort2_desc(k[38], k[39]);
-    dpx_sort3_desc(k[40], k[41], k[42]);
-    dpx_sort3_desc(k[43], k[44], k[45]);
-    dpx_sort2_desc(k[46], k[47]);
-    dpx_sort3_desc(k[48], k[49], k[50]);
-    dpx_sort3_desc(k[51], k[52], k[53]);
-    dpx_sort2_desc(k[54], k[55]);
-    dpx_sort3_desc(k[56], k[57], k[58]);
-    dpx_sort3_desc(k[59], k[60], k[61]);
-    dpx_sort2_desc(k[62], k[63]);
+    dpx_sort3_desc(k[15], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort2_desc(k[6], k[7]);
+    dpx_sort3_desc(k[8], k[9], k[10]); dpx_sort3_desc(k[11], k[12], k[13]); dpx_sort2_desc(k[14], k[0]);
+    dpx_sort3_desc(k[16], k[17], k[18]); dpx_sort3_desc(k[19], k[20], k[21]); dpx_sort2_desc(k[22], k[23]);
+    dpx_sort3_desc(k[24], k[25], k[26]); dpx_sort3_desc(k[27], k[28], k[29]); dpx_sort2_desc(k[30], k[31]);
+    dpx_sort3_desc(k[32], k[33], k[34]); dpx_sort3_desc(k[35], k[36], k[37]); dpx_sort2_desc(k[38], k[39]);
+    dpx_sort3_desc(k[40], k[41], k[42]); dpx_sort3_desc(k[43], k[44], k[45]); dpx_sort2_desc(k[46], k[47]);
+    dpx_sort3_desc(k[48], k[49], k[50]); dpx_sort3_desc(k[51], k[52], k[53]); dpx_sort2_desc(k[54], k[55]);
+    dpx_sort3_desc(k[56], k[57], k[58]); dpx_sort3_desc(k[59], k[60], k[61]); dpx_sort2_desc(k[62], k[63]);
     // Layer 1
-    dpx_sort2_desc(k[15], k[3]);
-    dpx_sort3_desc(k[1], k[4], k[6]);
-    dpx_sort3_desc(k[2], k[5], k[7]);
-    dpx_sort2_desc(k[8], k[11]);
-    dpx_sort3_desc(k[9], k[12], k[14]);
-    dpx_sort3_desc(k[10], k[13], k[0]);
-    dpx_sort2_desc(k[16], k[19]);
-    dpx_sort3_desc(k[17], k[20], k[22]);
-    dpx_sort3_desc(k[18], k[21], k[23]);
-    dpx_sort2_desc(k[24], k[27]);
-    dpx_sort3_desc(k[25], k[28], k[30]);
-    dpx_sort3_desc(k[26], k[29], k[31]);
-    dpx_sort2_desc(k[32], k[35]);
-    dpx_sort3_desc(k[33], k[36], k[38]);
-    dpx_sort3_desc(k[34], k[37], k[39]);
-    dpx_sort2_desc(k[40], k[43]);
-    dpx_sort3_desc(k[41], k[44], k[46]);
-    dpx_sort3_desc(k[42], k[45], k[47]);
-    dpx_sort2_desc(k[48], k[51]);
-    dpx_sort3_desc(k[49], k[52], k[54]);
-    dpx_sort3_desc(k[50], k[53], k[55]);
-    dpx_sort2_desc(k[56], k[59]);
-    dpx_sort3_desc(k[57], k[60], k[62]);
-    dpx_sort3_desc(k[58], k[61], k[63]);
+    dpx_sort2_desc(k[15], k[3]); dpx_sort3_desc(k[1], k[4], k[6]); dpx_sort3_desc(k[2], k[5], k[7]); dpx_sort2_desc(k[8], k[11]);
+    dpx_sort3_desc(k[9], k[12], k[14]); dpx_sort3_desc(k[10], k[13], k[0]); dpx_sort2_desc(k[16], k[19]);
+    dpx_sort3_desc(k[17], k[20], k[22]); dpx_sort3_desc(k[18], k[21], k[23]); dpx_sort2_desc(k[24], k[27]);
+    dpx_sort3_desc(k[25], k[28], k[30]); dpx_sort3_desc(k[26], k[29], k[31]); dpx_sort2_desc(k[32], k[35]);
+    dpx_sort3_desc(k[33], k[36], k[38]); dpx_sort3_desc(k[34], k[37], k[39]); dpx_sort2_desc(k[40], k[43]);
+    dpx_sort3_desc(k[41], k[44], k[46]); dpx_sort3_desc(k[42], k[45], k[47]); dpx_sort2_desc(k[48], k[51]);
+    dpx_sort3_desc(k[49], k[52], k[54]); dpx_sort3_desc(k[50], k[53], k[55]); dpx_sort2_desc(k[56], k[59]);
+    dpx_sort3_desc(k[57], k[60], k[62]); dpx_sort3_desc(k[58], k[61], k[63]);
     // Layer 2
-    dpx_sort3_desc(k[2], k[3], k[4]);
-    dpx_sort3_desc(k[10], k[11], k[12]);
-    dpx_sort3_desc(k[18], k[19], k[20]);
-    dpx_sort3_desc(k[26], k[27], k[28]);
-    dpx_sort3_desc(k[34], k[35], k[36]);
-    dpx_sort3_desc(k[42], k[43], k[44]);
-    dpx_sort3_desc(k[50], k[51], k[52]);
-    dpx_sort3_desc(k[58], k[59], k[60]);
+    dpx_sort3_desc(k[2], k[3], k[4]); dpx_sort3_desc(k[10], k[11], k[12]); dpx_sort3_desc(k[18], k[19], k[20]);
+    dpx_sort3_desc(k[26], k[27], k[28]); dpx_sort3_desc(k[34], k[35], k[36]); dpx_sort3_desc(k[42], k[43], k[44]);
+    dpx_sort3_desc(k[50], k[51], k[52]); dpx_sort3_desc(k[58], k[59], k[60]);
     // Layer 3
-    dpx_sort3_desc(k[15], k[1], k[2]);
-    dpx_sort3_desc(k[4], k[5], k[6]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort3_desc(k[12], k[13], k[14]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[20], k[21], k[22]);
-    dpx_sort3_desc(k[24], k[25], k[26]);
-    dpx_sort3_desc(k[28], k[29], k[30]);
-    dpx_sort3_desc(k[32], k[33], k[34]);
-    dpx_sort3_desc(k[36], k[37], k[38]);
-    dpx_sort3_desc(k[40], k[41], k[42]);
-    dpx_sort3_desc(k[44], k[45], k[46]);
-    dpx_sort3_desc(k[48], k[49], k[50]);
-    dpx_sort3_desc(k[52], k[53], k[54]);
-    dpx_sort3_desc(k[56], k[57], k[58]);
+    dpx_sort3_desc(k[15], k[1], k[2]); dpx_sort3_desc(k[4], k[5], k[6]); dpx_sort3_desc(k[8], k[9], k[10]);
+    dpx_sort3_desc(k[12], k[13], k[14]); dpx_sort3_desc(k[16], k[17], k[18]); dpx_sort3_desc(k[20], k[21], k[22]);
+    dpx_sort3_desc(k[24], k[25], k[26]); dpx_sort3_desc(k[28], k[29], k[30]); dpx_sort3_desc(k[32], k[33], k[34]);
+    dpx_sort3_desc(k[36], k[37], k[38]); dpx_sort3_desc(k[40], k[41], k[42]); dpx_sort3_desc(k[44], k[45], k[46]);
+    dpx_sort3_desc(k[48], k[49], k[50]); dpx_sort3_desc(k[52], k[53], k[54]); dpx_sort3_desc(k[56], k[57], k[58]);
     dpx_sort3_desc(k[60], k[61], k[62]);
     // Layer 4
-    dpx_sort2_desc(k[15], k[10]);
-    dpx_sort2_desc(k[1], k[9]);
-    dpx_sort2_desc(k[2], k[8]);
-    dpx_sort2_desc(k[4], k[0]);
-    dpx_sort2_desc(k[5], k[14]);
-    dpx_sort2_desc(k[6], k[13]);
-    dpx_sort2_desc(k[7], k[12]);
-    dpx_sort2_desc(k[16], k[26]);
-    dpx_sort2_desc(k[17], k[25]);
-    dpx_sort2_desc(k[18], k[24]);
-    dpx_sort2_desc(k[20], k[31]);
-    dpx_sort2_desc(k[21], k[30]);
-    dpx_sort2_desc(k[22], k[29]);
-    dpx_sort2_desc(k[23], k[28]);
-    dpx_sort2_desc(k[32], k[42]);
-    dpx_sort2_desc(k[33], k[41]);
-    dpx_sort2_desc(k[34], k[40]);
-    dpx_sort2_desc(k[36], k[47]);
-    dpx_sort2_desc(k[37], k[46]);
-    dpx_sort2_desc(k[38], k[45]);
-    dpx_sort2_desc(k[39], k[44]);
-    dpx_sort2_desc(k[48], k[58]);
-    dpx_sort2_desc(k[49], k[57]);
-    dpx_sort2_desc(k[50], k[56]);
-    dpx_sort2_desc(k[52], k[63]);
-    dpx_sort2_desc(k[53], k[62]);
-    dpx_sort2_desc(k[54], k[61]);
-    dpx_sort2_desc(k[55], k[60]);
+    dpx_sort2_desc(k[15], k[10]); dpx_sort2_desc(k[1], k[9]); dpx_sort2_desc(k[2], k[8]); dpx_sort2_desc(k[4], k[0]);
+    dpx_sort2_desc(k[5], k[14]); dpx_sort2_desc(k[6], k[13]); dpx_sort2_desc(k[7], k[12]); dpx_sort2_desc(k[16], k[26]);
+    dpx_sort2_desc(k[17], k[25]); dpx_sort2_desc(k[18], k[24]); dpx_sort2_desc(k[20], k[31]); dpx_sort2_desc(k[21], k[30]);
+    dpx_sort2_desc(k[22], k[29]); dpx_sort2_desc(k[23], k[28]); dpx_sort2_desc(k[32], k[42]); dpx_sort2_desc(k[33], k[41]);
+    dpx_sort2_desc(k[34], k[40]); dpx_sort2_desc(k[36], k[47]); dpx_sort2_desc(k[37], k[46]); dpx_sort2_desc(k[38], k[45]);
+    dpx_sort2_desc(k[39], k[44]); dpx_sort2_desc(k[48], k[58]); dpx_sort2_desc(k[49], k[57]); dpx_sort2_desc(k[50], k[56]);
+    dpx_sort2_desc(k[52], k[63]); dpx_sort2_desc(k[53], k[62]); dpx_sort2_desc(k[54], k[61]); dpx_sort2_desc(k[55], k[60]);
     // Layer 5
-    dpx_sort3_desc(k[15], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[6], k[10]);
-    dpx_sort3_desc(k[4], k[7], k[9]);
-    dpx_sort3_desc(k[5], k[8], k[11]);
-    dpx_sort2_desc(k[12], k[0]);
-    dpx_sort3_desc(k[16], k[17], k[18]);
-    dpx_sort3_desc(k[19], k[22], k[26]);
-    dpx_sort3_desc(k[20], k[23], k[25]);
-    dpx_sort3_desc(k[21], k[24], k[27]);
-    dpx_sort2_desc(k[28], k[31]);
-    dpx_sort3_desc(k[32], k[33], k[34]);
-    dpx_sort3_desc(k[35], k[38], k[42]);
-    dpx_sort3_desc(k[36], k[39], k[41]);
-    dpx_sort3_desc(k[37], k[40], k[43]);
-    dpx_sort2_desc(k[44], k[47]);
-    dpx_sort3_desc(k[48], k[49], k[50]);
-    dpx_sort3_desc(k[51], k[54], k[58]);
-    dpx_sort3_desc(k[52], k[55], k[57]);
-    dpx_sort3_desc(k[53], k[56], k[59]);
-    dpx_sort2_desc(k[60], k[63]);
+    dpx_sort3_desc(k[15], k[1], k[2]); dpx_sort3_desc(k[3], k[6], k[10]); dpx_sort3_desc(k[4], k[7], k[9]);
+    dpx_sort3_desc(k[5], k[8], k[11]); dpx_sort2_desc(k[12], k[0]); dpx_sort3_desc(k[16], k[17], k[18]);
+    dpx_sort3_desc(k[19], k[22], k[26]); dpx_sort3_desc(k[20], k[23], k[25]); dpx_sort3_desc(k[21], k[24], k[27]);
+    dpx_sort2_desc(k[28], k[31]); dpx_sort3_desc(k[32], k[33], k[34]); dpx_sort3_desc(k[35], k[38], k[42]);
+    dpx_sort3_desc(k[36], k[39], k[41]); dpx_sort3_desc(k[37], k[40], k[43]); dpx_sort2_desc(k[44], k[47]);
+    dpx_sort3_desc(k[48], k[49], k[50]); dpx_sort3_desc(k[51], k[54], k[58]); dpx_sort3_desc(k[52], k[55], k[57]);
+    dpx_sort3_desc(k[53], k[56], k[59]); dpx_sort2_desc(k[60], k[63]);
     // Layer 6
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort3_desc(k[6], k[7], k[8]);
-    dpx_sort3_desc(k[9], k[10], k[11]);
-    dpx_sort3_desc(k[12], k[13], k[14]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
-    dpx_sort3_desc(k[22], k[23], k[24]);
-    dpx_sort3_desc(k[25], k[26], k[27]);
-    dpx_sort3_desc(k[28], k[29], k[30]);
-    dpx_sort3_desc(k[35], k[36], k[37]);
-    dpx_sort3_desc(k[38], k[39], k[40]);
-    dpx_sort3_desc(k[41], k[42], k[43]);
-    dpx_sort3_desc(k[44], k[45], k[46]);
-    dpx_sort3_desc(k[51], k[52], k[53]);
-    dpx_sort3_desc(k[54], k[55], k[56]);
-    dpx_sort3_desc(k[57], k[58], k[59]);
+    dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort3_desc(k[6], k[7], k[8]); dpx_sort3_desc(k[9], k[10], k[11]);
+    dpx_sort3_desc(k[12], k[13], k[14]); dpx_sort3_desc(k[19], k[20], k[21]); dpx_sort3_desc(k[22], k[23], k[24]);
+    dpx_sort3_desc(k[25], k[26], k[27]); dpx_sort3_desc(k[28], k[29], k[30]); dpx_sort3_desc(k[35], k[36], k[37]);
+    dpx_sort3_desc(k[38], k[39], k[40]); dpx_sort3_desc(k[41], k[42], k[43]); dpx_sort3_desc(k[44], k[45], k[46]);
+    dpx_sort3_desc(k[51], k[52], k[53]); dpx_sort3_desc(k[54], k[55], k[56]); dpx_sort3_desc(k[57], k[58], k[59]);
     dpx_sort3_desc(k[60], k[61], k[62]);
     // Layer 7
-    k[0] = dpx_max2(k[0], k[30]);
-    k[12] = dpx_max2(k[12], k[24]);
-    dpx_sort2_desc(k[6], k[21]);
-    dpx_sort2_desc(k[15], k[18]);
-    dpx_sort2_desc(k[7], k[17]);
-    k[13] = dpx_max2(k[13], k[29]);
-    dpx_maxmed3_desc(k[1], k[10], k[1], k[10], k[23]);
-    dpx_sort2_desc(k[2], k[16]);
-    dpx_sort2_desc(k[8], k[19]);
-    k[11] = dpx_max2(k[11], k[25]);
-    k[14] = dpx_max2(k[14], k[31]);
-    k[47] = dpx_max2(k[47], k[62]);
-    k[44] = dpx_max2(k[44], k[56]);
-    dpx_sort2_desc(k[38], k[53]);
-    dpx_sort2_desc(k[32], k[50]);
-    dpx_sort2_desc(k[39], k[49]);
-    k[45] = dpx_max2(k[45], k[61]);
-    dpx_maxmed3_desc(k[33], k[42], k[33], k[42], k[55]);
-    dpx_sort2_desc(k[34], k[48]);
-    dpx_sort2_desc(k[40], k[51]);
-    k[43] = dpx_max2(k[43], k[57]);
-    k[46] = dpx_max2(k[46], k[63]);
+    k[0] = dpx_max2(k[0], k[30]); k[12] = dpx_max2(k[12], k[24]); dpx_sort2_desc(k[6], k[21]); dpx_sort2_desc(k[15], k[18]);
+    dpx_sort2_desc(k[7], k[17]); k[13] = dpx_max2(k[13], k[29]); dpx_maxmed3_desc(k[1], k[10], k[1], k[10], k[23]);
+    dpx_sort2_desc(k[2], k[16]); dpx_sort2_desc(k[8], k[19]); k[11] = dpx_max2(k[11], k[25]); k[14] = dpx_max2(k[14], k[31]);
+    k[47] = dpx_max2(k[47], k[62]); k[44] = dpx_max2(k[44], k[56]); dpx_sort2_desc(k[38], k[53]); dpx_sort2_desc(k[32], k[50]);
+    dpx_sort2_desc(k[39], k[49]); k[45] = dpx_max2(k[45], k[61]); dpx_maxmed3_desc(k[33], k[42], k[33], k[42], k[55]);
+    dpx_sort2_desc(k[34], k[48]); dpx_sort2_desc(k[40], k[51]); k[43] = dpx_max2(k[43], k[57]); k[46] = dpx_max2(k[46], k[63]);
     // Layer 8
-    k[0] = dpx_max2(k[0], k[21]);
-    dpx_sort2_desc(k[3], k[12]);
-    dpx_maxmed3_desc(k[9], k[18], k[9], k[18], k[27]);
-    dpx_sort2_desc(k[1], k[7]);
-    k[17] = dpx_max2(k[17], k[26]);
-    dpx_maxmed3_desc(k[4], k[13], k[4], k[13], k[20]);
-    dpx_sort2_desc(k[11], k[16]);
-    k[19] = dpx_max2(k[19], k[28]);
-    dpx_maxmed3_desc(k[5], k[14], k[5], k[14], k[22]);
-    k[47] = dpx_max2(k[47], k[53]);
-    dpx_sort2_desc(k[35], k[44]);
-    dpx_maxmed3_desc(k[41], k[50], k[41], k[50], k[59]);
-    dpx_sort2_desc(k[33], k[39]);
-    k[49] = dpx_max2(k[49], k[58]);
-    dpx_maxmed3_desc(k[36], k[45], k[36], k[45], k[52]);
-    dpx_sort2_desc(k[43], k[48]);
-    k[51] = dpx_max2(k[51], k[60]);
-    dpx_maxmed3_desc(k[37], k[46], k[37], k[46], k[54]);
+    k[0] = dpx_max2(k[0], k[21]); dpx_sort2_desc(k[3], k[12]); dpx_maxmed3_desc(k[9], k[18], k[9], k[18], k[27]);
+    dpx_sort2_desc(k[1], k[7]); k[17] = dpx_max2(k[17], k[26]); dpx_maxmed3_desc(k[4], k[13], k[4], k[13], k[20]);
+    dpx_sort2_desc(k[11], k[16]); k[19] = dpx_max2(k[19], k[28]); dpx_maxmed3_desc(k[5], k[14], k[5], k[14], k[22]);
+    k[47] = dpx_max2(k[47], k[53]); dpx_sort2_desc(k[35], k[44]); dpx_maxmed3_desc(k[41], k[50], k[41], k[50], k[59]);
+    dpx_sort2_desc(k[33], k[39]); k[49] = dpx_max2(k[49], k[58]); dpx_maxmed3_desc(k[36], k[45], k[36], k[45], k[52]);
+    dpx_sort2_desc(k[43], k[48]); k[51] = dpx_max2(k[51], k[60]); dpx_maxmed3_desc(k[37], k[46], k[37], k[46], k[54]);
     // Layer 9
-    dpx_maxmed3_desc(k[12], k[0], k[12], k[0], k[18]);
-    dpx_sort3_desc(k[3], k[6], k[9]);
-    dpx_sort2_desc(k[4], k[7]);
-    dpx_sort3_desc(k[10], k[13], k[17]);
-    dpx_sort3_desc(k[5], k[8], k[11]);
-    dpx_maxmed3_desc(k[14], k[16], k[14], k[16], k[19]);
-    dpx_maxmed3_desc(k[44], k[47], k[44], k[47], k[50]);
-    dpx_sort3_desc(k[35], k[38], k[41]);
-    dpx_sort2_desc(k[36], k[39]);
-    dpx_sort3_desc(k[42], k[45], k[49]);
-    dpx_sort3_desc(k[37], k[40], k[43]);
-    dpx_maxmed3_desc(k[46], k[48], k[46], k[48], k[51]);
+    dpx_maxmed3_desc(k[12], k[0], k[12], k[0], k[18]); dpx_sort3_desc(k[3], k[6], k[9]); dpx_sort2_desc(k[4], k[7]);
+    dpx_sort3_desc(k[10], k[13], k[17]); dpx_sort3_desc(k[5], k[8], k[11]); dpx_maxmed3_desc(k[14], k[16], k[14], k[16], k[19]);
+    dpx_maxmed3_desc(k[44], k[47], k[44], k[47], k[50]); dpx_sort3_desc(k[35], k[38], k[41]); dpx_sort2_desc(k[36], k[39]);
+    dpx_sort3_desc(k[42], k[45], k[49]); dpx_sort3_desc(k[37], k[40], k[43]); dpx_maxmed3_desc(k[46], k[48], k[46], k[48], k[51]);
     // Layer 10
-    dpx_sort3_desc(k[15], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort3_desc(k[6], k[7], k[8]);
-    dpx_sort3_desc(k[9], k[10], k[11]);
-    dpx_sort3_desc(k[12], k[13], k[14]);
-    k[0] = dpx_max3(k[0], k[16], k[17]);
-    dpx_sort3_desc(k[32], k[33], k[34]);
-    dpx_sort3_desc(k[35], k[36], k[37]);
-    dpx_sort3_desc(k[38], k[39], k[40]);
-    dpx_sort3_desc(k[41], k[42], k[43]);
-    dpx_sort3_desc(k[44], k[45], k[46]);
-    k[47] = dpx_max3(k[47], k[48], k[49]);
+    dpx_sort3_desc(k[15], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort3_desc(k[6], k[7], k[8]);
+    dpx_sort3_desc(k[9], k[10], k[11]); dpx_sort3_desc(k[12], k[13], k[14]); k[0] = dpx_max3(k[0], k[16], k[17]);
+    dpx_sort3_desc(k[32], k[33], k[34]); dpx_sort3_desc(k[35], k[36], k[37]); dpx_sort3_desc(k[38], k[39], k[40]);
+    dpx_sort3_desc(k[41], k[42], k[43]); dpx_sort3_desc(k[44], k[45], k[46]); k[47] = dpx_max3(k[47], k[48], k[49]);
     // Layer 11
-    k[15] = dpx_max2(k[15], k[47]);
-    k[1] = dpx_max2(k[1], k[46]);
-    k[2] = dpx_max2(k[2], k[45]);
-    k[3] = dpx_max2(k[3], k[44]);
-    k[4] = dpx_max2(k[4], k[43]);
-    k[5] = dpx_max2(k[5], k[42]);
-    k[6] = dpx_max2(k[6], k[41]);
-    k[7] = dpx_max2(k[7], k[40]);
-    k[8] = dpx_max2(k[8], k[39]);
-    k[9] = dpx_max2(k[9], k[38]);
-    k[10] = dpx_max2(k[10], k[37]);
-    k[11] = dpx_max2(k[11], k[36]);
-    k[12] = dpx_max2(k[12], k[35]);
-    k[13] = dpx_max2(k[13], k[34]);
-    k[14] = dpx_max2(k[14], k[33]);
-    k[0] = dpx_max2(k[0], k[32]);
+    k[15] = dpx_max2(k[15], k[47]); k[1] = dpx_max2(k[1], k[46]); k[2] = dpx_max2(k[2], k[45]); k[3] = dpx_max2(k[3], k[44]);
+    k[4] = dpx_max2(k[4], k[43]); k[5] = dpx_max2(k[5], k[42]); k[6] = dpx_max2(k[6], k[41]); k[7] = dpx_max2(k[7], k[40]);
+    k[8] = dpx_max2(k[8], k[39]); k[9] = dpx_max2(k[9], k[38]); k[10] = dpx_max2(k[10], k[37]); k[11] = dpx_max2(k[11], k[36]);
+    k[12] = dpx_max2(k[12], k[35]); k[13] = dpx_max2(k[13], k[34]); k[14] = dpx_max2(k[14], k[33]); k[0] = dpx_max2(k[0], k[32]);
     // Layer 12
-    k[2] = dpx_min3(k[15], k[1], k[2]);
-    k[5] = dpx_min3(k[3], k[4], k[5]);
-    k[8] = dpx_min3(k[6], k[7], k[8]);
-    k[11] = dpx_min3(k[9], k[10], k[11]);
-    k[14] = dpx_min3(k[12], k[13], k[14]);
+    k[2] = dpx_min3(k[15], k[1], k[2]); k[5] = dpx_min3(k[3], k[4], k[5]); k[8] = dpx_min3(k[6], k[7], k[8]);
+    k[11] = dpx_min3(k[9], k[10], k[11]); k[14] = dpx_min3(k[12], k[13], k[14]);
     // Layer 13
-    k[8] = dpx_min3(k[2], k[5], k[8]);
-    k[0] = dpx_min3(k[11], k[14], k[0]);
+    k[8] = dpx_min3(k[2], k[5], k[8]); k[0] = dpx_min3(k[11], k[14], k[0]);
     // Layer 14
     k[0] = dpx_min2(k[8], k[0]);
     return key_to_float(k[0]);
@@ -1049,33 +598,19 @@ RLVR_HD WinsorStats grpo_winsor_16_k1_dpx3(const float in[16]) {
     #pragma unroll
     for (int i = 0; i < 16; ++i) k[i] = canonicalize_key(in[i]);
     // Layer 0
-    dpx_sort3_desc(k[0], k[1], k[2]);
-    dpx_sort3_desc(k[3], k[4], k[5]);
-    dpx_sort3_desc(k[6], k[7], k[8]);
-    dpx_sort3_desc(k[9], k[10], k[11]);
-    dpx_sort3_desc(k[12], k[13], k[14]);
+    dpx_sort3_desc(k[0], k[1], k[2]); dpx_sort3_desc(k[3], k[4], k[5]); dpx_sort3_desc(k[6], k[7], k[8]);
+    dpx_sort3_desc(k[9], k[10], k[11]); dpx_sort3_desc(k[12], k[13], k[14]);
     // Layer 1
-    dpx_sort2_desc(k[0], k[4]);
-    dpx_sort2_desc(k[1], k[3]);
-    dpx_sort2_desc(k[2], k[5]);
-    dpx_sort2_desc(k[6], k[10]);
-    dpx_sort2_desc(k[7], k[9]);
-    dpx_sort2_desc(k[8], k[11]);
-    dpx_sort3_desc(k[12], k[13], k[15]);
+    dpx_sort2_desc(k[0], k[4]); dpx_sort2_desc(k[1], k[3]); dpx_sort2_desc(k[2], k[5]); dpx_sort2_desc(k[6], k[10]);
+    dpx_sort2_desc(k[7], k[9]); dpx_sort2_desc(k[8], k[11]); dpx_sort3_desc(k[12], k[13], k[15]);
     // Layer 2
-    dpx_sort2_desc(k[0], k[1]);
-    k[4] = dpx_min3(k[2], k[3], k[4]);
-    dpx_sort2_desc(k[6], k[7]);
-    k[10] = dpx_min3(k[8], k[9], k[10]);
+    dpx_sort2_desc(k[0], k[1]); k[4] = dpx_min3(k[2], k[3], k[4]); dpx_sort2_desc(k[6], k[7]); k[10] = dpx_min3(k[8], k[9], k[10]);
     dpx_sort2_desc(k[14], k[15]);
     // Layer 3
-    dpx_maxmed3_desc(k[0], k[6], k[0], k[6], k[12]);
-    k[1] = dpx_max3(k[1], k[7], k[13]);
-    dpx_medmin3_desc(k[11], k[15], k[5], k[11], k[15]);
-    k[14] = dpx_min3(k[4], k[10], k[14]);
+    dpx_maxmed3_desc(k[0], k[6], k[0], k[6], k[12]); k[1] = dpx_max3(k[1], k[7], k[13]);
+    dpx_medmin3_desc(k[11], k[15], k[5], k[11], k[15]); k[14] = dpx_min3(k[4], k[10], k[14]);
     // Layer 4
-    k[1] = dpx_max2(k[1], k[6]);
-    k[14] = dpx_min2(k[11], k[14]);
+    k[1] = dpx_max2(k[1], k[6]); k[14] = dpx_min2(k[11], k[14]);
     WinsorStats ws;
     ws.max_val = key_to_float(k[0]);
     ws.hi_clip = key_to_float(k[1]);
@@ -1093,68 +628,33 @@ RLVR_HD WinsorStats grpo_winsor_32_k2_dpx3(const float in[32]) {
     #pragma unroll
     for (int i = 0; i < 32; ++i) k[i] = canonicalize_key(in[i]);
     // Layer 0
-    dpx_sort3_desc(k[0], k[1], k[2]);
-    dpx_sort3_desc(k[4], k[5], k[6]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort2_desc(k[3], k[7]);
-    dpx_sort3_desc(k[11], k[12], k[13]);
-    dpx_sort3_desc(k[15], k[16], k[17]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
-    dpx_sort2_desc(k[14], k[18]);
-    dpx_sort3_desc(k[22], k[23], k[24]);
-    dpx_sort3_desc(k[25], k[26], k[27]);
-    dpx_sort2_desc(k[28], k[29]);
-    dpx_sort2_desc(k[30], k[31]);
+    dpx_sort3_desc(k[0], k[1], k[2]); dpx_sort3_desc(k[4], k[5], k[6]); dpx_sort3_desc(k[8], k[9], k[10]); dpx_sort2_desc(k[3], k[7]);
+    dpx_sort3_desc(k[11], k[12], k[13]); dpx_sort3_desc(k[15], k[16], k[17]); dpx_sort3_desc(k[19], k[20], k[21]);
+    dpx_sort2_desc(k[14], k[18]); dpx_sort3_desc(k[22], k[23], k[24]); dpx_sort3_desc(k[25], k[26], k[27]);
+    dpx_sort2_desc(k[28], k[29]); dpx_sort2_desc(k[30], k[31]);
     // Layer 1
-    dpx_sort3_desc(k[0], k[4], k[8]);
-    dpx_sort3_desc(k[1], k[5], k[9]);
-    dpx_sort3_desc(k[2], k[6], k[10]);
-    dpx_sort3_desc(k[11], k[15], k[19]);
-    dpx_sort3_desc(k[12], k[16], k[20]);
-    dpx_sort3_desc(k[13], k[17], k[21]);
-    dpx_sort2_desc(k[25], k[29]);
-    dpx_sort3_desc(k[22], k[28], k[31]);
-    dpx_sort3_desc(k[23], k[27], k[30]);
+    dpx_sort3_desc(k[0], k[4], k[8]); dpx_sort3_desc(k[1], k[5], k[9]); dpx_sort3_desc(k[2], k[6], k[10]);
+    dpx_sort3_desc(k[11], k[15], k[19]); dpx_sort3_desc(k[12], k[16], k[20]); dpx_sort3_desc(k[13], k[17], k[21]);
+    dpx_sort2_desc(k[25], k[29]); dpx_sort3_desc(k[22], k[28], k[31]); dpx_sort3_desc(k[23], k[27], k[30]);
     // Layer 2
-    dpx_sort3_desc(k[1], k[4], k[7]);
-    dpx_minmax3_desc(k[2], k[8], k[2], k[5], k[8]);
-    dpx_sort3_desc(k[3], k[6], k[9]);
-    dpx_sort3_desc(k[12], k[15], k[18]);
-    dpx_minmax3_desc(k[13], k[19], k[13], k[16], k[19]);
-    dpx_sort3_desc(k[14], k[17], k[20]);
-    dpx_sort3_desc(k[22], k[23], k[25]);
-    dpx_sort3_desc(k[24], k[29], k[31]);
-    dpx_sort3_desc(k[26], k[27], k[28]);
+    dpx_sort3_desc(k[1], k[4], k[7]); dpx_minmax3_desc(k[2], k[8], k[2], k[5], k[8]); dpx_sort3_desc(k[3], k[6], k[9]);
+    dpx_sort3_desc(k[12], k[15], k[18]); dpx_minmax3_desc(k[13], k[19], k[13], k[16], k[19]); dpx_sort3_desc(k[14], k[17], k[20]);
+    dpx_sort3_desc(k[22], k[23], k[25]); dpx_sort3_desc(k[24], k[29], k[31]); dpx_sort3_desc(k[26], k[27], k[28]);
     // Layer 3
-    k[2] = dpx_max3(k[2], k[3], k[4]);
-    k[8] = dpx_min3(k[6], k[7], k[8]);
-    k[13] = dpx_max3(k[13], k[14], k[15]);
-    k[19] = dpx_min3(k[17], k[18], k[19]);
-    dpx_sort2_desc(k[23], k[26]);
-    dpx_sort2_desc(k[28], k[31]);
-    dpx_sort2_desc(k[29], k[30]);
+    k[2] = dpx_max3(k[2], k[3], k[4]); k[8] = dpx_min3(k[6], k[7], k[8]); k[13] = dpx_max3(k[13], k[14], k[15]);
+    k[19] = dpx_min3(k[17], k[18], k[19]); dpx_sort2_desc(k[23], k[26]); dpx_sort2_desc(k[28], k[31]); dpx_sort2_desc(k[29], k[30]);
     dpx_sort3_desc(k[24], k[25], k[27]);
     // Layer 4
-    dpx_sort3_desc(k[0], k[1], k[2]);
-    dpx_sort3_desc(k[8], k[9], k[10]);
-    dpx_sort3_desc(k[11], k[12], k[13]);
-    dpx_sort3_desc(k[19], k[20], k[21]);
-    dpx_sort2_desc(k[30], k[31]);
-    k[24] = dpx_max3(k[24], k[25], k[26]);
+    dpx_sort3_desc(k[0], k[1], k[2]); dpx_sort3_desc(k[8], k[9], k[10]); dpx_sort3_desc(k[11], k[12], k[13]);
+    dpx_sort3_desc(k[19], k[20], k[21]); dpx_sort2_desc(k[30], k[31]); k[24] = dpx_max3(k[24], k[25], k[26]);
     k[29] = dpx_min3(k[27], k[28], k[29]);
     // Layer 5
-    dpx_sort3_desc(k[0], k[11], k[22]);
-    k[1] = dpx_max3(k[1], k[12], k[23]);
-    k[2] = dpx_max3(k[2], k[13], k[24]);
-    dpx_sort3_desc(k[10], k[21], k[31]);
-    k[30] = dpx_min3(k[9], k[20], k[30]);
-    k[29] = dpx_min3(k[8], k[19], k[29]);
+    dpx_sort3_desc(k[0], k[11], k[22]); k[1] = dpx_max3(k[1], k[12], k[23]); k[2] = dpx_max3(k[2], k[13], k[24]);
+    dpx_sort3_desc(k[10], k[21], k[31]); k[30] = dpx_min3(k[9], k[20], k[30]); k[29] = dpx_min3(k[8], k[19], k[29]);
     // Layer 6
-    k[1] = dpx_min2(k[11], k[1]);
-    k[30] = dpx_max2(k[30], k[21]);
+    k[1] = dpx_min2(k[11], k[1]); k[30] = dpx_max2(k[30], k[21]);
     // Layer 7
-    k[2] = dpx_max3(k[2], k[22], k[1]);
-    k[29] = dpx_min3(k[10], k[30], k[29]);
+    k[2] = dpx_max3(k[2], k[22], k[1]); k[29] = dpx_min3(k[10], k[30], k[29]);
     WinsorStats ws;
     ws.max_val = key_to_float(k[0]);
     ws.hi_clip = key_to_float(k[2]);
@@ -1359,11 +859,11 @@ inline uint32_t host_sim_warp32_fork_mask(const float scores[32], float* out_thr
         if (orig[lane] > t_k) gt_mask |= (1u << lane);
         if (orig[lane] == t_k) eq_mask |= (1u << lane);
     }
-    int rem = K - std::popcount(gt_mask);
+    int rem = K - __builtin_popcount(gt_mask);
     uint32_t keep_mask = 0u;
     for (int lane = 0; lane < 32; ++lane) {
         uint32_t below = (1u << lane) - 1u;
-        bool keep = (orig[lane] > t_k) || ((orig[lane] == t_k) && (std::popcount(eq_mask & below) < rem));
+        bool keep = (orig[lane] > t_k) || ((orig[lane] == t_k) && (__builtin_popcount(eq_mask & below) < rem));
         if (keep) keep_mask |= (1u << lane);
     }
     return keep_mask;
@@ -1396,11 +896,11 @@ inline uint64_t host_sim_wave64_fork_mask(const float scores[64], float* out_thr
         if (orig[lane] > t_k) gt_mask |= (1ULL << lane);
         if (orig[lane] == t_k) eq_mask |= (1ULL << lane);
     }
-    int rem = K - std::popcount(gt_mask);
+    int rem = K - __builtin_popcountll(gt_mask);
     uint64_t keep_mask = 0ULL;
     for (int lane = 0; lane < 64; ++lane) {
         uint64_t below = (lane == 0) ? 0ULL : ((1ULL << lane) - 1ULL);
-        bool keep = (orig[lane] > t_k) || ((orig[lane] == t_k) && (std::popcount(eq_mask & below) < rem));
+        bool keep = (orig[lane] > t_k) || ((orig[lane] == t_k) && (__builtin_popcountll(eq_mask & below) < rem));
         if (keep) keep_mask |= (1ULL << lane);
     }
     return keep_mask;
@@ -1448,11 +948,11 @@ inline uint64_t host_sim_warp32x2_fork_mask(const float scores[64], float* out_t
         if (orig0[lane] == t_k) eq0 |= (1u << lane);
         if (orig1[lane] == t_k) eq1 |= (1u << lane);
     }
-    int rem = K - (std::popcount(gt0) + std::popcount(gt1));
+    int rem = K - (__builtin_popcount(gt0) + __builtin_popcount(gt1));
     uint64_t keep_mask = 0ULL;
     for (int lane = 0; lane < 32; ++lane) {
         uint32_t below = (1u << lane) - 1u;
-        int eb0 = std::popcount(eq0 & below) + std::popcount(eq1 & below);
+        int eb0 = __builtin_popcount(eq0 & below) + __builtin_popcount(eq1 & below);
         int eb1 = eb0 + ((orig0[lane] == t_k) ? 1 : 0);
         bool k0 = (orig0[lane] > t_k) || ((orig0[lane] == t_k) && (eb0 < rem));
         bool k1 = (orig1[lane] > t_k) || ((orig1[lane] == t_k) && (eb1 < rem));

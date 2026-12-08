@@ -13,6 +13,7 @@
 
 #include <stdint.h>
 #include <math.h>
+#include "dpx_common.cuh"
 #ifndef SORTFORGE_CPU_WARP_SIM
 #include <cuda_runtime.h>
 #endif
@@ -26,40 +27,12 @@ namespace llm_gpu {
 
 #ifndef SORTFORGE_LLM_GPU_SORTABLE_F32_DEFINED
 #define SORTFORGE_LLM_GPU_SORTABLE_F32_DEFINED
-__device__ __forceinline__ int32_t float_to_sortable_i32(float f) {
-    uint32_t u = __float_as_uint(f);
-    uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
-    return static_cast<int32_t>(u ^ mask);
-}
-
-__device__ __forceinline__ float sortable_i32_to_float(int32_t k) {
-    uint32_t u = static_cast<uint32_t>(k);
-    uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
-    return __uint_as_float(u ^ mask);
-}
+using sortforge::dpx::float_to_sortable_i32;
+using sortforge::dpx::sortable_i32_to_float;
 #endif
 
-// 4-instruction Hopper/Blackwell SM90/SM100 DPX-3 Sort3 on signed int32:
-//   lo  = vmin3.s32(a, b, c)
-//   hi  = vmax3.s32(a, b, c)
-//   mid = a ^ b ^ c ^ lo ^ hi  (2x lop3.b32 0x96)
 __device__ __forceinline__ void dpx_sort3_i32(int32_t& a, int32_t& b, int32_t& c) {
-#if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-    int32_t lo = __vimin3_s32(a, b, c);
-    int32_t hi = __vimax3_s32(a, b, c);
-    int32_t tmp, mid;
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(a), "r"(b), "r"(c));
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(lo), "r"(hi));
-    a = lo; b = mid; c = hi;
-#else
-    int32_t t0 = a < b ? a : b;
-    int32_t t1 = a < b ? b : a;
-    int32_t lo = t0 < c ? t0 : c;
-    int32_t m0 = t0 < c ? c : t0;
-    int32_t mid = m0 < t1 ? m0 : t1;
-    int32_t hi  = m0 < t1 ? t1 : m0;
-    a = lo; b = mid; c = hi;
-#endif
+    sortforge::dpx::sort3_desc_s32(c, b, a);
 }
 
 // Branchless KV compare-exchange: returns true if (a_v, a_i) is strictly worse than (b_v, b_i)
@@ -86,9 +59,7 @@ __device__ __forceinline__ void dpx_sort3_kv_asc(
     float& v1, uint32_t& i1,
     float& v2, uint32_t& i2)
 {
-    ce_kv_asc(v0, i0, v1, i1);
-    ce_kv_asc(v1, i1, v2, i2);
-    ce_kv_asc(v0, i0, v1, i1);
+    ce_kv_asc(v0, i0, v1, i1); ce_kv_asc(v1, i1, v2, i2); ce_kv_asc(v0, i0, v1, i1);
 }
 
 // Key-only SM90/SM100 DPX-3 Sort3 on IEEE-754 float (descending: v0 >= v1 >= v2)
@@ -516,11 +487,9 @@ __device__ __forceinline__ void local_bitonic_clean4_desc(
     float& v2, uint32_t& i2, float& v3, uint32_t& i3)
 {
     // mask = 2 (in-register, 0 shuffles)
-    ce_kv_desc(v0, i0, v2, i2);
-    ce_kv_desc(v1, i1, v3, i3);
+    ce_kv_desc(v0, i0, v2, i2); ce_kv_desc(v1, i1, v3, i3);
     // mask = 1 (in-register, 0 shuffles)
-    ce_kv_desc(v0, i0, v1, i1);
-    ce_kv_desc(v2, i2, v3, i3);
+    ce_kv_desc(v0, i0, v1, i1); ce_kv_desc(v2, i2, v3, i3);
 }
 
 template <bool SortedOut = true>

@@ -1,0 +1,26 @@
+{
+  "name": "Sparse_4_16_DPX3",
+  "task": "unordered_topk:4_of_16",
+  "arch": "Hopper/Blackwell DPX-3 & AMD v_med3_f32",
+  "M": 16,
+  "K": 4,
+  "depth": 5,
+  "sort3": 14,
+  "sort2": 9,
+  "full_dpx_insns": 74,
+  "dead_pruned_dpx_insns": 58,
+  "amd_v_med3_insns": 48,
+  "liveness_breakdown": {
+    "full_s3": 10, "partial_s3_hi_or_lo": 4, "partial_s3_hilo": 0, "partial_s3_with_mid": 0, "full_s2": 5, "half_s2": 4
+  },
+  "verified_states_2M": 65536,
+  "optimality": "D=5 (D=2 IMPOSSIBLE 3^2<16; beats records/dpx/Top4_16_D5_I76 by -2 insns!)",
+  "direction": "descending (hi->w0, mid->w1, lo->w2; unordered Top-K on wires 0..K-1)",
+  "layers": [
+    [[13,14,15], [10,11,12], [8,9], [5,6,7], [3,4], [0,1,2]],
+    [[11,15], [12,14], [10,13], [7,9], [5,8], [2,4], [0,3]],
+    [[11,12,13], [6,7,8], [1,2,3]],
+    [[0,6,7], [1,2,10], [5,11,12]],
+    [[0,12,13], [1,7,8], [2,6,11], [3,5,10]]
+  ]
+}

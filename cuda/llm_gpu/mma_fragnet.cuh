@@ -17,6 +17,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include "dpx_common.cuh"
 
 #if !defined(MMA_FRAGNET_HOST_SIM)
 #include <cuda_runtime.h>
@@ -55,17 +56,8 @@ MMA_FN_HD float u32_as_float(uint32_t u) {
 }
 
 // Bit-exact IEEE-754 totalOrder float -> signed int32 (for SM90/SM100 DPX __vimin3_s32 / __vimax3_s32)
-MMA_FN_HD int32_t float_to_sortable_i32(float f) {
-    uint32_t u = float_as_u32(f);
-    uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
-    return static_cast<int32_t>(u ^ mask);
-}
-
-MMA_FN_HD float i32_to_float(int32_t k) {
-    uint32_t u = static_cast<uint32_t>(k);
-    uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
-    return u32_as_float(u ^ mask);
-}
+MMA_FN_HD int32_t float_to_sortable_i32(float f) { return sortforge::dpx::float_to_sortable_i32(f); }
+MMA_FN_HD float i32_to_float(int32_t k) { return sortforge::dpx::sortable_i32_to_float(k); }
 
 // Unsigned uint32 version (for 64-bit KV packing!)
 MMA_FN_HD uint32_t float_to_sortable_u32(float f) {
@@ -131,46 +123,14 @@ MMA_FN_HD void ce_desc(T& hi, T& lo) {
 // Uses SM90/SM100 DPX __vimin3_s32 / __vimax3_s32 + 2x LOP3.B32(0x96) for int32!
 template <typename T>
 MMA_FN_HD void sort3_desc(T& a, T& b, T& c) {
-    ce_desc(a, b);
-    ce_desc(b, c);
-    ce_desc(a, b);
+    ce_desc(a, b); ce_desc(b, c); ce_desc(a, b);
 }
 
 template <>
-MMA_FN_HD void sort3_desc<int32_t>(int32_t& a, int32_t& b, int32_t& c) {
-    int32_t mn, mx, md;
-#if !defined(MMA_FRAGNET_HOST_SIM) && defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-    mn = __vimin3_s32(a, b, c);
-    mx = __vimax3_s32(a, b, c);
-    int32_t t;
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(t) : "r"(a), "r"(b), "r"(c));
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(md) : "r"(t), "r"(mn), "r"(mx));
-#else
-    mn = fn_min(a, fn_min(b, c));
-    mx = fn_max(a, fn_max(b, c));
-    md = static_cast<int32_t>(static_cast<uint32_t>(a) ^ static_cast<uint32_t>(b) ^
-                              static_cast<uint32_t>(c) ^ static_cast<uint32_t>(mn) ^
-                              static_cast<uint32_t>(mx));
-#endif
-    a = mx; b = md; c = mn;
-}
+MMA_FN_HD void sort3_desc<int32_t>(int32_t& a, int32_t& b, int32_t& c) { sortforge::dpx::sort3_desc_s32(a, b, c); }
 
 template <>
-MMA_FN_HD void sort3_desc<uint32_t>(uint32_t& a, uint32_t& b, uint32_t& c) {
-    uint32_t mn, mx, md;
-#if !defined(MMA_FRAGNET_HOST_SIM) && defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-    mn = __vimin3_u32(a, b, c);
-    mx = __vimax3_u32(a, b, c);
-    uint32_t t;
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(t) : "r"(a), "r"(b), "r"(c));
-    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(md) : "r"(t), "r"(mn), "r"(mx));
-#else
-    mn = fn_min(a, fn_min(b, c));
-    mx = fn_max(a, fn_max(b, c));
-    md = (a ^ b ^ c) ^ mn ^ mx;
-#endif
-    a = mx; b = md; c = mn;
-}
+MMA_FN_HD void sort3_desc<uint32_t>(uint32_t& a, uint32_t& b, uint32_t& c) { sortforge::dpx::sort3_desc_u32(a, b, c); }
 
 // ============================================================================
 // 3. Optimal Zero-Shuffle Intra-Thread Local Register Primitives (Descending)
@@ -197,14 +157,9 @@ MMA_FN_HD void local_bitonic_merge4_desc(T* r) {
 template <typename T>
 MMA_FN_HD void local_sort8_desc(T* r) {
     // SM90/SM100 optimal Depth-4 DPX Sort_8_D4_I32 (7 Sort3 + 2 Sort2 = 32 DPX insns)
-    sort3_desc(r[0], r[1], r[2]);
-    sort3_desc(r[3], r[4], r[5]);
-    ce_desc(r[6], r[7]);
-    ce_desc(r[0], r[3]);
-    sort3_desc(r[1], r[4], r[6]);
-    sort3_desc(r[2], r[5], r[7]);
-    sort3_desc(r[2], r[3], r[4]);
-    sort3_desc(r[0], r[1], r[2]);
+    sort3_desc(r[0], r[1], r[2]); sort3_desc(r[3], r[4], r[5]);
+    ce_desc(r[6], r[7]); ce_desc(r[0], r[3]);
+    sort3_desc(r[1], r[4], r[6]); sort3_desc(r[2], r[5], r[7]); sort3_desc(r[2], r[3], r[4]); sort3_desc(r[0], r[1], r[2]);
     sort3_desc(r[4], r[5], r[6]);
 }
 
@@ -224,25 +179,17 @@ MMA_FN_HD void local_bitonic_merge8_desc(T* r) {
 template <typename T>
 MMA_FN_HD void local_sort16_desc(T* r) {
     // SM90/SM100 Depth-7 DPX Sort_16_D7_I112 (22 Sort3 + 12 Sort2 = 112 DPX insns)
-    local_sort8_desc(r);
-    local_sort8_desc(r + 8);
+    local_sort8_desc(r); local_sort8_desc(r + 8);
     ce_desc(r[0], r[10]); ce_desc(r[1], r[9]);  ce_desc(r[2], r[8]);
     ce_desc(r[4], r[15]); ce_desc(r[5], r[14]); ce_desc(r[6], r[13]); ce_desc(r[7], r[12]);
-    sort3_desc(r[0], r[1], r[2]);
-    sort3_desc(r[3], r[6], r[10]);
-    sort3_desc(r[4], r[7], r[9]);
-    sort3_desc(r[5], r[8], r[11]);
+    sort3_desc(r[0], r[1], r[2]); sort3_desc(r[3], r[6], r[10]); sort3_desc(r[4], r[7], r[9]); sort3_desc(r[5], r[8], r[11]);
     ce_desc(r[12], r[15]);
-    sort3_desc(r[3], r[4], r[5]);
-    sort3_desc(r[6], r[7], r[8]);
-    sort3_desc(r[9], r[10], r[11]);
-    sort3_desc(r[12], r[13], r[14]);
+    sort3_desc(r[3], r[4], r[5]); sort3_desc(r[6], r[7], r[8]); sort3_desc(r[9], r[10], r[11]); sort3_desc(r[12], r[13], r[14]);
 }
 
 template <typename T>
 MMA_FN_HD void local_top3_of_8_desc(T* r) {
-    sort3_desc(r[0], r[1], r[2]);
-    sort3_desc(r[3], r[4], r[5]);
+    sort3_desc(r[0], r[1], r[2]); sort3_desc(r[3], r[4], r[5]);
     ce_desc(r[6], r[7]);
     r[0] = fn_max(r[0], r[5]);
     r[1] = fn_max(r[1], r[4]);
@@ -255,18 +202,14 @@ MMA_FN_HD void local_top3_of_8_desc(T* r) {
 
 template <typename T>
 MMA_FN_HD void local_top4_of_8_desc(T* r) {
-    local_sort4_desc(r);
-    local_sort4_desc(r + 4);
+    local_sort4_desc(r); local_sort4_desc(r + 4);
     for (int i = 0; i < 4; ++i) r[i] = fn_max(r[i], r[7 - i]);
     local_bitonic_merge4_desc(r);
 }
 
 template <typename T>
 MMA_FN_HD void local_top4_of_16_desc(T* r) {
-    local_sort4_desc(r);
-    local_sort4_desc(r + 4);
-    local_sort4_desc(r + 8);
-    local_sort4_desc(r + 12);
+    local_sort4_desc(r); local_sort4_desc(r + 4); local_sort4_desc(r + 8); local_sort4_desc(r + 12);
     for (int i = 0; i < 4; ++i) r[i] = fn_max(r[i], r[7 - i]);
     local_bitonic_merge4_desc(r);
     for (int i = 0; i < 4; ++i) r[8 + i] = fn_max(r[8 + i], r[15 - i]);
@@ -277,8 +220,7 @@ MMA_FN_HD void local_top4_of_16_desc(T* r) {
 
 template <typename T>
 MMA_FN_HD void local_top8_of_16_desc(T* r) {
-    local_sort8_desc(r);
-    local_sort8_desc(r + 8);
+    local_sort8_desc(r); local_sort8_desc(r + 8);
     for (int i = 0; i < 8; ++i) r[i] = fn_max(r[i], r[15 - i]);
     local_bitonic_merge8_desc(r);
 }
@@ -295,10 +237,7 @@ MMA_FN_HD void local_cascade_shrink(T* r, int m, int active) {
         for (int i = 1; i < 5; ++i) ce_desc(r[i], r[i + 1]);
         for (int i = 0; i < 4; ++i) ce_desc(r[i], r[i + 1]);
     } else if (m == 2 && keep == 4) {
-        ce_desc(r[0], r[1]);
-        ce_desc(r[0], r[2]);
-        ce_desc(r[1], r[3]);
-        ce_desc(r[1], r[2]);
+        ce_desc(r[0], r[1]); ce_desc(r[0], r[2]); ce_desc(r[1], r[3]); ce_desc(r[1], r[2]);
     } else if (m == 4 && keep == 12) {
         local_sort4_desc(r);
         for (int st = 3; st >= 0; --st)
@@ -431,6 +370,14 @@ inline void warp32_step_sim(Warp32State<T, R>& w) {
 }
 #endif
 
+#define MMA_DEF_F32_DPX(FN, R) \
+    __device__ __forceinline__ void FN##_f32_dpx(float (&rf)[R], int lane_id) { \
+        int32_t rk[R]; \
+        for (int i = 0; i < R; ++i) rk[i] = float_to_sortable_i32(rf[i]); \
+        FN<int32_t>(rk, lane_id); \
+        for (int i = 0; i < R; ++i) rf[i] = i32_to_float(rk[i]); \
+    }
+
 // ============================================================================
 // 5. All 15 Formally Verified MMA-FragNet Kernels
 //    (Device CUDA kernels + exact 1-to-1 Host-Sim counterparts under HOST_SIM)
@@ -452,14 +399,7 @@ __device__ __forceinline__ void MMA_4x4_Top2(T (&r)[4], int lane_id) {
     quad_step_device<T, 4, 1, 3, 0, 3, 0, 0, 1>(r, t);
     local_sort4_desc(r);
 }
-__device__ __forceinline__ void MMA_4x4_Top2_f32_dpx(float (&rf)[4], int lane_id) {
-    int32_t rk[4];
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x4_Top2<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x4_Top2, 4)
 #else
 template <typename T>
 inline void sim_MMA_4x4_Top2(QuadState<T, 4>& q) {
@@ -490,14 +430,7 @@ __device__ __forceinline__ void MMA_4x4_Top4(T (&r)[4], int lane_id) {
     quad_step_device<T, 4, 2, 0, 0, 0, 0, 0, 0>(r, t);
     local_cascade_shrink(r, 1, 2);
 }
-__device__ __forceinline__ void MMA_4x4_Top4_f32_dpx(float (&rf)[4], int lane_id) {
-    int32_t rk[4];
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x4_Top4<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x4_Top4, 4)
 #else
 template <typename T>
 inline void sim_MMA_4x4_Top4(QuadState<T, 4>& q) {
@@ -531,14 +464,7 @@ __device__ __forceinline__ void MMA_4x4_Top4_SingleLane(T (&r)[4], int lane_id) 
     local_sort4_desc(r);
     quad_step_device<T, 4, 2, 3, 2, 0, 1, 1, 0>(r, t);
 }
-__device__ __forceinline__ void MMA_4x4_Top4_SingleLane_f32_dpx(float (&rf)[4], int lane_id) {
-    int32_t rk[4];
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x4_Top4_SingleLane<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x4_Top4_SingleLane, 4)
 #else
 template <typename T>
 inline void sim_MMA_4x4_Top4_SingleLane(QuadState<T, 4>& q) {
@@ -576,14 +502,7 @@ __device__ __forceinline__ void MMA_4x4_SortedTop4(T (&r)[4], int lane_id) {
     quad_step_device<T, 4, 2, 3, 2, 0, 1, 1, 0>(r, t);
     local_sort4_desc(r);
 }
-__device__ __forceinline__ void MMA_4x4_SortedTop4_f32_dpx(float (&rf)[4], int lane_id) {
-    int32_t rk[4];
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x4_SortedTop4<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x4_SortedTop4, 4)
 #else
 template <typename T>
 inline void sim_MMA_4x4_SortedTop4(QuadState<T, 4>& q) {
@@ -627,14 +546,7 @@ __device__ __forceinline__ void MMA_4x4_Sort16(T (&r)[4], int lane_id) {
     quad_step_device<T, 4, 1, 3, 0, 3, 0, 1, 1>(r, t);
     local_bitonic_merge4_desc(r);
 }
-__device__ __forceinline__ void MMA_4x4_Sort16_f32_dpx(float (&rf)[4], int lane_id) {
-    int32_t rk[4];
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x4_Sort16<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x4_Sort16, 4)
 #else
 template <typename T>
 inline void sim_MMA_4x4_Sort16(QuadState<T, 4>& q) {
@@ -707,14 +619,7 @@ __device__ __forceinline__ void MMA_4x4_Sort16_MinSHFL(T (&r)[4], int lane_id) {
     quad_step_device<T, 4, 1, 3, 0, 3, 0, 1, 1>(r, t);
     local_sort4_desc(r);
 }
-__device__ __forceinline__ void MMA_4x4_Sort16_MinSHFL_f32_dpx(float (&rf)[4], int lane_id) {
-    int32_t rk[4];
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x4_Sort16_MinSHFL<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x4_Sort16_MinSHFL, 4)
 #else
 template <typename T>
 inline void sim_MMA_4x4_Sort16_MinSHFL(QuadState<T, 4>& q) {
@@ -761,14 +666,7 @@ __device__ __forceinline__ void MMA_4x4_NVFP4_OutlierScale_Top2_3rd(T (&r)[4], i
     quad_step_device<T, 4, 1, 2, 0, 2, 0, 1, 1>(r, t);
     local_sort3_desc(r);
 }
-__device__ __forceinline__ void MMA_4x4_NVFP4_OutlierScale_Top2_3rd_f32_dpx(float (&rf)[4], int lane_id) {
-    int32_t rk[4];
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x4_NVFP4_OutlierScale_Top2_3rd<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 4; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x4_NVFP4_OutlierScale_Top2_3rd, 4)
 #else
 template <typename T>
 inline void sim_MMA_4x4_NVFP4_OutlierScale_Top2_3rd(QuadState<T, 4>& q) {
@@ -813,14 +711,7 @@ __device__ __forceinline__ void MMA_4x8_Top4(T (&r)[8], int lane_id) {
     quad_step_device<T, 8, 2, 0, 0, 0, 0, 0, 0>(r, t);
     local_cascade_shrink(r, 1, 2);
 }
-__device__ __forceinline__ void MMA_4x8_Top4_f32_dpx(float (&rf)[8], int lane_id) {
-    int32_t rk[8];
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x8_Top4<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x8_Top4, 8)
 #else
 template <typename T>
 inline void sim_MMA_4x8_Top4(QuadState<T, 8>& q) {
@@ -854,14 +745,7 @@ __device__ __forceinline__ void MMA_4x8_Top8(T (&r)[8], int lane_id) {
     quad_step_device<T, 8, 2, 1, 1, 1, 1, 0, 0>(r, t);
     local_cascade_shrink(r, 2, 4);
 }
-__device__ __forceinline__ void MMA_4x8_Top8_f32_dpx(float (&rf)[8], int lane_id) {
-    int32_t rk[8];
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x8_Top8<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x8_Top8, 8)
 #else
 template <typename T>
 inline void sim_MMA_4x8_Top8(QuadState<T, 8>& q) {
@@ -907,14 +791,7 @@ __device__ __forceinline__ void MMA_4x8_SortedTop8(T (&r)[8], int lane_id) {
     quad_step_device<T, 8, 2, 7, 0, 0, 0, 1, 1>(r, t);
     local_fix_1dirty8_desc(r);
 }
-__device__ __forceinline__ void MMA_4x8_SortedTop8_f32_dpx(float (&rf)[8], int lane_id) {
-    int32_t rk[8];
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x8_SortedTop8<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x8_SortedTop8, 8)
 #else
 template <typename T>
 inline void sim_MMA_4x8_SortedTop8(QuadState<T, 8>& q) {
@@ -978,14 +855,7 @@ __device__ __forceinline__ void MMA_4x8_Sort32(T (&r)[8], int lane_id) {
     quad_step_device<T, 8, 1, 7, 0, 7, 0, 1, 1>(r, t);
     local_bitonic_merge8_desc(r);
 }
-__device__ __forceinline__ void MMA_4x8_Sort32_f32_dpx(float (&rf)[8], int lane_id) {
-    int32_t rk[8];
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x8_Sort32<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x8_Sort32, 8)
 #else
 template <typename T>
 inline void sim_MMA_4x8_Sort32(QuadState<T, 8>& q) {
@@ -1039,14 +909,7 @@ __device__ __forceinline__ void MMA_4x8_MXFP4_OutlierScale_Top2_3rd(T (&r)[8], i
     quad_step_device<T, 8, 1, 2, 0, 2, 0, 1, 1>(r, t);
     local_sort3_desc(r);
 }
-__device__ __forceinline__ void MMA_4x8_MXFP4_OutlierScale_Top2_3rd_f32_dpx(float (&rf)[8], int lane_id) {
-    int32_t rk[8];
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x8_MXFP4_OutlierScale_Top2_3rd<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 8; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x8_MXFP4_OutlierScale_Top2_3rd, 8)
 #else
 template <typename T>
 inline void sim_MMA_4x8_MXFP4_OutlierScale_Top2_3rd(QuadState<T, 8>& q) {
@@ -1079,14 +942,7 @@ __device__ __forceinline__ void MMA_4x16_Top4(T (&r)[16], int lane_id) {
     quad_step_device<T, 16, 2, 0, 0, 0, 0, 0, 0>(r, t);
     local_cascade_shrink(r, 1, 2);
 }
-__device__ __forceinline__ void MMA_4x16_Top4_f32_dpx(float (&rf)[16], int lane_id) {
-    int32_t rk[16];
-    #pragma unroll
-    for (int i = 0; i < 16; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x16_Top4<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 16; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x16_Top4, 16)
 #else
 template <typename T>
 inline void sim_MMA_4x16_Top4(QuadState<T, 16>& q) {
@@ -1120,14 +976,7 @@ __device__ __forceinline__ void MMA_4x16_Top8(T (&r)[16], int lane_id) {
     quad_step_device<T, 16, 2, 1, 1, 1, 1, 0, 0>(r, t);
     local_cascade_shrink(r, 2, 4);
 }
-__device__ __forceinline__ void MMA_4x16_Top8_f32_dpx(float (&rf)[16], int lane_id) {
-    int32_t rk[16];
-    #pragma unroll
-    for (int i = 0; i < 16; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x16_Top8<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 16; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x16_Top8, 16)
 #else
 template <typename T>
 inline void sim_MMA_4x16_Top8(QuadState<T, 16>& q) {
@@ -1170,14 +1019,7 @@ __device__ __forceinline__ void MMA_4x16_Top16(T (&r)[16], int lane_id) {
     quad_step_device<T, 16, 2, 3, 3, 3, 3, 0, 0>(r, t);
     local_cascade_shrink(r, 4, 8);
 }
-__device__ __forceinline__ void MMA_4x16_Top16_f32_dpx(float (&rf)[16], int lane_id) {
-    int32_t rk[16];
-    #pragma unroll
-    for (int i = 0; i < 16; ++i) rk[i] = float_to_sortable_i32(rf[i]);
-    MMA_4x16_Top16<int32_t>(rk, lane_id);
-    #pragma unroll
-    for (int i = 0; i < 16; ++i) rf[i] = i32_to_float(rk[i]);
-}
+MMA_DEF_F32_DPX(MMA_4x16_Top16, 16)
 #else
 template <typename T>
 inline void sim_MMA_4x16_Top16(QuadState<T, 16>& q) {

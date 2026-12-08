@@ -1,0 +1,51 @@
+{
+  "name": "MMA_4x2_Top2",
+  "group": "MMA_4x2",
+  "arch_target": "NVIDIA SM80/SM90/SM100",
+  "family": "pipelined-opt-shfl",
+  "task": "Top-2",
+  "lanes": 4,
+  "regs_per_lane": 2,
+  "N": 8,
+  "k": 2,
+  "rows_per_warp_or_wave": 8,
+  "warp_or_wave_width": 32,
+  "allowed_xor_masks": [1,2],
+  "fragment_layout": "mma.m16n8k16: col(t,k) = 2*t + k",
+  "output_layout": "Lane 0 r[0..1] (unordered Top-2)",
+  "output_wires": [0,1],
+  "stage_depth_S": 3,
+  "total_shuffles_SHFL": 3,
+  "fminmax_ops_per_thread": 5,
+  "dpx3_ops_per_thread": 5,
+  "cdna4_ops_per_thread": 5,
+  "sort3_blocks_per_thread": 0,
+  "shared_memory_or_lds_bytes": 0,
+  "syncthreads_or_barriers": 0,
+  "baseline_smem_or_lds_bytes_per_warp": 256,
+  "baseline_bitonic_stages": 6,
+  "baseline_naive_shfl": 4,
+  "shfl_speedup_vs_naive": 1.333,
+  "stage_speedup_vs_bitonic": 2.000,
+  "verification": {
+    "swar_2n_exact": true,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^8",
+    "cadical_sec": 0.000,
+    "cadical_vars": 71,
+    "cadical_clauses": 204
+  },
+  "lower_bound_proofs": [
+    {"label": "MMA_4x2_Top2_single(2,0,0,0)_SHFL2", "metric": "SHFL", "impossible_at": 2, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.006, "vars": 6351, "clauses": 25420, "model": "arbitrary-slot-and-mode+full-local-sort+xor-in-{1,2}"},
+    {"label": "MMA_4x2_Top2_adj(1,0,1,0)_SHFL2", "metric": "SHFL", "impossible_at": 2, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.007, "vars": 6351, "clauses": 25499, "model": "arbitrary-slot-and-mode+full-local-sort+xor-in-{1,2}"},
+    {"label": "MMA_4x2_Top2_diag(1,0,0,1)_SHFL2", "metric": "SHFL", "impossible_at": 2, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.009, "vars": 6351, "clauses": 25499, "model": "arbitrary-slot-and-mode+full-local-sort+xor-in-{1,2}"},
+    {"label": "MMA_4x2_Top2_S1_UNSAT", "metric": "S", "impossible_at": 1, "method": "CaDiCaL-UNSAT", "proven_unsat": true, "sec": 0.003, "vars": 5072, "clauses": 20980, "model": "full-2shfl-parallel-stages+Sort2+xor-in-{1,2}"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 1, "slots": [1,0,1,1], "pair_modes": ["SWAP","SWAP"]},
+    {"idx": 1, "stage": 1, "xor_mask": 2, "slots": [1,1,0,0], "pair_modes": ["CE_P0_MAX","SWAP"]},
+    {"idx": 2, "stage": 2, "xor_mask": 1, "slots": [1,0,0,1], "pair_modes": ["CE_P0_MAX","CE_P0_MAX"]}
+  ],
+  "notes": "Exact global minimum SHFL=3 (SHFL=2 proven UNSAT across single, adjacent, and diagonal placements; S=1 proven UNSAT)."
+}

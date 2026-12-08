@@ -1,0 +1,15 @@
+{
+  "name": "Standard_NM_Exact_Mask_Networks",
+  "records": [
+    {"nm": "2:8", "arch": "2-CE", "M": 8, "K": 2, "depth": 4, "primary_cost": 12, "dead_pruned_insns": 18, "amd_med3_insns": 18, "half_ces": 6, "verified_states_2M": 256, "optimality": "D*=4 (D=3 UNSAT uncond), C*=12 (C=11 UNSAT std-form)"},
+    {"nm": "2:8", "arch": "DPX-3", "M": 8, "K": 2, "depth": 3, "primary_cost": 18, "dead_pruned_insns": 15, "amd_med3_insns": 9, "half_ces": 3, "verified_states_2M": 256, "optimality": "D*=3 (D=2 UNSAT uncond), I*=18 (I=16 UNSAT std-form)"},
+    {"nm": "4:8", "arch": "2-CE", "M": 8, "K": 4, "depth": 4, "primary_cost": 14, "dead_pruned_insns": 24, "amd_med3_insns": 24, "half_ces": 4, "verified_states_2M": 256, "optimality": "D*=4 (D=3 UNSAT uncond), C*=14 (C=13 UNSAT std-form)"},
+    {"nm": "4:8", "arch": "DPX-3", "M": 8, "K": 4, "depth": 3, "primary_cost": 24, "dead_pruned_insns": 20, "amd_med3_insns": 15, "half_ces": 1, "verified_states_2M": 256, "optimality": "D*=3 (D=2 UNSAT uncond), I*=24 (I=22 UNSAT std+pinL0)"},
+    {"nm": "2:16", "arch": "2-CE", "M": 16, "K": 2, "depth": 5, "primary_cost": 28, "dead_pruned_insns": 42, "amd_med3_insns": 42, "half_ces": 14, "verified_states_2M": 65536, "optimality": "D*=5 (D=4 UNSAT std+pinL0)"},
+    {"nm": "2:16", "arch": "DPX-3", "M": 16, "K": 2, "depth": 3, "primary_cost": 42, "dead_pruned_insns": 32, "amd_med3_insns": 18, "half_ces": 1, "verified_states_2M": 65536, "optimality": "D*=3 (D=2 IMPOSSIBLE: 3^2=9<16 uncond)"},
+    {"nm": "4:16", "arch": "2-CE", "M": 16, "K": 4, "depth": 7, "primary_cost": 40, "dead_pruned_insns": 68, "amd_med3_insns": 68, "half_ces": 12, "verified_states_2M": 65536, "optimality": "D=7 (D=4 UNSAT std+pinL0; D=6 UNSAT after 4xSort4; beats SortedTop4(16) D=8!)"},
+    {"nm": "4:16", "arch": "DPX-3", "M": 16, "K": 4, "depth": 5, "primary_cost": 74, "dead_pruned_insns": 58, "amd_med3_insns": 48, "half_ces": 4, "verified_states_2M": 65536, "optimality": "D=5 (D=2 IMPOSSIBLE 3^2<16; beats records/dpx/Top4_16_D5_I76 by -2 insns!)"},
+    {"nm": "8:16", "arch": "2-CE", "M": 16, "K": 8, "depth": 7, "primary_cost": 46, "dead_pruned_insns": 84, "amd_med3_insns": 84, "half_ces": 8, "verified_states_2M": 65536, "optimality": "D=7, C=46 (2xSort8+8 Halver; D=4 UNSAT std+pinL0; D=6 UNSAT after 4xSort4)"},
+    {"nm": "8:16", "arch": "DPX-3", "M": 16, "K": 8, "depth": 5, "primary_cost": 80, "dead_pruned_insns": 72, "amd_med3_insns": 58, "half_ces": 8, "verified_states_2M": 65536, "optimality": "D=5 (matches records/dpx/Top8_16_D5_I80, D=2 IMPOSSIBLE 3^2<16)"}
+  ]
+}

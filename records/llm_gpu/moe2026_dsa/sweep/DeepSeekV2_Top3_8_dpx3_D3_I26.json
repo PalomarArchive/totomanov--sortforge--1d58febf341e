@@ -1,0 +1,31 @@
+{
+  "name": "DeepSeekV2_Top3_8_dpx3",
+  "family": "DeepSeek-V2",
+  "model": "dpx3",
+  "N": 8,
+  "K": 3,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "DeepSeek-V2 group selector: 8 groups -> exact unordered Top-3 groups",
+  "depth": 3,
+  "sort3": 6,
+  "sort2": 1,
+  "total_gates": 7,
+  "dpx_insns": 26,
+  "amd_cdna4_valu_insns": 20,
+  "ce_equiv": 19,
+  "baseline": "DPX Sort(8)",
+  "baseline_depth": 4,
+  "baseline_cost": 32,
+  "lower_bound": "EXACT OPTIMAL D*=3 PROVED (D=2 unconditional UNSAT in 0.366724s)",
+  "notes": "Replaces Sort(8) D=4 I=32 for DeepSeek-V2 8->Top-3 group selection",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^8_UNSAT + EXHAUSTIVE_SWAR + D=2_UNSAT",
+  "proof_sec": 0.00017,
+  "proof_vars": 31,
+  "proof_clauses": 95,
+  "layers": [
+    [[0, 2, 3], [4, 5, 7]],
+    [[0, 5], [1, 2, 6], [3, 4, 7]],
+    [[0, 2, 3], [1, 4, 5]]
+  ]
+}

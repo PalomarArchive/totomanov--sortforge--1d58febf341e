@@ -1,0 +1,20 @@
+{
+  "name": "Trans24-BF16-FP16-DualMeta",
+  "dual_metadata_verification": {
+    "trans24_valid_masks_verified": 90,
+    "trans24_errors": 0,
+    "trans24_bits_per_direction": 16,
+    "trans24_note": "4x4 2:4 has 8 kept elements * 2 bits = 16 bits (uint16_t) per direction for NVIDIA mma.sp",
+    "trans14_valid_masks_verified": 24,
+    "trans14_errors": 0,
+    "trans14_bits_per_direction": 8
+  },
+  "native_low_precision_audit": {
+    "tiles": 100000,
+    "bf16_add_rn_bit_exact_200k_errors": 0,
+    "fp16_add_rn_bit_exact_200k_errors": 0,
+    "bf16_native_dpx": {"mass_retention_pct": 99.9884, "exact_opt_match_pct": 95.753, "invalid": 0},
+    "bf16_aligned_u13_dpx": {"mass_retention_pct": 100, "exact_opt_match_pct": 99.997, "invalid": 0},
+    "fp16_native_dpx": {"mass_retention_pct": 99.9998, "exact_opt_match_pct": 99.472, "invalid": 0}
+  }
+}

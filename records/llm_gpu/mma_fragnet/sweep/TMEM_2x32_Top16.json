@@ -1,0 +1,53 @@
+{
+  "name": "TMEM_2x32_Top16",
+  "group": "TMEM_2x",
+  "arch_target": "NVIDIA SM100 Blackwell tcgen05",
+  "family": "pair-cascade",
+  "task": "Top-16",
+  "lanes": 2,
+  "regs_per_lane": 32,
+  "N": 64,
+  "k": 16,
+  "rows_per_warp_or_wave": 16,
+  "warp_or_wave_width": 32,
+  "allowed_xor_masks": [1],
+  "fragment_layout": "tcgen05 TMEM Pair (2 lanes x 32 regs, xor=1, 16 rows/warp)",
+  "output_layout": "2-lane r[0..7] (8 winners/lane)",
+  "output_wires": [0,1,2,3,4,5,6,7,32,33,34,35,36,37,38,39],
+  "stage_depth_S": 1,
+  "total_shuffles_SHFL": 8,
+  "fminmax_ops_per_thread": 400,
+  "dpx3_ops_per_thread": 312,
+  "cdna4_ops_per_thread": 268,
+  "sort3_blocks_per_thread": 44,
+  "shared_memory_or_lds_bytes": 0,
+  "syncthreads_or_barriers": 0,
+  "baseline_smem_or_lds_bytes_per_warp": 4096,
+  "baseline_bitonic_stages": 21,
+  "baseline_naive_shfl": 16,
+  "shfl_speedup_vs_naive": 2.000,
+  "stage_speedup_vs_bitonic": 21.000,
+  "verification": {
+    "swar_2n_exact": false,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^64",
+    "cadical_sec": 0.140,
+    "cadical_vars": 1019,
+    "cadical_clauses": 4822
+  },
+  "lower_bound_proofs": [
+    {"label": "TMEM_2x32_Top16_SHFL7", "metric": "SHFL", "impossible_at": 7, "method": "Information-Theoretic-Cut", "proven_unsat": true, "sec": 0.000, "vars": 0, "clauses": 0, "model": "info-cut-(16,0)-needs-8-exits"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 1, "slots": [0,0], "pair_modes": ["SWAP"]},
+    {"idx": 1, "stage": 0, "xor_mask": 1, "slots": [1,1], "pair_modes": ["SWAP"]},
+    {"idx": 2, "stage": 0, "xor_mask": 1, "slots": [2,2], "pair_modes": ["SWAP"]},
+    {"idx": 3, "stage": 0, "xor_mask": 1, "slots": [3,3], "pair_modes": ["SWAP"]},
+    {"idx": 4, "stage": 0, "xor_mask": 1, "slots": [4,4], "pair_modes": ["SWAP"]},
+    {"idx": 5, "stage": 0, "xor_mask": 1, "slots": [5,5], "pair_modes": ["SWAP"]},
+    {"idx": 6, "stage": 0, "xor_mask": 1, "slots": [6,6], "pair_modes": ["SWAP"]},
+    {"idx": 7, "stage": 0, "xor_mask": 1, "slots": [7,7], "pair_modes": ["SWAP"]}
+  ],
+  "notes": "Local DPX Top16-of-32 + Pair-Cascade m=8: exact global optimum S=1, SHFL=8 pure uniform SWAP (2^64 CaDiCaL UNSAT)."
+}

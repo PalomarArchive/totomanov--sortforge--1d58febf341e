@@ -1,0 +1,14 @@
+{
+  "theorems": [
+    {"problem": "DeepSeek-V2 Top3(8)", "model": "DPX-3 / v_med3_f32", "lower_bound_proof": "D=2 UNCONDITIONAL UNSAT (free output wires, 0.366724s)", "achieved": "D=3 (6 s3 + 1 s2 = 26 DPX)", "status": "EXACT OPTIMAL D*=3"},
+    {"problem": "DeepSeek-V2 Top3(8)", "model": "2-CE", "lower_bound_proof": "D=3 UNCONDITIONAL UNSAT (free output wires, 0.046221s)", "achieved": "D=4 (14 CEs)", "status": "EXACT OPTIMAL D*=4"},
+    {"problem": "DeepSeek-V2 Top3(8)", "model": "Warp-XOR", "lower_bound_proof": "EXACT OPTIMAL D*=4 shfls PROVED (D=3 UNSAT)", "achieved": "D=4 shfls (vs Bitonic(8)=6)", "status": "EXACT OPTIMAL D*=4"},
+    {"problem": "MoE K=6 2x6 -> SortedTop-6", "model": "DPX-3 / v_med3_f32", "lower_bound_proof": "D=2 UNCONDITIONAL UNSAT (free output wires, 0.438992s) + fan-in 3^2=9<12", "achieved": "D=3 (2 s3 + 9 s2 = 26 DPX)", "status": "EXACT OPTIMAL D*=3"},
+    {"problem": "MoE K=6 2x6 -> SortedTop-6", "model": "2-CE", "lower_bound_proof": "D=3 UNCONDITIONAL UNSAT (free output wires, 0.045075s) + fan-in 2^3=8<12", "achieved": "D=4 (15 CEs)", "status": "EXACT OPTIMAL D*=4"},
+    {"problem": "DeepSeek-V2 / K=6 3x6 -> Top-6", "model": "DPX-3 / v_med3_f32", "lower_bound_proof": "EXACT OPTIMAL D*=3 PROVED (live 3x5->Top5 D=2 unconditional UNSAT in 14.867111s + Pinning Projection Theorem => D=2 UNSAT for all K>=5 incl. K=6,8,10!)", "achieved": "D=3 (9 s3 + 2 s2 = 40 DPX)", "status": "EXACT OPTIMAL D*=3"},
+    {"problem": "DeepSeek-V2 / K=6 3x6 -> Top-6", "model": "2-CE", "lower_bound_proof": "D=3 UNCONDITIONAL UNSAT (3.200494s)", "achieved": "D=4 (23 CEs)", "status": "EXACT OPTIMAL D*=4"},
+    {"problem": "DeepSeek-V2 / K=6 3x6 -> SortedTop-6", "model": "DPX-3 / v_med3_f32", "lower_bound_proof": "Fan-in 3^2=9<18 (D>=3); D=3 UNSAT under antipodal L0; beats 2-stage D=6 by 2 full layers!", "achieved": "D=4 (12 s3 + 2 s2 = 52 DPX)", "status": "Beats 2-stage D=6 by 2 layers!"},
+    {"problem": "DeepSeek-V3.2 DSA 2x128 -> SortedTop-128", "model": "DPX-3 / v_med3_f32", "lower_bound_proof": "Information-theoretic fan-in 3^5 = 243 < 256 => D >= 6", "achieved": "D=6 (149 s3 + 203 s2 = 1002 DPX)", "status": "EXACT OPTIMAL D*=6 (vs Bitonic D=8)"},
+    {"problem": "MXFP4 OutlierScale_32_k1 (Top-1 + 2nd)", "model": "DPX-3 / v_med3_f32", "lower_bound_proof": "EXACT Conservation-of-1s Cone Theorem proves D=4 IMPOSSIBLE for all N >= 28 (3^3=27 < 32 forces w[0],w[1] into same L3 gate G_0, stealing an L1/L0 input and capping N <= 18+9 = 27 < 32!)", "achieved": "D=5 (21 s3 + 5 s2 = 94 DPX / 73 AMD VALU)", "status": "EXACT OPTIMAL D*=5 (-73.0% insns vs Sort(32))"}
+  ]
+}

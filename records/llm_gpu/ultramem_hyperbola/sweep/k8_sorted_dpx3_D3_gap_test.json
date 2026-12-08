@@ -1,0 +1,11 @@
+{
+  "target": "HyperbolaSortedTopK(8) DPX-3 at D=3",
+  "verdict": "UNSAT",
+  "conclusion": "PROVEN UNSAT for all canonical directed (a<b<c) DPX-3 networks; therefore D*=4 is PROVEN DEPTH-OPTIMAL!",
+  "encoding_note": "Canonical directed Sort2/Sort3 (a<b<c) with 100% lossless reductions: (1) topological prefix ideals {0..r} force out_rank[r] == wire r; (2) Layer-0 poset no-op/degenerate gate deletion (a<=b Sort2, a<=b&a<=c Sort3, a<=c&b<=c Sort3); (3) Layer-2 dead-gate deletion (a>=7).",
+  "solver": "libcadical",
+  "mode": "canonical_lossless_pruned_incremental",
+  "time_s": 56.8221,
+  "vars": 15257,
+  "clauses": 2077907
+}

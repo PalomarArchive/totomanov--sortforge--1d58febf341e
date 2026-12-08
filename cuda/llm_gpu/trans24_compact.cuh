@@ -24,6 +24,7 @@
 #pragma once
 
 #include <stdint.h>
+#include "dpx_common.cuh"
 
 #if defined(__CUDACC__)
 #define SF_DEV_INLINE __device__ __forceinline__
@@ -38,74 +39,15 @@ namespace llm_gpu {
 // Hopper / Blackwell (SM90+) DPX Primitives & Sortable Float Key Helpers
 // ============================================================================
 
-SF_DEV_INLINE int32_t dpx_max3_s32(int32_t a, int32_t b, int32_t c) {
-#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900
-    return __vimax3_s32(a, b, c);
-#else
-    int32_t t = (a > b) ? a : b;
-    return (t > c) ? t : c;
-#endif
-}
-
-SF_DEV_INLINE int32_t dpx_min3_s32(int32_t a, int32_t b, int32_t c) {
-#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900
-    return __vimin3_s32(a, b, c);
-#else
-    int32_t t = (a < b) ? a : b;
-    return (t < c) ? t : c;
-#endif
-}
-
-SF_DEV_INLINE uint32_t dpx_max3_u32(uint32_t a, uint32_t b, uint32_t c) {
-#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900
-    return __vimax3_u32(a, b, c);
-#else
-    uint32_t t = (a > b) ? a : b;
-    return (t > c) ? t : c;
-#endif
-}
-
-// Order-preserving bijection: finite IEEE-754 float -> int32_t
-// (exact monotonic order for ALL negative, zero, and positive finite floats!)
-SF_DEV_INLINE int32_t fp32_to_sortable_s32(float f) {
-#if defined(__CUDA_ARCH__)
-    int32_t u = __float_as_int(f);
-#else
-    int32_t u;
-    __builtin_memcpy(&u, &f, sizeof(u));
-#endif
-    return u ^ ((u >> 31) & 0x7fffffff);
-}
+SF_DEV_INLINE int32_t dpx_max3_s32(int32_t a, int32_t b, int32_t c) { return sortforge::dpx::max3_s32(a, b, c); }
+SF_DEV_INLINE int32_t dpx_min3_s32(int32_t a, int32_t b, int32_t c) { return sortforge::dpx::min3_s32(a, b, c); }
+SF_DEV_INLINE uint32_t dpx_max3_u32(uint32_t a, uint32_t b, uint32_t c) { return sortforge::dpx::max3_u32(a, b, c); }
+SF_DEV_INLINE int32_t fp32_to_sortable_s32(float f) { return sortforge::dpx::float_to_sortable_i32(f); }
 
 #ifndef SORTFORGE_LLM_GPU_DPX_SORT_DESC_DEFINED
 #define SORTFORGE_LLM_GPU_DPX_SORT_DESC_DEFINED
-SF_DEV_INLINE void dpx_sort2_desc_s32(int32_t &a, int32_t &b) {
-    int32_t hi = (a > b) ? a : b;
-    int32_t lo = (a > b) ? b : a;
-    a = hi;
-    b = lo;
-}
-
-// Exact 4-insn Hopper/Blackwell DPX Sort3 (descending: a >= b >= c)
-SF_DEV_INLINE void dpx_sort3_desc_s32(int32_t &a, int32_t &b, int32_t &c) {
-#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900
-    int32_t hi = __vimax3_s32(a, b, c);
-    int32_t lo = __vimin3_s32(a, b, c);
-    int32_t ab_max = (a > b) ? a : b;
-    int32_t ab_min = (a > b) ? b : a;
-    int32_t mid = __vimax3_s32(ab_min, (ab_max < c) ? ab_max : c, lo);
-    a = hi;
-    b = mid;
-    c = lo;
-#else
-    int32_t hi = dpx_max3_s32(a, b, c);
-    int32_t lo = dpx_min3_s32(a, b, c);
-    int32_t mid = a ^ b ^ c ^ hi ^ lo;
-    a = hi;
-    b = mid;
-    c = lo;
-#endif
-}
+SF_DEV_INLINE void dpx_sort2_desc_s32(int32_t &a, int32_t &b) { sortforge::dpx::sort2_desc_s32(a, b); }
+SF_DEV_INLINE void dpx_sort3_desc_s32(int32_t &a, int32_t &b, int32_t &c) { sortforge::dpx::sort3_desc_s32(a, b, c); }
 #endif
 
 // ============================================================================
@@ -144,8 +86,7 @@ SF_DEV_INLINE void max3_fp32_dpx(float a, uint32_t ma,
     om = is_c ? mc : (is_b ? mb : ma);
 #else
     float v1; uint32_t m1;
-    max2_fp32_mask(a, ma, b, mb, v1, m1);
-    max2_fp32_mask(v1, m1, c, mc, ov, om);
+    max2_fp32_mask(a, ma, b, mb, v1, m1); max2_fp32_mask(v1, m1, c, mc, ov, om);
 #endif
 }
 
@@ -441,32 +382,20 @@ SF_DEV_INLINE bool compact_net_32_k4_stable(bool valid, ValT &payload,
 // ============================================================================
 SF_DEV_INLINE void compact_net_16_k4_dpx(int32_t w[16]) {
     // Layer 0
-    dpx_sort3_desc_s32(w[0],  w[1],  w[2]);
-    dpx_sort3_desc_s32(w[3],  w[4],  w[5]);
-    dpx_sort2_desc_s32(w[6],  w[7]);
-    dpx_sort3_desc_s32(w[8],  w[9],  w[10]);
-    dpx_sort3_desc_s32(w[11], w[12], w[13]);
-    dpx_sort2_desc_s32(w[14], w[15]);
+    dpx_sort3_desc_s32(w[0],  w[1],  w[2]); dpx_sort3_desc_s32(w[3],  w[4],  w[5]); dpx_sort2_desc_s32(w[6],  w[7]);
+    dpx_sort3_desc_s32(w[8],  w[9],  w[10]); dpx_sort3_desc_s32(w[11], w[12], w[13]); dpx_sort2_desc_s32(w[14], w[15]);
     // Layer 1
-    dpx_sort3_desc_s32(w[0],  w[4],  w[7]);
-    dpx_sort3_desc_s32(w[1],  w[3],  w[5]);
-    dpx_sort3_desc_s32(w[8],  w[12], w[15]);
+    dpx_sort3_desc_s32(w[0],  w[4],  w[7]); dpx_sort3_desc_s32(w[1],  w[3],  w[5]); dpx_sort3_desc_s32(w[8],  w[12], w[15]);
     dpx_sort3_desc_s32(w[9],  w[11], w[13]);
     // Layer 2
-    dpx_sort2_desc_s32(w[2],  w[4]);
-    dpx_sort3_desc_s32(w[0],  w[1],  w[6]);
-    dpx_sort2_desc_s32(w[10], w[12]);
+    dpx_sort2_desc_s32(w[2],  w[4]); dpx_sort3_desc_s32(w[0],  w[1],  w[6]); dpx_sort2_desc_s32(w[10], w[12]);
     dpx_sort3_desc_s32(w[8],  w[9],  w[14]);
     // Layer 3
-    dpx_sort3_desc_s32(w[2],  w[3],  w[6]);
-    dpx_sort3_desc_s32(w[10], w[11], w[14]);
+    dpx_sort3_desc_s32(w[2],  w[3],  w[6]); dpx_sort3_desc_s32(w[10], w[11], w[14]);
     // Layer 4
-    dpx_sort2_desc_s32(w[2],  w[10]);
-    dpx_sort3_desc_s32(w[0],  w[3],  w[9]);
-    dpx_sort3_desc_s32(w[1],  w[8],  w[11]);
+    dpx_sort2_desc_s32(w[2],  w[10]); dpx_sort3_desc_s32(w[0],  w[3],  w[9]); dpx_sort3_desc_s32(w[1],  w[8],  w[11]);
     // Layer 5
-    dpx_sort2_desc_s32(w[0],  w[1]);
-    dpx_sort3_desc_s32(w[2],  w[3],  w[8]);
+    dpx_sort2_desc_s32(w[0],  w[1]); dpx_sort3_desc_s32(w[2],  w[3],  w[8]);
 }
 
 } // namespace llm_gpu

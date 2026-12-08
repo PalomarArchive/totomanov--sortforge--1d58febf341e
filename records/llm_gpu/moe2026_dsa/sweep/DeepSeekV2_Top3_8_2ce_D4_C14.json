@@ -1,0 +1,32 @@
+{
+  "name": "DeepSeekV2_Top3_8_2ce",
+  "family": "DeepSeek-V2",
+  "model": "2ce",
+  "N": 8,
+  "K": 3,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "DeepSeek-V2 group selector: 8 groups -> exact unordered Top-3 groups (2-CE)",
+  "depth": 4,
+  "sort3": 0,
+  "sort2": 14,
+  "total_gates": 14,
+  "dpx_insns": 28,
+  "amd_cdna4_valu_insns": 28,
+  "ce_equiv": 14,
+  "baseline": "Sort(8) 2-CE",
+  "baseline_depth": 6,
+  "baseline_cost": 19,
+  "lower_bound": "EXACT OPTIMAL D*=4 PROVED (D=3 unconditional UNSAT in 0.046221s)",
+  "notes": "2-CE Top3(8) group selector",
+  "verified": true,
+  "proof_type": "EXACT_CADICAL_TSEITIN_2^8_UNSAT + EXHAUSTIVE_SWAR",
+  "proof_sec": 0.00020,
+  "proof_vars": 39,
+  "proof_clauses": 89,
+  "layers": [
+    [[0, 5], [1, 7], [2, 4], [3, 6]],
+    [[0, 3], [1, 4], [2, 7], [5, 6]],
+    [[0, 7], [1, 2], [3, 5]],
+    [[0, 4], [1, 5], [2, 3]]
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "reduction_theorem": "EAGLE_4x8 is depth-isomorphic to EAGLE_4x4: indices 4..7 of each sorted run are dominated by 0..3 (upper bound), and fixing 4..7 to 0 embeds 4x4 into 4x8 (lower bound).",
+  "proofs": [
+    {"task": "EAGLE_4x4_Top4 (and 4x8)", "backend": "arbitrary_2ce", "tested_depth": 3, "proved_unsat": true, "achieved_depth": 4, "exact_depth_optimal": true, "proof_sec": 1.190, "max_vars": 4388, "method": "Exact CaDiCaL CEGAR UNSAT over canonical arbitrary 2-CE networks (5^4=625 states)"},
+    {"task": "EAGLE_4x4_SortedTop4 (and 4x8)", "backend": "arbitrary_2ce", "tested_depth": 4, "proved_unsat": true, "achieved_depth": 6, "exact_depth_optimal": false, "proof_sec": 1.515, "max_vars": 4588, "method": "Exact CaDiCaL CEGAR UNSAT over canonical arbitrary 2-CE networks (5^4=625 states)"},
+    {"task": "EAGLE_4x4_Top4 (and 4x8)", "backend": "arbitrary_dpx3", "tested_depth": 2, "proved_unsat": true, "achieved_depth": 3, "exact_depth_optimal": true, "proof_sec": 9.762, "max_vars": 8584, "method": "Exact CaDiCaL UNSAT across all 4 L1 output partitions {[3+1],[2+2],[2+1+1],[1+1+1+1]} + popcount conservation + static liveness"},
+    {"task": "EAGLE_4x4_SortedTop4 (and 4x8)", "backend": "arbitrary_dpx3", "tested_depth": 2, "proved_unsat": true, "achieved_depth": 4, "exact_depth_optimal": false, "proof_sec": 0.000, "max_vars": 0, "method": "Information-theoretic fan-in bound (3^2=9 < 16 inputs affecting y[3]) AND implied by DPX-3 Unord D=2 UNSAT"}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "MoE_K6_Merge2x6_SortedTop6_dpx3",
+  "family": "MoE2026-K6",
+  "model": "dpx3",
+  "N": 12,
+  "K": 6,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "2x6 sorted-run merge -> exact SortedTop-6 descending on wires 0..5 (DPX-3 / CDNA4)",
+  "depth": 3,
+  "sort3": 2,
+  "sort2": 9,
+  "total_gates": 11,
+  "dpx_insns": 26,
+  "amd_cdna4_valu_insns": 24,
+  "ce_equiv": 15,
+  "baseline": "Padded 2x8 TopKMerge DPX-3",
+  "baseline_depth": 3,
+  "baseline_cost": 40,
+  "lower_bound": "EXACT OPTIMAL D*=3 PROVED (D=2 unconditional UNSAT in 0.438992s)",
+  "notes": "Exact SAT-forged / pruned AM3 2x6->SortedTop6",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_7^2_UNSAT + D=2_UNSAT",
+  "proof_sec": 0.00021,
+  "proof_vars": 54,
+  "proof_clauses": 117,
+  "layers": [
+    [[0, 8], [3, 11], [1, 7], [4, 10], [2, 6], [5, 9]],
+    [[3, 8], [4, 7], [5, 6]],
+    [[0, 1, 2], [3, 4, 5]]
+  ]
+}

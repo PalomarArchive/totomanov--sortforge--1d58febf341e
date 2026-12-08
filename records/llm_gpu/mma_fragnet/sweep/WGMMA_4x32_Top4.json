@@ -1,0 +1,48 @@
+{
+  "name": "WGMMA_4x32_Top4",
+  "group": "WGMMA_4x32",
+  "arch_target": "NVIDIA SM90/SM100 Hopper FA3",
+  "family": "quad-cascade",
+  "task": "Top-4",
+  "lanes": 4,
+  "regs_per_lane": 32,
+  "N": 128,
+  "k": 4,
+  "rows_per_warp_or_wave": 8,
+  "warp_or_wave_width": 32,
+  "allowed_xor_masks": [1,2],
+  "fragment_layout": "wgmma.m64n128k16: col(t,k) = 2*t + (k&1) + 8*(k>>1)",
+  "output_layout": "4-lane r[0] (1 winner/lane)",
+  "output_wires": [0,32,64,96],
+  "stage_depth_S": 3,
+  "total_shuffles_SHFL": 3,
+  "fminmax_ops_per_thread": 173,
+  "dpx3_ops_per_thread": 173,
+  "cdna4_ops_per_thread": 173,
+  "sort3_blocks_per_thread": 0,
+  "shared_memory_or_lds_bytes": 0,
+  "syncthreads_or_barriers": 0,
+  "baseline_smem_or_lds_bytes_per_warp": 4096,
+  "baseline_bitonic_stages": 28,
+  "baseline_naive_shfl": 8,
+  "shfl_speedup_vs_naive": 2.667,
+  "stage_speedup_vs_bitonic": 9.333,
+  "verification": {
+    "swar_2n_exact": false,
+    "swar_sec": 0.000,
+    "cadical_tseitin_unsat_exact": true,
+    "cadical_domain": "2^128",
+    "cadical_sec": 0.041,
+    "cadical_vars": 1483,
+    "cadical_clauses": 4782
+  },
+  "lower_bound_proofs": [
+    {"label": "WGMMA_4x32_Top4_SHFL2", "metric": "SHFL", "impossible_at": 2, "method": "Information-Theoretic-Cut", "proven_unsat": true, "sec": 0.000, "vars": 0, "clauses": 0, "model": "info-cut-(4,0,0,0)-needs-3-exits"}
+  ],
+  "shuffle_schedule": [
+    {"idx": 0, "stage": 0, "xor_mask": 2, "slots": [0,0,0,0], "pair_modes": ["SWAP","SWAP"]},
+    {"idx": 1, "stage": 1, "xor_mask": 1, "slots": [0,0,0,0], "pair_modes": ["SWAP","SWAP"]},
+    {"idx": 2, "stage": 2, "xor_mask": 2, "slots": [0,0,0,0], "pair_modes": ["SWAP","SWAP"]}
+  ],
+  "notes": "Local Top4-of-32 + Quad-Cascade m=1 (S=3, SHFL=3 exact global minimum, 9.33x fewer stages than Bitonic-128, 2^128 CaDiCaL UNSAT)."
+}

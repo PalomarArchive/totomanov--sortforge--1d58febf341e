@@ -1,0 +1,35 @@
+{
+  "name": "EAGLE_4x8_Top4_XOR",
+  "family": "EAGLE-3",
+  "task": "beam_merge_4x8_to_Top4_pruned32to16",
+  "backend": "pure_warp_xor",
+  "n": 32,
+  "k_out": 4,
+  "depth": 4,
+  "warp_ilp_shfl_stages": 4,
+  "sort2_gates": 20,
+  "sort3_gates": 0,
+  "live_dpx_insns": 40,
+  "bitonic_baseline_depth": 15,
+  "depth_speedup_vs_bitonic": 3.750,
+  "precondition_state_space": "9^4 (6,561)",
+  "proof_type": "EXACT Monolithic Precondition CaDiCaL Tseitin UNSAT",
+  "verified": true,
+  "proof_sec": 0.001,
+  "proof_vars": 203,
+  "proof_clauses": 706,
+  "notes": "EXACT DEPTH-OPTIMAL 2-CE! Elements 4..7 of each run dominated & pruned 32->16 => D=4 (3.75x vs Bitonic32 D=15!)",
+  "keep_wires_desc": [0, 1, 2, 3],
+  "xor_schedule": [
+    {"stage": 0, "mask": 15, "active_span": 16, "note": "HalfMirror 4x4->2x4 mask=15"},
+    {"stage": 1, "mask": 2, "active_span": 8, "note": "BitonicClean(4) stride=2"},
+    {"stage": 2, "mask": 1, "active_span": 8, "note": "BitonicClean(4) stride=1"},
+    {"stage": 3, "mask": 7, "active_span": 8, "note": "HalfMirror 2x4->1x4 mask=7"}
+  ],
+  "layers": [
+    [[27,0], [26,1], [25,2], [24,3], [19,8], [18,9], [17,10], [16,11]],
+    [[2,0], [3,1], [10,8], [11,9]],
+    [[1,0], [3,2], [9,8], [11,10]],
+    [[11,0], [10,1], [9,2], [8,3]]
+  ]
+}

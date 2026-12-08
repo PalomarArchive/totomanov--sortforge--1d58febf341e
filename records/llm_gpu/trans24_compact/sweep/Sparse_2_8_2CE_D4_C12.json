@@ -1,0 +1,21 @@
+{
+  "name": "Sparse_2_8_2CE",
+  "task": "unordered_topk:2_of_8",
+  "arch": "Unconstrained 2-CE",
+  "M": 8,
+  "K": 2,
+  "depth": 4,
+  "total_ces": 12,
+  "full_ces": 6,
+  "half_ces_dead_output": 6,
+  "effective_insns": 18,
+  "verified_states_2M": 256,
+  "optimality": "D*=4 (D=3 UNSAT uncond), C*=12 (C=11 UNSAT std-form)",
+  "direction": "descending (max->a, min->b; unordered Top-K on wires 0..K-1)",
+  "layers": [
+    [[0,7], [1,4], [2,6], [3,5]],
+    [[0,1], [2,3], [4,7]],
+    [[0,6], [1,2], [3,5]],
+    [[0,3], [1,4]]
+  ]
+}

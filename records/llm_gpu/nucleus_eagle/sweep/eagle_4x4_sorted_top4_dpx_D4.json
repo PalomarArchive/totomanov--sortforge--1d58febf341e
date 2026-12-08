@@ -1,0 +1,28 @@
+{
+  "name": "EAGLE_4x4_SortedTop4_DPX",
+  "family": "EAGLE-3",
+  "task": "beam_merge_4x4_to_SortedTop4",
+  "backend": "hopper_blackwell_dpx3",
+  "n": 16,
+  "k_out": 4,
+  "depth": 4,
+  "sort2_gates": 6,
+  "sort3_gates": 9,
+  "live_dpx_insns": 48,
+  "bitonic_baseline_depth": 10,
+  "depth_speedup_vs_bitonic": 2.500,
+  "precondition_state_space": "5^4 (625)",
+  "proof_type": "EXACT Monolithic Precondition CaDiCaL Tseitin UNSAT",
+  "verified": true,
+  "proof_sec": 0.001,
+  "proof_vars": 121,
+  "proof_clauses": 445,
+  "notes": "Hopper/Blackwell DPX-3: 2x TopKMerge_4x4_D2 => D=4 (D<=2 info-theoretically impossible; 2.50x vs Bitonic16!)",
+  "keep_wires_desc": [12, 13, 14, 15],
+  "layers": [
+    [[3,0,5], [2,6], [1,7,4], [11,8,13], [10,14], [9,15,12]],
+    [[0,6,7], [5,4], [8,14,15], [13,12]],
+    [[6,4,13], [7,15], [5,14,12]],
+    [[4,15,14], [13,12]]
+  ]
+}

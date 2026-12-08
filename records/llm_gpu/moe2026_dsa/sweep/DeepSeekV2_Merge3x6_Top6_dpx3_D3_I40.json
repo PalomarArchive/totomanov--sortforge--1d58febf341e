@@ -1,0 +1,31 @@
+{
+  "name": "DeepSeekV2_Merge3x6_Top6_dpx3",
+  "family": "DeepSeek-V2",
+  "model": "dpx3",
+  "N": 18,
+  "K": 6,
+  "order": "descending (wire 0 = max, wire N-1 = min)",
+  "task": "3x6 sorted-run 3-way merge -> exact unordered Top-6 on wires 0..5 (DPX-3 / CDNA4)",
+  "depth": 3,
+  "sort3": 9,
+  "sort2": 2,
+  "total_gates": 11,
+  "dpx_insns": 40,
+  "amd_cdna4_valu_insns": 31,
+  "ce_equiv": 29,
+  "baseline": "2-stage 2x6 DPX-3 merge (D=4)",
+  "baseline_depth": 4,
+  "baseline_cost": 48,
+  "lower_bound": "EXACT OPTIMAL D*=3 PROVED (live 3x5->Top5 D=2 unconditional UNSAT in 14.867111s + Pinning Projection Theorem => D=2 UNSAT for all K>=5 incl. K=6,8,10!)",
+  "notes": "Antipodal Layer-0 kills 6/18 wires immediately; 2 SAT-forged DPX-3 layers finish exact Top-6",
+  "verified": true,
+  "proof_type": "EXACT_MONOLITHIC_CADICAL_TSEITIN_7^3_UNSAT",
+  "proof_sec": 0.00023,
+  "proof_vars": 52,
+  "proof_clauses": 158,
+  "layers": [
+    [[0, 11, 12], [1, 10, 13], [2, 9, 14], [3, 8, 15], [4, 7, 16], [5, 6, 17]],
+    [[2, 10, 11], [3, 4, 5]],
+    [[4, 11], [1, 5, 10], [3, 9]]
+  ]
+}

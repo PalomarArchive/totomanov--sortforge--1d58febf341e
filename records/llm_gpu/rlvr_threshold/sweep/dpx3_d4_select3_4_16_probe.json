@@ -1,0 +1,13 @@
+{
+  "name": "DPX3_D4_Unconstrained_Layer1_Probe",
+  "results": [
+    {"K": 3, "L0_profile": "5S3+0S2", "crit_states": 70, "status": "TIMEOUT", "sec": 44.071, "cegar_iters": 6},
+    {"K": 3, "L0_profile": "4S3+2S2", "crit_states": 75, "status": "TIMEOUT", "sec": 44.908, "cegar_iters": 5},
+    {"K": 3, "L0_profile": "2S3+5S2", "crit_states": 107, "status": "TIMEOUT", "sec": 44.271, "cegar_iters": 4},
+    {"K": 3, "L0_profile": "0S3+8S2", "crit_states": 148, "status": "UNSAT", "sec": 34.831, "cegar_iters": 3},
+    {"K": 4, "L0_profile": "5S3+0S2", "crit_states": 150, "status": "TIMEOUT", "sec": 44.580, "cegar_iters": 3},
+    {"K": 4, "L0_profile": "4S3+2S2", "crit_states": 164, "status": "TIMEOUT", "sec": 44.660, "cegar_iters": 3},
+    {"K": 4, "L0_profile": "2S3+5S2", "crit_states": 252, "status": "TIMEOUT", "sec": 44.884, "cegar_iters": 4},
+    {"K": 4, "L0_profile": "0S3+8S2", "crit_states": 378, "status": "TIMEOUT", "sec": 44.700, "cegar_iters": 4}
+  ]
+}
