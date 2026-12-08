@@ -21,7 +21,7 @@ structure PGate where
   s : Nat
   deriving DecidableEq, Repr
 
-/-- A template is well-formed on `g` columns when `u < g` and stride `s > 0`. -/
+/-- A template is well-formed on `g` columns when it starts in row 0 (`u < g`) with positive stride (`0 < s`). -/
 def PGate.WellFormed (g : Nat) (gt : PGate) : Prop := gt.u < g ∧ 0 < gt.s
 
 /-- Row-shift `delta = (u + s) / g` lost at the finite boundary by template `gt`. -/
@@ -71,9 +71,9 @@ def IsMonotoneProfile (g d R : Nat) (z : Nat → Nat) : Prop :=
   (0 < g → z 0 ≤ R) ∧
   (0 < g → z 0 ≤ z (g - 1) + d)
 
-/-- Output array on `W` wires is sorted with exactly `Z` leading `false` bits. -/
+/-- Output array on `W` wires is sorted with `Z ≤ W` and exactly `Z` leading `false` bits. -/
 def IsSortedWithZeros (W Z : Nat) (v : Nat → Bool) : Prop :=
-  ∀ w, w < W → v w = decide (Z ≤ w)
+  Z ≤ W ∧ ∀ w, w < W → v w = decide (Z ≤ w)
 
 /-- Finite sum `∑_{i=0}^{n-1} f i`. -/
 def sumRange (f : Nat → Nat) : Nat → Nat
@@ -125,26 +125,26 @@ def colDoubleLift (g k : Nat) (net : List PGate) : List PGate :=
 
 /-! ### Explicit Base Kernels and Infinite Promoted Families -/
 
-/-- Optimal 4-template `F(4, 2)` kernel (`sigma = 3`). -/
+/-- Explicit 4-template `F(4, 2)` periodic cleanup kernel (`sigma = 3`). -/
 def f4_2 : List PGate :=
   [{ u := 2, s := 2 }, { u := 3, s := 2 }, { u := 1, s := 1 }, { u := 3, s := 1 }]
 
-/-- Record 8-template `F(4, 4)` kernel (`sigma = 11`, beating Batcher's `sigma = 10`). -/
+/-- Explicit 8-template `F(4, 4)` periodic cleanup kernel (`sigma = 11`). -/
 def f4_4 : List PGate :=
   [ { u := 2, s := 6 }, { u := 3, s := 6 }, { u := 1, s := 3 }, { u := 3, s := 3 }
   , { u := 3, s := 5 }, { u := 2, s := 2 }, { u := 3, s := 2 }, { u := 3, s := 1 } ]
 
-/-- Infinite promoted `F(4, 4^m)` family (`C = 8m`, `sigma = 11 * (4^m - 1) / 3`). -/
+/-- Infinite promoted `F(4, 4^m)` family (`C = 8m`, `3 * sigma = 11 * (4^m - 1)`). -/
 def promotedF4Pow4 : Nat → List PGate := iteratedLift 4 4 f4_4
 
-/-- Infinite promoted `F(4, 2 * 4^m)` family (`C = 8m + 4`, `sigma = (22 * 4^m - 13) / 3`). -/
+/-- Infinite promoted `F(4, 2 * 4^m)` family (`C = 8m + 4`, `3 * sigma = 22 * 4^m - 13`). -/
 def promotedF4Odd (m : Nat) : List PGate := liftRowStride 4 2 (promotedF4Pow4 m) ++ f4_2
 
-/-- Optimal 4-template `F(3, 3)` kernel (`sigma = 5`). -/
+/-- Explicit 4-template `F(3, 3)` periodic cleanup kernel (`sigma = 5`). -/
 def f3_3 : List PGate :=
   [{ u := 2, s := 4 }, { u := 1, s := 2 }, { u := 2, s := 2 }, { u := 2, s := 1 }]
 
-/-- Infinite promoted `F(3, 3^m)` family (`C = 4m`, `sigma = 5 * (3^m - 1) / 2`). -/
+/-- Infinite promoted `F(3, 3^m)` family (`C = 4m`, `2 * sigma = 5 * (3^m - 1)`). -/
 def promotedF3Pow3 : Nat → List PGate := iteratedLift 3 3 f3_3
 
 /-! ### 2D Young Diagrams and Diagonal-Clamp Periodic Young4 Networks -/
@@ -175,20 +175,21 @@ def diagClampNet (d : Nat) (f4 : List PGate) : List PGate :=
 
 /-! ### Headline Theorems -/
 
-/-- Exact finite comparator count identity `|instantiate g R net| + sigma g net = |net| * R`. -/
+/-- Exact finite comparator count identity `|instantiate g R net| + sigma g net = |net| * R` for `0 < g` and `∀ gt ∈ net, gt.delta g ≤ R`. -/
 theorem instantiate_length (g R : Nat) (hg : 0 < g) (net : List PGate)
     (hdel : ∀ gt ∈ net, gt.delta g ≤ R) :
     (instantiate g R net).length + sigma g net = net.length * R := by
   sorry
 
-/-- Double-sided `(kTop, kBot)` constant-padding soundness theorem. -/
+/-- Double-sided `(kTop, kBot)` constant-padding soundness theorem (preserving `z ≤ N` and sortedness). -/
 theorem doubleSidedPad_sorts (N kTop kBot z : Nat) (net : List (Nat × Nat))
     (hstd : ∀ p ∈ net, p.1 < p.2) (v : Nat → Bool)
     (hsorts : IsSortedWithZeros (kTop + N + kBot) (kTop + z) (applyCEs net (padVec N kTop v))) :
     IsSortedWithZeros N z (applyCEs (pruneDoubleSided kTop (kTop + N) net) v) := by
   sorry
 
-/-- Shift-invariance reduction: checking `R = d` with `z (g - 1) = 0` proves `ValidPeriodic g d net` for all `R`. -/
+/-- Shift-invariance reduction: for `0 < g` and a well-formed template list (`u < g ∧ 0 < s` for every template),
+    checking `R = d` with `z (g - 1) = 0` certifies `ValidPeriodic g d net` for all row counts `R`. -/
 theorem validPeriodic_of_bounded (g d : Nat) (hg : 0 < g) (net : List PGate)
     (hwf : ∀ gt ∈ net, gt.WellFormed g)
     (hfin : ∀ z, IsMonotoneProfile g d d z → z (g - 1) = 0 →
@@ -196,20 +197,22 @@ theorem validPeriodic_of_bounded (g d : Nat) (hg : 0 < g) (net : List PGate)
     ValidPeriodic g d net := by
   sorry
 
-/-- Row-Stride Composition Theorem (semantic soundness): `F(g, d1)` lifted by `d2` followed by `F(g, d2)` is `F(g, d1 * d2)`. -/
+/-- Row-Stride Composition Theorem (semantic soundness): for `0 < g`, positive multiplier `0 < d2`,
+    and well-formed first template list `n1`, lifting `F(g, d1)` by `d2` followed by `F(g, d2)` is `F(g, d1 * d2)`. -/
 theorem rowStrideCompose_valid (g d1 d2 : Nat) (hg : 0 < g) (hd2 : 0 < d2)
     (n1 n2 : List PGate) (hwf1 : ∀ gt ∈ n1, gt.WellFormed g)
     (h1 : ValidPeriodic g d1 n1) (h2 : ValidPeriodic g d2 n2) :
     ValidPeriodic g (d1 * d2) (liftRowStride g d2 n1 ++ n2) := by
   sorry
 
-/-- Exact row-stride boundary-savings composition law `sigma = d2 * sigma(n1) + sigma(n2)`. -/
+/-- Exact row-stride boundary-savings composition law `sigma = d2 * sigma(n1) + sigma(n2)` for `0 < g`, `1 ≤ d2`,
+    and well-formed `n1`. -/
 theorem rowStrideCompose_sigma (g d2 : Nat) (hg : 0 < g) (hd2 : 1 ≤ d2) (n1 n2 : List PGate)
     (hwf1 : ∀ gt ∈ n1, gt.WellFormed g) :
     sigma g (liftRowStride g d2 n1 ++ n2) = d2 * sigma g n1 + sigma g n2 := by
   sorry
 
-/-- Exact column-doubling boundary-savings law `sigma_{2g} = 2 * sigma_g(net) + (2^k - 1)`. -/
+/-- Exact column-doubling boundary-savings law `sigma_{2g} = 2 * sigma_g(net) + (2^k - 1)` when `2^k ≤ 2 * g`. -/
 theorem colDoubleLift_sigma (g k : Nat) (hk : 2 ^ k ≤ 2 * g) (net : List PGate) :
     sigma (2 * g) (colDoubleLift g k net) = 2 * sigma g net + (2 ^ k - 1) := by
   sorry
@@ -222,6 +225,16 @@ theorem promotedF4Pow4_valid (m : Nat) :
 /-- Closed-form boundary savings `3 * sigma 4 (promotedF4Pow4 m) = 11 * (4^m - 1)` for every `m : Nat`. -/
 theorem promotedF4Pow4_sigma (m : Nat) :
     3 * sigma 4 (promotedF4Pow4 m) = 11 * (4 ^ m - 1) := by
+  sorry
+
+/-- Unconditional validity of the infinite promoted `F(4, 2 * 4^m)` family for every `m : Nat`. -/
+theorem promotedF4Odd_valid (m : Nat) :
+    ValidPeriodic 4 (4 ^ m * 2) (promotedF4Odd m) := by
+  sorry
+
+/-- Closed-form boundary savings `3 * sigma 4 (promotedF4Odd m) = 22 * 4^m - 13` for every `m : Nat`. -/
+theorem promotedF4Odd_sigma (m : Nat) :
+    3 * sigma 4 (promotedF4Odd m) = 22 * 4 ^ m - 13 := by
   sorry
 
 /-- Unconditional validity of the infinite promoted `F(3, 3^m)` family for every `m : Nat`. -/
@@ -255,18 +268,19 @@ theorem youngQuarterSplit_coupledCorner (r c : Nat) (M : Nat → Nat → Bool)
     countZeros2D r c (fun i j => M (2 * i + 1) (2 * j)) ≤ r := by
   sorry
 
-/-- Diagonal-Clamp Periodic Young4 Sorting Theorem: `(3, 4d - 3) :: (1, 1) :: f4` sorts all `4 * R` wires for every Young4 profile of skew `d`. -/
+/-- Diagonal-Clamp Periodic Young4 Sorting Theorem: for any `d ≥ 1` and any valid 4-column periodic cleanup `f4`
+    (`ValidPeriodic 4 d f4`), `(3, 4d - 3) :: (1, 1) :: f4` sorts all `4 * R` wires for every Young4 profile of skew `d`. -/
 theorem diagClampNet_sorts_young4 (d R : Nat) (hd : 0 < d) (f4 : List PGate)
     (hf4 : ValidPeriodic 4 d f4) (z : Nat → Nat) (hz : IsYoung4Profile d R z) :
     IsSortedWithZeros (4 * R) (sumRange z 4) (applyPNet 4 R (diagClampNet d f4) (ProfileInit 4 z)) := by
   sorry
 
-/-- Strict dominance over classical two-step Young4 (`4 * d - 3 < sigma`) for every `d = 4^m` (`m ≥ 1`). -/
+/-- Strict boundary-savings inequality `4 * d - 3 < sigma 4 (diagClampNet d (promotedF4Pow4 m))` for `d = 4^m` (`m ≥ 1`). -/
 theorem diagClampNet_strictlyBeats_even (m : Nat) (hm : 1 ≤ m) :
     4 * (4 ^ m) - 3 < sigma 4 (diagClampNet (4 ^ m) (promotedF4Pow4 m)) := by
   sorry
 
-/-- Strict dominance over classical two-step Young4 (`4 * d - 3 < sigma`) for every `d = 2 * 4^m` (`m ≥ 1`). -/
+/-- Strict boundary-savings inequality `4 * d - 3 < sigma 4 (diagClampNet d (promotedF4Odd m))` for `d = 2 * 4^m` (`m ≥ 1`). -/
 theorem diagClampNet_strictlyBeats_odd (m : Nat) (hm : 1 ≤ m) :
     4 * (4 ^ m * 2) - 3 < sigma 4 (diagClampNet (4 ^ m * 2) (promotedF4Odd m)) := by
   sorry

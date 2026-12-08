@@ -124,7 +124,8 @@ private theorem applyCEs_congr (W : Nat) (cs : List (Nat × Nat)) (u1 u2 : Nat �
 def ProfileInit (g : Nat) (z : Nat → Nat) : Nat → Bool := fun w => decide (z (w % g) ≤ w / g)
 def IsMonotoneProfile (g d R : Nat) (z : Nat → Nat) : Prop :=
   (∀ c1 c2, c1 ≤ c2 → c2 < g → z c2 ≤ z c1) ∧ (0 < g → z 0 ≤ R) ∧ (0 < g → z 0 ≤ z (g - 1) + d)
-def IsSortedWithZeros (W Z : Nat) (v : Nat → Bool) : Prop := ∀ w, w < W → v w = decide (Z ≤ w)
+def IsSortedWithZeros (W Z : Nat) (v : Nat → Bool) : Prop :=
+  Z ≤ W ∧ ∀ w, w < W → v w = decide (Z ≤ w)
 def sumRange (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | n + 1 => sumRange f n + f n
@@ -186,8 +187,13 @@ private theorem staircase_iff (n q t : Nat) (f : Nat → Nat) (ht : t < n)
       · have := hspan j t (by omega) ht; omega
       · have := hmono t j (by omega) hj; omega
     rw [sumRange_add, sumRange_const, sumRange_lt n t (by omega), Nat.mul_comm n q] at hhi; omega
+private theorem sumRange_le_mul_of_mono (g d R : Nat) (hg : 0 < g) (z : Nat → Nat) (hz : IsMonotoneProfile g d R z) :
+    sumRange z g ≤ g * R := by
+  rw [← sumRange_const R g]
+  exact sumRange_mono z _ g fun c hc => Nat.le_trans (hz.1 0 c (Nat.zero_le c) hc) (hz.2.1 hg)
 theorem empty_valid_d1 (g : Nat) (hg : 0 < g) : ValidPeriodic g 1 [] := by
-  intro R z hz w _
+  intro R z hz
+  refine ⟨sumRange_le_mul_of_mono g 1 R hg z hz, fun w _ => ?_⟩
   show ProfileInit g z w = decide (sumRange z g ≤ w); unfold ProfileInit
   have hw_eq : (w / g) * g + w % g = w := by rw [Nat.mul_comm]; exact Nat.div_add_mod w g
   have hkey := staircase_iff g (w / g) (w % g) z (Nat.mod_lt w hg) hz.1 fun i j _ hj => by
@@ -225,7 +231,16 @@ theorem doubleSidedPad_sorts (N kTop kBot z : Nat) (net : List (Nat × Nat))
     (hstd : ∀ p ∈ net, p.1 < p.2) (v : Nat → Bool)
     (hsorts : IsSortedWithZeros (kTop + N + kBot) (kTop + z) (applyCEs net (padVec N kTop v))) :
     IsSortedWithZeros N z (applyCEs (pruneDoubleSided kTop (kTop + N) net) v) := by
-  intro w hw; have hfull := hsorts (kTop + w) (by omega)
+  have hzN : z ≤ N := by
+    by_cases hk : kBot = 0
+    · have := hsorts.1; omega
+    · have htop := hsorts.2 (kTop + N) (by omega)
+      rw [doubleSidedPad_comm N kTop net hstd v] at htop; unfold padVec at htop
+      simp only [show ¬ (kTop + N < kTop) by omega, show ¬ (kTop + N < kTop + N) by omega, ↓reduceIte] at htop
+      have hdec : kTop + z ≤ kTop + N := of_decide_eq_true htop.symm
+      omega
+  refine ⟨hzN, fun w hw => ?_⟩
+  have hfull := hsorts.2 (kTop + w) (by omega)
   rw [doubleSidedPad_comm N kTop net hstd v] at hfull; unfold padVec at hfull
   simp only [show ¬ (kTop + w < kTop) by omega, show kTop + w < kTop + N by omega,
     show kTop + w - kTop = w by omega, ↓reduceIte] at hfull
@@ -320,14 +335,14 @@ theorem validPeriodic_of_bounded (g d : Nat) (hg : 0 < g) (net : List PGate)
   have hzn_le : sumRange zn g ≤ g * d := by
     rw [← sumRange_const d g]
     exact sumRange_mono zn _ g fun c hc => Nat.le_trans (hzn_mono.1 0 c (Nat.zero_le c) hc) (hzn_mono.2.1 hg)
-  intro w hw
+  refine ⟨sumRange_le_mul_of_mono g d R hg z hz, fun w hw => ?_⟩
   have heqR : applyPNet g R net (ProfileInit g z) w = applyPNet g R' net (ProfileInit g z) w := by
     have := congrFun hstep1 w; unfold padVec at this; simp [hw] at this; exact this.symm
   rw [heqR, hstep2]; unfold padVec
   by_cases h1 : w < g * base
   · simp [h1, show ¬ (sumRange z g ≤ w) by omega]
   · by_cases h2 : w < g * base + g * d
-    · simp only [h1, h2, ↓reduceIte, hsorted (w - g * base) (by omega), hsum_z]
+    · simp only [h1, h2, ↓reduceIte, hsorted.2 (w - g * base) (by omega), hsum_z]
       exact decide_eq_decide.mpr (by omega)
     · simp [h1, h2, show sumRange z g ≤ w by omega]
 
@@ -531,7 +546,7 @@ theorem rowStrideCompose_valid (g d1 d2 : Nat) (hg : 0 < g) (hd2 : 0 < d2)
       have := Nat.mul_le_mul_left g ((classRows_iff R d2 t q hd2 ht).mp (by omega))
       rw [Nat.mul_succ, Nat.mul_comm g q] at this; omega
     have hv1w : v1 w = decide (Zt t ≤ q * g + c) := by
-      rw [← embedClass_projClass g d2 t w hg rfl]; exact hclass_sorted t ht _ hidx_lt
+      rw [← embedClass_projClass g d2 t w hg rfl]; exact (hclass_sorted t ht).2 _ hidx_lt
     rw [hv1w]; unfold ProfileInit; let f : Nat → Nat := fun s => classRows (Zt s) g c
     have hkey := staircase_iff d2 q t f ht
       (fun s1 s2 h12 hs2 => Nat.div_le_div_right (by have := hZt_mono s1 s2 h12 hs2; omega))
@@ -554,10 +569,11 @@ theorem rowStrideCompose_valid (g d1 d2 : Nat) (hg : 0 < g) (hd2 : 0 < d2)
   have hz'_sum : sumRange z' g = sumRange z g := by
     unfold z'; rw [sumRange_swap, sumRange_congr fun t _ => sumRange_classRows g hg (Zt t)]
     dsimp only [Zt, zt]; rw [sumRange_swap, sumRange_congr fun c _ => sumRange_classRows d2 hd2 (z c)]
-  intro w hw; have hfinal := h2 R z' hz'_mono w hw; rw [hz'_sum] at hfinal
+  have hfinal := h2 R z' hz'_mono; rw [hz'_sum] at hfinal
+  refine ⟨hfinal.1, fun w hw => ?_⟩
   change applyCEs (instantiate g R n2) v1 w = _
   rw [applyCEs_congr (g * R) (instantiate g R n2) v1 (ProfileInit g z')
-    (fun p hp => by have := instantiate_bounds g R n2 p hp; exact ⟨by omega, this.2⟩) hv1_eq w hw]; exact hfinal
+    (fun p hp => by have := instantiate_bounds g R n2 p hp; exact ⟨by omega, this.2⟩) hv1_eq w hw]; exact hfinal.2 w hw
 
 /-! ### Part 7: Column-Doubling Lift Exact Shift-Sum Theorem `F(g, 2^k) → F(2g, 2^k)` -/
 
@@ -680,7 +696,9 @@ private theorem checkAllProfiles_sound (g d : Nat) (hg : 0 < g) (net : List PGat
       have hsum : sumRange z g = Z := by
         have hstep : sumRange z ((g - 1) + 1) = sumRange z (g - 1) + z (g - 1) := rfl
         rw [show (g - 1) + 1 = g by omega] at hstep; rw [show idx = g - 1 by omega] at hZ; omega
-      rw [hinit, hsum]; intro w hw; exact beq_iff_eq.mp (List.all_eq_true.mp hchk w (List.mem_range.mpr hw))
+      rw [hinit, hsum]
+      refine ⟨hsum ▸ sumRange_le_mul_of_mono g d d hg z hz, fun w hw => ?_⟩
+      exact beq_iff_eq.mp (List.all_eq_true.mp hchk w (List.mem_range.mpr hw))
     | succ r ih =>
       intro idx hi u Z hsum_idx hchk hu hZ hhi
       have hnext := List.all_eq_true.mp hchk (z idx) (List.mem_range.mpr (by have := hhi (by omega); omega))
@@ -1152,12 +1170,12 @@ theorem diagClampNet_sorts_young4 (d R : Nat) (hd : 0 < d) (f4 : List PGate)
     simp [sumRange, z'', z']; obtain ⟨_, h10, _, _, _, h31, _, _, _⟩ := hz; omega
   have hsort := hf4 R z'' hmono
   rw [hsum] at hsort
-  intro w hw
+  refine ⟨hsort.1, fun w hw => ?_⟩
   unfold diagClampNet
   rw [applyPNet_cons, applyPNet_cons]
   have hcongr2 := applyCEs_congr (4 * R) (instantiate 4 R f4) _ _
     (fun p hp => by have := instantiate_bounds 4 R f4 p hp; exact ⟨by omega, this.2⟩) h2 w hw
-  exact hcongr2.trans (hsort w hw)
+  exact hcongr2.trans (hsort.2 w hw)
 
 /-- Exact boundary-savings formula: `sigma 4 (diagClampNet d f4) = d + sigma 4 f4`. -/
 theorem diagClampNet_sigma (d : Nat) (hd : 0 < d) (f4 : List PGate) :
