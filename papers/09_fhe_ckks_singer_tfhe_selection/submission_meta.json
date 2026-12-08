@@ -10,6 +10,8 @@
     }
   ],
   "repository": "https://github.com/totomanov/sortforge",
+  "venue": "IACR ePrint + Zenodo DOI",
+  "targetJournal": "IACR ePrint",
   "target_venues": [
     "IACR ePrint",
     "Zenodo",

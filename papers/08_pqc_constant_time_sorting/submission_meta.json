@@ -8,7 +8,7 @@
     }
   ],
   "abstract": "Post-quantum schemes like OpenSSH's sntrup761 and Classic McEliece require constant-time integer sorting, where bitonic SIMD libraries suffer intra-vector shuffle pressure and power-of-two recursion tails on prime lengths. We prove in Lean 4 that any periodic comparator (u,s) on a g-column grid with u mod g != (u+s) mod g runs bit-for-bit identically under padded column-major SIMD and sequential scalar execution, eliminating shuffles, blends, and scalar tails. A boundary-pruning theorem drops wires >= M from any standard N-wire sorter, cutting gates by 15.3% to 18.4% versus bitonic djbsort. On Intel Alder Lake, sntrup761 padded to 768 runs in 3,572 cycles, 2.18x faster than AVX2 bitonic djbsort, with zero secret-dependent instructions and a 5-cycle timing spread.",
-  "venue": "IACR ePrint + Zenodo DOI",
+  "venue": "IACR ePrint / TCHES",
   "categories": [
     "cs.CR",
     "cs.DS"
@@ -17,7 +17,7 @@
   "authorshipMode": "mixed",
   "humanUnderstanding": "all",
   "provenance": "https://github.com/totomanov/sortforge",
-  "targetJournal": "TCHES",
+  "targetJournal": "IACR ePrint / TCHES",
   "leanFile": "proofs/ZeroConflictPeriodic.lean",
   "zenodoDoi": "10.5281/zenodo.24969641",
   "zenodoConceptDoi": "10.5281/zenodo.24969640"
