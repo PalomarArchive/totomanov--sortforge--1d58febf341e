@@ -14,7 +14,6 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
-\newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -25,8 +24,8 @@
 \newcommand{\code}[1]{\ifmmode\text{\ttfamily\small #1}\else{\ttfamily\small #1}\fi}
 \newcommand{\us}{\textunderscore\allowbreak}
 
-\title{Improved Constructive Sorting Networks via Periodic Merging\\
-and Young Quarter-Splits}
+\title{\textbf{Improved Constructive Sorting Networks via Periodic Merging\\
+and Young Quarter-Splits}}
 
 \author{Anton Totomanov\\
 \small Independent Researcher \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0006-9055-602X}{0009-0006-9055-602X}\\
@@ -41,19 +40,30 @@ and Young Quarter-Splits}
 Let $S(N)$ be the minimum size of an $N$-input sorting network. For constructive families of size $\frac{1}{4}N(\log_2 N)^2 + c\,N\log_2 N + O(N)$, Van Voorhis's 1974 bounds $S(256) \le 3{,}651$ and $c \approx -0.395367$ have stood unimproved. Pairing higher-shift periodic merge templates with a parity quarter-split of $16 \times 16$ binary Young diagrams reduces the four-quadrant merge from $867$ to $835$ comparators via exact corner constraints. This gives $S(256) \le 3{,}639$ at depth $41$ and an explicit $N = 16^k$ family with $c = -617/1536 \approx -0.401693$. We also prove a diagonal-clamp periodic merger strictly beating the classical two-step quarter-split on every power-of-two grid.
 \end{abstract}
 
+\medskip
+\noindent\textbf{Keywords:} Sorting networks, periodic merging, Young diagrams, comparator networks, SAT synthesis, formal verification.
+
 \section{Introduction}
+\label{sec:intro}
 
-A \emph{comparator network} on $N$ wires is a finite sequence of compare-exchange gates $(a, b)$ with $0 \le a < b < N$. Applying $(a, b)$ to a vector $v$ replaces $(v_a, v_b)$ by $(\min(v_a, v_b), \max(v_a, v_b))$. The network is a \emph{sorting network} if it puts every input vector in non-decreasing order. By Knuth's zero-one principle~\cite{knuth1998}, it suffices to sort all $2^N$ binary vectors in $\{0, 1\}^N$. The \emph{size} $L$ is the number of comparators, the \emph{depth} $D$ is the minimum number of parallel layers of wire-disjoint comparators, and $S(N)$ denotes the minimum size of an $N$-input sorting network.
+A \emph{comparator network} on $N$ wires is a finite sequence of compare-exchange gates $(a, b)$ with $0 \le a < b < N$. Applying $(a, b)$ to a vector $v$ replaces $(v_a, v_b)$ by $(\min(v_a, v_b), \max(v_a, v_b))$. The network is a \emph{sorting network} if it places every input vector in non-decreasing order. By Knuth's zero-one principle~\cite{knuth1998}, sorting all $2^N$ binary vectors in $\{0, 1\}^N$ is both necessary and sufficient. The \emph{size} $L$ is the number of comparators, the \emph{depth} $D$ is the minimum number of parallel layers of wire-disjoint comparators, and $S(N)$ denotes the minimum size of an $N$-input sorting network.
 
-Although the AKS network~\cite{aks1983} achieves $O(N \log N)$ size asymptotically, its hidden constant exceeds that of quadratic-logarithmic constructions at every practical input size. The smallest explicit networks for moderate and large $N$ instead follow the divide-sort-merge scheme introduced by Batcher~\cite{batcher1968} and refined by Van Voorhis~\cite{vanvoorhis1974} and Drysdale and Young~\cite{drysdale1975}. These families have size
+Explicit constructions for moderate and large $N$ follow the divide-sort-merge paradigm of Batcher~\cite{batcher1968}, Van Voorhis~\cite{vanvoorhis1974}, and Drysdale and Young~\cite{drysdale1975}, yielding networks of size
 \[
-S(N) = \frac{1}{4} N (\log_2 N)^2 + c\, N \log_2 N + O(N),
+S(N) = \frac{1}{4} N (\log_2 N)^2 + c\, N \log_2 N + O(N).
 \]
-where the leading coefficient $\frac{1}{4}$ comes from the binary merge recursion and improvements appear in the linear-logarithmic coefficient $c$ and at benchmark sizes such as $N = 256$. Batcher's odd-even merge sort~\cite{batcher1968} achieves $c = -0.250$ and $S(256) \le 3{,}839$ at depth $36$; Green's construction~\cite{knuth1998} gives $S(256) \le 3{,}725$; Drysdale and Young~\cite{drysdale1975} reach $c \approx -0.386$ and $S(256) \le 3{,}657$; and Van Voorhis~\cite{vanvoorhis1974} reaches $c \approx -0.395367$ and $S(256) \le 3{,}651$.
+Here the leading coefficient $\frac{1}{4}$ arises from the binary merge recursion, so progress within divide-sort-merge appears in the secondary coefficient $c$ and at benchmark wire counts such as $N = 256$. In this framework, $N = gR$ wires are arranged as $g$ sorted columns of length $R$ whose zero-counts are non-increasing and differ by at most a skew bound $d$. A \emph{periodic cleanup template} $F(g, d)$ repeats a fixed list of $C$ gate patterns across every row $k = 0, \dots, R - 1$, omitting boundary copies that reach past wire $gR - 1$. On $R$ rows it uses $CR - \sigma$ comparators, where $\sigma$ is the total number of omitted boundary copies (the \emph{shift sum}).
 
-In divide-sort-merge constructions, $N = gR$ wires are arranged as $g$ sorted columns of length $R$ whose column zero-counts are non-increasing and differ by at most a skew bound $d$. A \emph{periodic cleanup template} $F(g, d)$ repeats a fixed list of $C$ gate patterns across every row $k = 0, \dots, R - 1$, omitting gates that cross past wire $gR - 1$. On $R$ rows it uses $CR - \sigma$ comparators, where $\sigma$ is the total number of omitted boundary copies (the \emph{shift sum}). Two sources of slack remain in this classical picture. First, classical Method~A templates minimize the slope $C$ but do not maximize $\sigma$; because row-stride lifting multiplies $\sigma$ by the stride factor, even a $+2$ gain on a small base kernel amplifies geometrically across lifted families. Second, when $N = 256$ is viewed as a $16 \times 16$ row-and-column-sorted binary matrix (a Young diagram) and split by row and column parity into four $8 \times 8$ quadrants, standard periodic merging uses only pairwise one-dimensional skew inequalities. It ignores the two-dimensional corner geometry of Young diagrams, where only $24{,}968$ zero-count $4$-tuples occur out of all $\binom{32}{16} = 601{,}080{,}390$ binary Young diagrams.
+Two sources of structural slack persist in the classical constructions. First, Van Voorhis's Method~A templates minimize the slope $C$ without maximizing the shift sum $\sigma$; because row-stride lifting multiplies $\sigma$ by the stride factor, even a $+2$ improvement on a small base kernel amplifies geometrically across lifted families. Second, when $N = 256$ is viewed as a $16 \times 16$ row-and-column-sorted binary matrix (a Young diagram) and split by row and column parity into four $8 \times 8$ quadrants, periodic merging enforces only pairwise one-dimensional skew inequalities. It ignores the coupled two-dimensional corner geometry of Young diagrams, in which only $24{,}968$ zero-count $4$-tuples occur across all $\binom{32}{16} = 601{,}080{,}390$ binary Young diagrams.
 
-Addressing both sources together yields our main results. In Section~\ref{sec:periodic}, we develop a self-contained theory of periodic merge templates (exact count, constant-padding invariance, shift-invariance reduction, row-stride composition, and column doubling) and synthesize promoted base kernels for $F(3, 3)$, $F(4, 4)$, $F(8, 8)$, and $F(16, 4)$ that lift to infinite families with strictly larger shift sums than Method~A. In Section~\ref{sec:young}, we formalize the parity quarter-split of binary Young diagrams, prove a diagonal-clamp periodic merger that strictly improves the classical two-step quarter-split on every power-of-two grid $2d \times 2d$ ($d = 2^k$, $k \ge 2$), and compress the four-quadrant $16 \times 16$ cleanup from $867$ to $835$ comparators, establishing $S(256) \le 3{,}639$ ($D = 41$), twelve comparators below Van Voorhis's 1974 bound. In Section~\ref{sec:asymp}, lifting the resulting $16$-way merger $M_{16}(16) \le 2{,}679$ by promoted $F(4, 16)$ ($C = 16$, $\sigma = 55$) yields an explicit sorting family on $N = 16^k$ wires with $c = -617/1536 \approx -0.401693$. In Section~\ref{sec:finite}, a general-$m$ residue-split padding rule and parametric corner-splicing extend these gains across all $2 \le N \le 4{,}096$, strictly beating balanced Batcher on every $N \ge 9$ ($8{,}624{,}294$ comparators saved, zero losses) and yielding a $256$-input sorter with $L = 3{,}743$ and $D = 34$. Section~\ref{sec:verify} collects the formal Lean~4 verification map and reproduction commands.
+Exploiting both sources yields the following results. Section~\ref{sec:periodic} develops a formal theory of periodic merge templates (exact comparator count, constant-padding invariance, shift-invariance reduction, row-stride composition, and column doubling) and synthesizes promoted base kernels for $F(3, 3)$, $F(4, 4)$, $F(8, 8)$, and $F(16, 4)$ whose lifted families strictly exceed Method~A shift sums. Section~\ref{sec:young} establishes parity quarter-split invariants for binary Young diagrams, proves a diagonal-clamp periodic merger that strictly beats the classical two-step quarter-split on every power-of-two grid $2d \times 2d$ ($d = 2^k$, $k \ge 2$), and compresses the four-quadrant $16 \times 16$ cleanup from $867$ to $835$ comparators, yielding $S(256) \le 3{,}639$ at depth $41$ (twelve comparators below Van Voorhis's 1974 bound). Section~\ref{sec:asymp} lifts the resulting $16$-way merger $M_{16}(16) \le 2{,}679$ via promoted $F(4, 16)$ ($C = 16$, $\sigma = 55$) to obtain an explicit sorting family on $N = 16^k$ wires with $c = -617/1536 \approx -0.401693$. Section~\ref{sec:finite} introduces a general-$m$ residue-split padding rule and parametric corner-splicing to extend these gains across all $2 \le N \le 4{,}096$, strictly beating balanced Batcher on every $N \ge 9$ ($8{,}624{,}294$ comparators saved, zero losses) and producing a $256$-input sorter with $L = 3{,}743$ and $D = 34$. Section~\ref{sec:verify} separates the pure-core Lean~4.35.0 proofs from the SAT and exhaustive poset verifiers and lists full reproduction commands.
+
+\subsection{Related Work}
+\label{sec:related}
+
+Batcher~\cite{batcher1968} introduced odd-even and bitonic merge sorting networks, achieving $c = -0.250$ and $S(256) \le 3{,}839$ at depth $36$. Green (recorded in Knuth~\cite{knuth1998}, Section~5.3.4) improved $N = 256$ to $S(256) \le 3{,}725$ via a $16$-wire base sorter and pairwise merging. Van Voorhis~\cite{vanvoorhis1972,vanvoorhis1974} established both early pruning lower bounds and the periodic divide-sort-merge framework (Method~A), reaching $c \approx -0.395367$ and $S(256) \le 3{,}651$; Drysdale and Young~\cite{drysdale1975} independently refined multi-way divide-sort-merge to $c \approx -0.386$ and $S(256) \le 3{,}657$. Knuth~\cite{knuth1998} surveys these constructions and the underlying zero-one reduction.
+
+A parallel line of work studies periodic networks for architectural regularity or low merge depth rather than minimum comparator count. Dowd, Perl, Rudolph, and Saks~\cite{dowd1989} designed the periodic balanced sorting network, which iterates a single $\frac{N}{2}\log_2 N$-comparator block $\log_2 N$ times for uniform hardware layout at a higher constant than Batcher. Lee and Batcher~\cite{leebatcher1995} generalized odd-even merging to multiway merging networks targeting parallel latency. Asymptotically, the Ajtai--Koml\'os--Szemer\'edi (AKS) network~\cite{aks1983} attains $O(N \log N)$ size, but its hidden constant exceeds quadratic-logarithmic constructions at every practical input size. On small and moderate wire counts, modern evolutionary and SAT searches cataloged by Dobbelaere~\cite{dobbelaere2024} maintain the lowest known explicit upper bounds for individual sizes (such as $S(80) \le 742$ prior to this work), without improving the lifted asymptotic constant $c$ or Van Voorhis's $N = 256$ benchmark. Our contribution bridges exact synthesis and periodic theory by optimizing base shift sums $\sigma$ and Young-diagram corner structure so that finite gains lift algebraically to infinite families.
 
 \section{Periodic Merge Templates and Promoted Families}
 \label{sec:periodic}
@@ -79,7 +89,7 @@ Identify a binary vector on $\N$ with $v : \N \to \{0, 1\}$. For a column zero-c
 \[
 v_z(w) = \mathbf{1}\bigl[z(w \bmod g) \le \lfloor w / g \rfloor\bigr].
 \]
-We call $z$ a \emph{monotone profile} of skew at most $d$ on $R$ rows if $z(c_2) \le z(c_1)$ for all $0 \le c_1 \le c_2 < g$, $z(0) \le R$, and $z(0) \le z(g - 1) + d$. A vector $v$ is \emph{sorted on $W$ wires with $Z$ zeros} if $v(w) = \mathbf{1}[Z \le w]$ for all $w < W$. A template $\mathcal{N}$ is a \emph{valid periodic $F(g, d)$ template} if for every $R \in \N$ and every monotone profile $z$ of skew at most $d$ on $R$ rows, applying $\Inst(g, R, \mathcal{N})$ to $v_z$ yields a vector sorted on $gR$ wires with $Z = \sum_{c=0}^{g-1} z(c)$ zeros.
+We call $z$ a \emph{monotone profile} of skew at most $d$ on $R$ rows if $z(c_2) \le z(c_1)$ for all $0 \le c_1 \le c_2 < g$, $z(0) \le R$, and $z(0) \le z(g - 1) + d$. A vector $v$ is \emph{sorted on $W$ wires with $Z$ zeros} (formalized as \code{IsSortedWithZeros} in Section~\ref{sec:verify}) if $Z \le W$ and $v(w) = \mathbf{1}[Z \le w]$ for all $w < W$. A template $\mathcal{N}$ is a \emph{valid periodic $F(g, d)$ template} if for every $R \in \N$ and every monotone profile $z$ of skew at most $d$ on $R$ rows, applying $\Inst(g, R, \mathcal{N})$ to $v_z$ yields a vector sorted on $gR$ wires with $Z = \sum_{c=0}^{g-1} z(c)$ zeros.
 
 Padding a vector with leading $0$s and trailing $1$s commutes with pruning comparators that touch the constant pads. For $v : \N \to \{0, 1\}$ and $N, k_0 \in \N$, define $\operatorname{pad}_{N, k_0}(v)(w)$ to be $0$ for $w < k_0$, $v(w - k_0)$ for $k_0 \le w < k_0 + N$, and $1$ for $w \ge k_0 + N$. For a standard-form network $\mathcal{M}$ (every $(a, b) \in \mathcal{M}$ satisfies $a < b$), let $\Prune(k_0, k_0 + N, \mathcal{M})$ keep only comparators with $k_0 \le a < b < k_0 + N$, shifted down by $k_0$.
 
@@ -92,7 +102,7 @@ Let $\mathcal{M}$ be a standard-form network, $v : \N \to \{0, 1\}$, and $N, k_0
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-Because $a < b$, any comparator with $a < k_0$ reads $0$ on wire $a$ and acts as the identity; symmetrically, any comparator with $b \ge k_0 + N$ reads $1$ on wire $b$ and acts as the identity. Comparators strictly inside $[k_0, k_0 + N)$ commute with shifting by $k_0$. Induction on $\mathcal{M}$ proves~(1), and restricting to wires $k_0 + w$ ($0 \le w < N$) proves~(2).
+Because $a < b$, any comparator with $a < k_0$ reads $0$ on wire $a$ and acts as the identity; symmetrically, any comparator with $b \ge k_0 + N$ reads $1$ on wire $b$ and acts as the identity. Comparators strictly inside $[k_0, k_0 + N)$ commute with shifting by $k_0$. Induction on $\mathcal{M}$ proves~(1). For~(2), if $k_1 = 0$ then $k_0 + z \le k_0 + N$ gives $z \le N$ directly, while if $k_1 > 0$ evaluating part~(1) at wire $k_0 + N$ gives $1 = \mathbf{1}[k_0 + z \le k_0 + N]$, again forcing $z \le N$; restricting to wires $k_0 + w$ ($0 \le w < N$) completes the proof.
 \end{proof}
 
 Theorem~\ref{thm:pad} collapses the universal quantifier over $R \in \N$ in periodic validity to a single finite check at $R = d$.
@@ -136,15 +146,15 @@ For any $g, k \in \N$ with $2^k \le 2g$ and any template $\mathcal{N}$,
 
 Using exact SAT synthesis over normalized monotone profiles at $R = d$ (sufficient by Theorem~\ref{thm:shift-inv}), we obtained four promoted base templates that maximize $\sigma$ at minimum slope $C$.
 
-For $F(3, 3)$, the four-gate template $[(2, 4), (1, 2), (2, 2), (2, 1)]$ achieves $C = 4$ and $\sigma = 5$; both $C = 3$ and $(C = 4, \sigma = 6)$ are proved unsatisfiable. Iterated lifting yields $F(3, 3^m)$ with $C = 4m$ and $2\sigma = 5(3^m - 1)$. Restricting $F(3, 9)$ gives $F(3, 8)$ ($C = 8$, $\sigma = 20$), and dropping the leading gate $(2, 52)$ ($\delta_3 = 18 > 16$, which acts as the identity whenever $z(0) - z(2) \le 16$) from $F(3, 27)$ gives an $11$-gate $F(3, 16)$ template with $\sigma = 47$, using $129$ comparators on $R = 16$ rows.
+For $F(3, 3)$, the four-gate template $[(2, 4), (1, 2), (2, 2), (2, 1)]$ achieves $C = 4$ and $\sigma = 5$; both $C = 3$ and $(C = 4, \sigma = 6)$ are proved unsatisfiable by SAT. Its validity is kernel-checked inside Lean~4, and iterated lifting yields $F(3, 3^m)$ with $C = 4m$ and $2\sigma = 5(3^m - 1)$. Restricting $F(3, 9)$ gives $F(3, 8)$ ($C = 8$, $\sigma = 20$), and dropping the leading gate $(2, 52)$ ($\delta_3 = 18 > 16$, which acts as the identity whenever $z(0) - z(2) \le 16$) from $F(3, 27)$ gives an $11$-gate $F(3, 16)$ template with $\sigma = 47$, using $129$ comparators on $R = 16$ rows.
 
 For $F(4, 4)$, the eight-gate template
 \[
 [(2, 6),\; (3, 6),\; (1, 3),\; (3, 3),\; (3, 5),\; (2, 2),\; (3, 2),\; (3, 1)]
 \]
-has row shifts $2, 2, 1, 1, 2, 1, 1, 1$ and shift sum $\sigma = 11$, improving by $+2$ over classical Method~A's $\sigma = 9$; both $C = 7$ and $(C = 8, \sigma = 12)$ are unsatisfiable. By Theorem~\ref{thm:row-stride}, this lifts to $F(4, 4^m)$ with $C = 8m$ and $3\sigma = 11(4^m - 1)$, giving $F(4, 16)$ with $C = 16$ and $\sigma = 55$ versus Method~A's $45$. Composing with $F(4, 2)$ ($C = 4$, $\sigma = 3$) gives odd powers $F(4, 2 \cdot 4^m)$ with $C = 8m + 4$ and $3\sigma = 22 \cdot 4^m - 13$, including $F(4, 8)$ with $\sigma = 25$ versus Method~A's $21$.
+has row shifts $2, 2, 1, 1, 2, 1, 1, 1$ and shift sum $\sigma = 11$, improving by $+2$ over classical Method~A's $\sigma = 9$; both $C = 7$ and $(C = 8, \sigma = 12)$ are proved unsatisfiable by SAT. Kernel-checked in Lean~4, it lifts via Theorem~\ref{thm:row-stride} to $F(4, 4^m)$ with $C = 8m$ and $3\sigma = 11(4^m - 1)$, giving $F(4, 16)$ with $C = 16$ and $\sigma = 55$ versus Method~A's $45$. Composing with kernel-checked $F(4, 2)$ ($C = 4$, $\sigma = 3$) gives odd powers $F(4, 2 \cdot 4^m)$ with $C = 8m + 4$ and $3\sigma = 22 \cdot 4^m - 13$, including $F(4, 8)$ with $\sigma = 25$ versus Method~A's $21$.
 
-For $F(8, 8)$, SAT synthesis produces a $36$-gate template with $\sigma = 59$, improving by $+2$ over column-doubled $57$ and $+10$ over Method~A's $49$, exhaustively verified on all $\binom{15}{7} = 6{,}435$ normalized profiles at $R = 8$; it lifts to $F(8, 8^m)$ with $7\sigma = 59(8^m - 1)$. For $F(16, 4)$, synthesis yields a $64$-gate template with $\sigma = 55$, improving by $+2$ over column-doubled $53$ and $+10$ over Method~A's $45$ while attaining the finite boundary $64 \cdot 4 - 55 = 201$; it is verified across all $\binom{20}{4} = 4{,}845$ monotone profiles on $4$ rows and lifts to $F(16, 4^m)$ with $3\sigma = 55(4^m - 1)$. Table~\ref{tab:periodic} summarizes the promoted families and key lifted instances.
+For $F(8, 8)$, SAT synthesis produces a $36$-gate template with $\sigma = 59$, improving by $+2$ over column-doubled $57$ and $+10$ over Method~A's $49$, exhaustively verified on all $\binom{15}{7} = 6{,}435$ normalized profiles at $R = 8$ by a standalone verifier; Theorem~\ref{thm:row-stride} lifts it in Lean~4 to $F(8, 8^m)$ with $7\sigma = 59(8^m - 1)$. For $F(16, 4)$, synthesis yields a $64$-gate template with $\sigma = 55$, improving by $+2$ over column-doubled $53$ and $+10$ over Method~A's $45$ while attaining the finite boundary $64 \cdot 4 - 55 = 201$; it is exhaustively verified across all $\binom{20}{4} = 4{,}845$ monotone profiles on $4$ rows by a standalone verifier and lifts in Lean~4 to $F(16, 4^m)$ with $3\sigma = 55(4^m - 1)$. Table~\ref{tab:periodic} summarizes the promoted families and key lifted instances.
 
 \begin{table}[t]
 \centering
@@ -177,27 +187,6 @@ M_{ab}(i, j) = M(2i + a, 2j + b), \qquad a, b \in \{0, 1\},
 \]
 and let $z_{ab}$ denote the number of $0$-entries in $M_{ab}$.
 
-\begin{example}[Corner coupling on a $4 \times 4$ Young diagram]
-\label{ex:4x4}
-Consider the $4 \times 4$ Young diagram $M$ below, where entries are marked by their quadrant parity $(r \bmod 2, c \bmod 2)$:
-\[
-M = \begin{pmatrix}
-0_{00} & 0_{01} & 0_{00} & 1_{01} \\
-0_{10} & 0_{11} & 1_{10} & 1_{11} \\
-0_{00} & 1_{01} & 1_{00} & 1_{01} \\
-1_{10} & 1_{11} & 1_{10} & 1_{11}
-\end{pmatrix}
-\;\longmapsto\;
-\begin{array}{c@{\quad}c}
-M_{00} = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}, &
-M_{01} = \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}, \\[1.2em]
-M_{10} = \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}, &
-M_{11} = \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}.
-\end{array}
-\]
-Here $(z_{00}, z_{01}, z_{10}, z_{11}) = (3, 1, 1, 1)$. Suppose we sort each $2 \times 2$ quadrant independently and want to merge the four sorted sequences of length $4$. Two stages of odd-even merging rely only on the one-dimensional skew bounds $0 \le z_{00} - z_{01} \le 2$, $0 \le z_{10} - z_{11} \le 2$, and $0 \le (z_{00} + z_{01}) - (z_{10} + z_{11}) \le 4$. The tuple $(2, 0, 1, 1)$ satisfies all three inequalities, yet no $4 \times 4$ Young diagram realizes it: having $z_{01} = 0$ forces $M(0, 1) = 1$, which in turn forces $M(r, c) = 1$ for all $c \ge 1$, collapsing $z_{11}$ to $0$ and capping $z_{00}, z_{10} \le 2$.
-\end{example}
-
 \begin{theorem}[Quarter-split invariants]
 \label{thm:young-split}
 Let $M$ be a $2r \times 2c$ binary Young diagram with parity quadrants $M_{ab}$ and zero-counts $z_{ab}$.
@@ -212,7 +201,9 @@ Let $M$ be a $2r \times 2c$ binary Young diagram with parity quadrants $M_{ab}$ 
 Part~(1) follows because $i \mapsto 2i + a$ and $j \mapsto 2j + b$ preserve order. In any sorted binary vector of length $2c$, the even positions hold at least as many $0$s as the odd positions and at most $1$ more; summing over $r$ rows gives the first two inequalities of~(2), and transposing $M$ gives the other two. Part~(3) follows directly from~(2) since $z_{11} \le z_{01} = 0$, $z_{00} \le z_{01} + r = r$, and $z_{10} \le z_{11} + r = r$. Part~(4) holds because reversing both indices reverses $\le$ while complementing flips $0$ and $1$.
 \end{proof}
 
-Before exploiting the finite corner geometry at $16 \times 16$, observe that even at the purely periodic level one can beat the classical two-step merge $2 F(2, d) + F(2, 2d)$ for every square quarter-split $2d \times 2d$. When $r = c = d$, Theorem~\ref{thm:young-split}(2) states that the four interleaved sorted quadrants form a four-column zero-profile $(z_0, z_1, z_2, z_3) = (z_{00}, z_{10}, z_{01}, z_{11})$ on $R$ rows satisfying $z_0 \le R$ and $0 \le z_0 - z_1, z_0 - z_2, z_1 - z_3, z_2 - z_3 \le d$ (a $Q_2$ skew-$d$ profile, where $z_0 - z_3$ can be up to $2d$ and $z_1, z_2$ are unordered).
+Notice that the coupled corner constraints in Theorem~\ref{thm:young-split}(2)--(3) strictly exclude tuples permitted by pairwise one-dimensional skew bounds alone: whenever $z_{01} = 0$, the entry $M(0, 1) = 1$ forces $M(i, j) = 1$ for all $j \ge 1$, collapsing $z_{11}$ to $0$ and capping both $z_{00}$ and $z_{10}$ at $r$.
+
+Before exploiting the finite corner geometry at $16 \times 16$, observe that even at the purely periodic level one can beat the classical two-step merge $2 F(2, d) + F(2, 2d)$ for every square quarter-split $2d \times 2d$. When $r = c = d$, Theorem~\ref{thm:young-split}(2) states that the four interleaved sorted quadrants form a four-column zero-profile $(z_0, z_1, z_2, z_3) = (z_{00}, z_{10}, z_{01}, z_{11})$ on $R$ rows satisfying $z_0 \le R$ and $0 \le z_0 - z_1, z_0 - z_2, z_1 - z_3, z_2 - z_3 \le d$ (a $Q_2$ skew-$d$ profile, where $z_0 - z_3$ can reach $2d$ and $z_1, z_2$ are unordered).
 
 \begin{theorem}[Diagonal-clamp periodic merger]
 \label{thm:diag-clamp}
@@ -230,9 +221,9 @@ For $d = 2^k$ ($k \ge 2$), the classical two-step merge on $R$ four-wire rows us
 
 In particular, Theorem~\ref{thm:diag-clamp} lifts the periodic shift sum from $29$ to $33$ at $16 \times 16$ ($d = 8$), from $61$ to $71$ at $32 \times 32$ ($d = 16$), and from $125$ to $145$ at $64 \times 64$ ($d = 32$).
 
-We now specialize to $N = 256$ ($2r = 2c = 16$, $R = 64$) to build our main finite sorting network in four stages. First, sort each of the $16$ columns of length $16$ using Green's optimal $60$-comparator network ($16 \times 60 = 960$ gates, depth $10$). Second, sort each of the $16$ rows of length $16$ ($960$ gates, depth $10$); by monotonicity of comparators on columns, the matrix is now a $16 \times 16$ binary Young diagram. Third, split into the four $8 \times 8$ quadrants $M_{00}, M_{01}, M_{10}, M_{11}$ and sort each with a depth-reduced $8 \times 8$ Young merger of size $221$ and depth $13$ (verified with zero errors across all $12{,}805$ non-trivial $8 \times 8$ Young diagrams), costing $4 \times 221 = 884$ gates. Fourth, interleave the four sorted $64$-wire quadrants so wire $4t + q$ carries element $t$ of quadrant $q$, and merge them.
+We now specialize to $N = 256$ ($2r = 2c = 16$, $R = 64$) to build our main finite sorting network in four stages. First, sort each of the $16$ columns of length $16$ using Green's optimal $60$-comparator network ($16 \times 60 = 960$ gates, depth $10$). Second, sort each of the $16$ rows of length $16$ ($960$ gates, depth $10$); by monotonicity of comparators on columns, the matrix is now a $16 \times 16$ binary Young diagram. Third, split into the four $8 \times 8$ quadrants $M_{00}, M_{01}, M_{10}, M_{11}$ and sort each with a depth-reduced $8 \times 8$ Young merger of size $221$ and depth $13$ (exhaustively verified with zero errors across all $12{,}805$ non-trivial $8 \times 8$ Young diagrams), costing $4 \times 221 = 884$ gates. Fourth, interleave the four sorted $64$-wire quadrants so wire $4t + q$ carries element $t$ of quadrant $q$, and merge them.
 
-The state entering Stage~4 is determined completely by $(z_{00}, z_{01}, z_{10}, z_{11}) \in \{0, \dots, 64\}^4$. Dynamic programming along the lattice boundary of the $16 \times 16$ grid shows that among all $\binom{32}{16} = 601{,}080{,}390$ Young diagrams, \emph{exactly $24{,}968$ distinct $4$-tuples occur}. The classical two-step periodic merge uses $2(3 \cdot 64 - 7) + (4 \cdot 128 - 15) = 867$ gates ($D = 7$, giving $S(256) \le 3{,}671$ at $D = 40$), and Theorem~\ref{thm:diag-clamp} lowers the purely periodic cleanup to $14 \cdot 64 - 33 = 863$ gates. Starting from the periodic cleanup, we ran exact SAT-guided large neighborhood search over the exact $24{,}968$-tuple specification while enforcing the $180^\circ$ dual symmetry $(a, b) \leftrightarrow (255 - b, 255 - a)$ of Theorem~\ref{thm:young-split}(4). This compressed Stage~4 by $32$ comparators relative to $867$, down to $835$ gates at depth $10$ ($14 \cdot 64 - 61 = 835$) with zero failures across all $24{,}968$ tuples. Two layers of Stage~4 overlap on disjoint wires with the final two layers of Stage~3, giving total depth $10 + 10 + 13 + 10 - 2 = 41$.
+The state entering Stage~4 is determined completely by $(z_{00}, z_{01}, z_{10}, z_{11}) \in \{0, \dots, 64\}^4$. Dynamic programming along the lattice boundary of the $16 \times 16$ grid shows that among all $\binom{32}{16} = 601{,}080{,}390$ Young diagrams, \emph{exactly $24{,}968$ distinct $4$-tuples occur}. The classical two-step periodic merge uses $2(3 \cdot 64 - 7) + (4 \cdot 128 - 15) = 867$ gates ($D = 7$, giving $S(256) \le 3{,}671$ at $D = 40$), and Theorem~\ref{thm:diag-clamp} lowers the purely periodic cleanup to $14 \cdot 64 - 33 = 863$ gates. Starting from the periodic cleanup, we ran SAT-guided large neighborhood search over the exact $24{,}968$-tuple specification while enforcing the $180^\circ$ dual symmetry $(a, b) \leftrightarrow (255 - b, 255 - a)$ of Theorem~\ref{thm:young-split}(4). This compressed Stage~4 by $32$ comparators relative to $867$, down to $835$ gates at depth $10$ ($14 \cdot 64 - 61 = 835$) with zero failures across all $24{,}968$ tuples. Two layers of Stage~4 overlap on disjoint wires with the final two layers of Stage~3, giving total depth $10 + 10 + 13 + 10 - 2 = 41$.
 
 \begin{theorem}[Upper bound at $N = 256$]
 \label{thm:s256}
@@ -240,7 +231,7 @@ There exists an explicit $256$-input sorting network with
 \[
 S(256) \le 1{,}920 + 884 + 835 = 3{,}639 \qquad \text{and} \qquad D = 41,
 \]
-independently verified across all $2^{256}$ binary inputs by SAT unsatisfiability.
+independently verified across all $2^{256}$ binary inputs by CaDiCaL~2.0 SAT unsatisfiability.
 \end{theorem}
 
 This improves Van Voorhis's 1974 bound ($3{,}651$) by $12$ comparators, Drysdale and Young's ($3{,}657$) by $18$, Green's ($3{,}725$) by $86$, and Batcher's ($3{,}839$) by $200$.
@@ -256,7 +247,7 @@ Let $M_{16}(m)$ denote the minimum size of a comparator network that merges $16$
 \[
 M_{16}(16) \le 960 + 884 + 835 = 2{,}679.
 \]
-For any $r \ge 1$, split $16$ sorted columns of length $4r$ into four residue classes modulo $4$, merge each class independently with $M_{16}(r)$, and note that the resulting four sorted sequences of length $16r$ form a monotone profile on $R = 16r$ rows with skew at most $16$ (each of the $16$ columns contributes at most $1$ to the zero-count difference between class $0$ and class $3$). Applying our promoted $F(4, 16)$ template ($C = 16$, $\sigma = 55$, Theorem~\ref{thm:inst-len}) completes the merge in $16(16r) - 55 = 256r - 55$ comparators, so
+For any $r \ge 1$, split $16$ sorted columns of length $4r$ into four residue classes modulo $4$, merge each class independently with $M_{16}(r)$, and note that the resulting four sorted sequences of length $16r$ form a monotone profile on $R = 16r$ rows with skew at most $16$ (each of the $16$ columns contributes at most $1$ to the zero-count difference between class $0$ and class $3$). Applying our Lean-verified promoted $F(4, 16)$ template ($C = 16$, $\sigma = 55$, Theorem~\ref{thm:inst-len}) completes the merge in $16(16r) - 55 = 256r - 55$ comparators, so
 \begin{equation}
 \label{eq:m16-rec}
 M_{16}(4r) \le 4\, M_{16}(r) + 256r - 55.
@@ -330,7 +321,7 @@ For powers of two above $256$, modular composition yields $S(512) \le 16 S(32) +
 
 \begin{table}[t]
 \centering
-\caption{Selected verified sorting networks from our constructive engine. Networks up to $N = 256$ are certified across all $2^N$ binary inputs by SAT unsatisfiability; larger networks are certified by modular composition.}
+\caption{Selected verified sorting networks from our constructive engine. Networks up to $N = 256$ are certified across all $2^N$ binary inputs by CaDiCaL~2.0 SAT unsatisfiability; larger networks are certified by modular composition.}
 \label{tab:networks}
 \smallskip
 \small
@@ -356,11 +347,17 @@ $4{,}096$ & $133{,}581$ & -- & $-5{,}682$ & Modular composition \\
 \section{Formal Verification and Artifacts}
 \label{sec:verify}
 
-All formal proofs, explicit network JSON files, and synthesis tools are publicly available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). Every algebraic and semantic theorem in Sections~\ref{sec:periodic}--\ref{sec:finite} is machine-checked in pure-core Lean~4.35.0 (\code{proofs/PeriodicMerge.lean}, zero external imports, zero \code{sorry}, using only the standard axioms \code{[propext, Classical.choice, Quot.sound]}). Table~\ref{tab:lean} maps the theorems in this paper to their Lean declarations. The base templates \code{f3\_3}, \code{f4\_2}, and \code{f4\_4} are kernel-checked inside Lean via \code{decide}; the lifted families \code{promotedF8Pow8\_valid} and \code{promotedF16Pow4\_valid} are proved inside Lean modulo the finite base-profile checks \code{ValidPeriodic 8 8 f8\_8\_59} and \code{ValidPeriodic 16 4 f16\_4\_55}, which are exhaustively verified over all $6{,}435$ and $4{,}845$ normalized profiles by standalone verifiers.
+All formal proofs, explicit network JSON files, and synthesis tools are publicly available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). Verification divides cleanly into three layers.
+
+First, every algebraic and semantic theorem in Sections~\ref{sec:periodic}, \ref{sec:young} (Theorems~\ref{thm:young-split} and~\ref{thm:diag-clamp}), and~\ref{sec:finite} (Theorem~\ref{thm:res-split}) is machine-checked in pure-core Lean~4.35.0~\cite{demoura2021} (\code{proofs/\allowbreak PeriodicMerge.lean}, zero external imports, zero \code{sorry}, using only the standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}). The core sortedness predicate \code{IsSortedWithZeros} explicitly enforces $Z \le W$ alongside pointwise sortedness $v(w) = \mathbf{1}[Z \le w]$ for $w < W$. Inside Lean, the base templates \code{f3\us 3}, \code{f4\us 2}, and \code{f4\us 4} are kernel-checked via \code{decide}, making the infinite families \code{promotedF3Pow3\us valid}, \code{promotedF4Pow4\us valid}, \code{promotedF4Odd\us valid}, \code{f3\us 8\us valid}, and \code{f3\us 16\us valid} unconditional Lean theorems. The lifted families \code{promotedF8Pow8\us valid} and \code{promotedF16Pow4\us valid} are proved inside Lean modulo the finite base-profile hypotheses \code{ValidPeriodic 8 8 f8\us 8\us 59} and \code{ValidPeriodic 16 4 f16\us 4\us 55}, while their gate counts and shift sums (\code{sigma}) are verified unconditionally by Lean. Table~\ref{tab:lean} maps each theorem to its Lean declarations.
+
+Second, standalone exhaustive verifiers discharge the finite poset and profile checks outside Lean: all $6{,}435$ normalized profiles for \code{f8\_8\_59}, all $4{,}845$ profiles for \code{f16\_4\_55}, all $12{,}805$ non-trivial $8 \times 8$ Young diagrams for the $221$-gate quadrant merger, and all $24{,}968$ reachable $4$-tuples for the $835$-gate four-quadrant $16 \times 16$ cleanup.
+
+Third, CaDiCaL~2.0~\cite{biere2024} certifies every explicit sorting network up to $N = 256$ (including Theorem~\ref{thm:s256} and the depth-$34$ network of size $3{,}743$) across all $2^N$ binary inputs via Tseitin UNSAT, as well as the small-base impossibility claims ($C = 3$ and $\sigma = 6$ for $F(3, 3)$; $C = 7$ and $\sigma = 12$ for $F(4, 4)$; and the interior-density refutations in Section~\ref{sec:young}). Theorem~\ref{thm:asymp} follows by elementary recurrence algebra from $M_{16}(16) \le 2{,}679$ and Lean-verified $F(4, 16)$, and networks for $256 < N \le 4{,}096$ follow by modular composition from the verified leaves and Lean-verified padding and periodic templates.
 
 \begin{table}[t]
 \centering
-\caption{Mapping between theorems in this paper and declarations in \code{proofs/PeriodicMerge.lean}.}
+\caption{Mapping of paper results to declarations in \code{proofs/\allowbreak PeriodicMerge.lean}.}
 \label{tab:lean}
 \smallskip
 \footnotesize
@@ -380,7 +377,8 @@ Theorem~\ref{thm:res-split} (Residue split) & \code{padColOnes\us sorted}, \code
 \end{tabular}
 \end{table}
 
-Explicit network files in \code{records/constructive/} include \code{Sort\us 256\us 3639\us 41.json}, \code{Sort\us 256\us 3743\us 34.json}, \code{Young4\us 16x16\us 835\us 10.json}, and \code{M8\us C8\us 8\us 221\us 13.json}, generated and checked by \code{src/forge/periodic.rs} and CaDiCaL~2.0~\cite{biere2024}. The Lean proofs, $2^{256}$ SAT verification, and full $N \le 4{,}096$ benchmark can be reproduced directly from the repository root:
+Explicit network files in \code{records/constructive/} include \code{Sort\us 256\us 3639\us 41.json}, \code{Sort\us 256\us 3743\us 34.json}, \code{Young4\us 16x16\us 835\us 10.json}, and \code{M8\us C8\us 8\us 221\us 13.json}, generated and checked by \code{src/forge/periodic.rs} and CaDiCaL~2.0~\cite{biere2024}. The Lean proofs, $2^{256}$ SAT verification, and full $N \le 4{,}096$ benchmark reproduce directly from the repository root:
+\par\smallskip\noindent\begin{minipage}{\linewidth}
 \begin{small}
 \begin{verbatim}
 lean proofs/PeriodicMerge.lean
@@ -389,10 +387,18 @@ lean proofs/PeriodicMerge.lean
 ./target/release/sortforge construct bench 4096
 \end{verbatim}
 \end{small}
+\end{minipage}\par\smallskip
 
-\paragraph{AI Disclosure.} AI tools assisted with search-heuristic exploration, Lean~4 tactic drafting, and prose editing. Every theorem in the paper is independently checked by the pure-core Lean~4.35.0 kernel, every explicit sorting network through $N = 256$ is certified across all $2^N$ binary inputs by CaDiCaL Tseitin UNSAT, and every finite merge kernel is exhaustively verified on its exact poset state space.
+\paragraph{AI Disclosure.} AI tools assisted with search-heuristic exploration, Lean~4 tactic drafting, and prose editing. Every structural theorem in Sections~\ref{sec:periodic}, \ref{sec:young} (Theorems~\ref{thm:young-split} and~\ref{thm:diag-clamp}), and~\ref{sec:finite} (Theorem~\ref{thm:res-split}) is independently checked by the pure-core Lean~4.35.0 kernel, every explicit sorting network through $N = 256$ is certified across all $2^N$ binary inputs by CaDiCaL Tseitin UNSAT, and every finite merge kernel and lifted base profile is exhaustively verified on its exact poset state space.
 
-\begin{thebibliography}{9}
+\section{Conclusion}
+\label{sec:conclusion}
+
+Optimizing the boundary shift sum $\sigma$ of periodic merge templates and incorporating two-dimensional corner coupling on parity-split binary Young diagrams improve Van Voorhis's 1974 constructive sorting-network bounds on both finite and asymptotic fronts. On $N = 256$, exact four-quadrant corner compression reduces the merge stage from $867$ to $835$ comparators, giving $S(256) \le 3{,}639$ at depth $41$; lifting the resulting $M_{16}(16) \le 2{,}679$ via promoted $F(4, 16)$ establishes $c = -617/1536 \approx -0.401693$ on $N = 16^k$; and the diagonal-clamp merger strictly dominates the classical two-step quarter-split on every power-of-two grid $2d \times 2d$ ($d = 2^k$, $k \ge 2$). Extending these constructions via residue-split padding improves balanced Batcher across all $9 \le N \le 4{,}096$, while our SAT slope refutations indicate that further reductions past $c \approx -0.41$ will likely require non-periodic architectures outside divide-sort-merge.
+
+{\small
+\begin{thebibliography}{11}
+\setlength{\itemsep}{2pt}
 
 \bibitem{aks1983}
 M.~Ajtai, J.~Koml\'os, and E.~Szemer\'edi,
@@ -409,10 +415,20 @@ A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks, and F.~Pollitt,
 \emph{CaDiCaL 2.0},
 in Proceedings of the 36th International Conference on Computer Aided Verification (CAV), LNCS 14681, Springer, 2024, pp.~133--152.
 
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in Proceedings of the 28th International Conference on Automated Deduction (CADE-28), LNCS 12699, Springer, 2021, pp.~625--635.
+
 \bibitem{dobbelaere2024}
 B.~Dobbelaere,
 \emph{Sorting networks: lowest known number of comparators and layers},
 online repository, \url{https://bertdobbelaere.github.io/sorting_networks.html}.
+
+\bibitem{dowd1989}
+M.~Dowd, Y.~Perl, L.~Rudolph, and M.~Saks,
+\emph{The periodic balanced sorting network},
+Journal of the ACM \textbf{36} (1989), no.~4, 738--757.
 
 \bibitem{drysdale1975}
 R.~L.~Drysdale~III and F.~H.~Young,
@@ -424,11 +440,22 @@ D.~E.~Knuth,
 \emph{The Art of Computer Programming, Volume 3: Sorting and Searching},
 2nd ed., Addison-Wesley, 1998, Section~5.3.4.
 
+\bibitem{leebatcher1995}
+D.-L.~Lee and K.~E.~Batcher,
+\emph{A multiway merge sorting network},
+IEEE Transactions on Parallel and Distributed Systems \textbf{6} (1995), no.~2, 211--215.
+
+\bibitem{vanvoorhis1972}
+D.~C.~Van Voorhis,
+\emph{Toward a lower bound for sorting networks},
+in R.~E.~Miller and J.~W.~Thatcher (eds.), \emph{Complexity of Computer Computations}, Plenum Press, 1972, pp.~119--129.
+
 \bibitem{vanvoorhis1974}
 D.~C.~Van Voorhis,
 \emph{An economical construction for sorting networks},
 in Proceedings of the AFIPS National Computer Conference, vol.~43, 1974, pp.~921--927.
 
 \end{thebibliography}
+}
 
 \end{document}

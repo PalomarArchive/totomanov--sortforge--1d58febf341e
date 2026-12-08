@@ -23,8 +23,9 @@
 \newcommand{\Merge}{\mathrm{Merge}}
 \newcommand{\Byz}{\mathrm{ByzTrim3}}
 \newcommand{\ce}[2]{(#1,#2)}
+\newcommand{\us}{\_\allowbreak}
 
-\title{Depth-Optimal $k$-ary Merging and Constant-Depth Byzantine Trimming}
+\title{\textbf{Depth-Optimal $k$-ary Merging and Constant-Depth Byzantine Trimming}}
 \author{Anton Totomanov\\
 \small ORCID: \href{https://orcid.org/0009-0006-9055-602X}{0009-0006-9055-602X} \quad \texttt{totomanov@protonmail.com}\\
 \small Artifacts and Lean~4 proofs: \url{https://github.com/totomanov/sortforge}}
@@ -34,21 +35,41 @@
 \maketitle
 
 \begin{abstract}
-We prove three results on parallel networks of $k$-sorters, focusing on $k = 3$. First, pairing normal mod-$k$ decimation with reversed-residue decimation bounds column zero-count spread by $1$, achieving optimal merge depth $\lceil \log_k(n_1 + n_2) \rceil$ for all $k \ge 2$ and sorting depth $\frac{\log_2 k}{2}(\log_k N)^2 + O(\log_k N)$, improving on Parker and Parberry (1989) for $2 \le k \le 15$. Second, we establish exact $3$-sorter thresholds $N_{\max}(3,2) = 3$, $N_{\max}(3,3) = 6$, and $N_{\max}(3,4) = 9$, sharpening Dobrokhotova-Maikova, Kozachinskiy, and Podolskii (2023). Third, we construct $3$-partite circulant networks of depth $f$, independent of $N$, that purge all $f$ highest and lowest outliers from the middle third.
+We prove three results on parallel networks of $k$-sorters, focusing on $k = 3$. First, pairing normal mod-$k$ decimation with reversed-residue decimation bounds column zero-count spread by $1$, achieving optimal merge depth $\lceil \log_k(n_1 + n_2) \rceil$ for all $k \ge 2$ and arbitrary lengths $(n_1, n_2)$, and yielding recursive sorting depth $\frac{\log_2 k}{2}(\log_k N)^2 + O(\log_k N)$, which improves on Parker and Parberry (1989) for every $2 \le k \le 15$. Second, we establish exact $3$-sorter thresholds $N_{\max}(3,2) = 3$, $N_{\max}(3,3) = 6$, and $N_{\max}(3,4) = 9$, together with $D_3(\mathrm{Median}_{11}) = 4$ and five exact minimum-instruction bounds, sharpening Dobrokhotova-Maikova, Kozachinskiy, and Podolskii (2023). Third, we construct $3$-partite circulant networks of depth $f$, independent of $N$, that purge all $f$ highest and lowest outliers from the middle third via hollow-triangle-free shift schedules and a closed-form quadratic shift family for $m \ge f(f+1)/2$. All universal merging and Byzantine-trimming theorems, as well as $N = 3, 4$ optimality and $N = 6, 9$ validity, are machine-checked in pure core Lean~4.35.0; lower bounds for $N \ge 7$ and exact minimum-instruction bounds are certified by CaDiCaL SAT refutation.
 \end{abstract}
 
+\medskip
+\noindent\textbf{Keywords:} $k$-sorter networks, parallel merging, depth optimality, Byzantine-resilient aggregation, trimmed mean, GPU DPX instructions, SAT synthesis, Lean~4.
+
 \section{Introduction}
+\label{sec:intro}
 
-Replacing $2$-input compare-exchange gates with $k$-sorters that sort $k$ wires in one parallel step has been studied since Parker and Parberry~\cite{parker1989} and, in the constant-depth regime, by Dobrokhotova-Maikova, Kozachinskiy, and Podolskii~\cite{dkp2023}. Recent GPU architectures provide native $3$-input integer min/max instructions, turning a $3$-sorter $\Sort_3(a,b,c)$ into a $4$-instruction branchless primitive via $\mathrm{lo} = \min(a,b,c)$, $\mathrm{hi} = \max(a,b,c)$, and $\mathrm{mid} = (a \oplus b \oplus c) \oplus \mathrm{lo} \oplus \mathrm{hi}$ (two $3$-input min/max instructions and two $3$-input bitwise XOR lookups), compared with $2$ instructions for $\Sort_2$ and $6$ instructions across $3$ layers to sort $3$ values with binary comparators.
+Replacing $2$-input compare-exchange gates with $k$-sorters that sort $k$ wires in one parallel step has been studied since Parker and Parberry~\cite{parker1989} and, in the constant-depth regime, by Dobrokhotova-Maikova, Kozachinskiy, and Podolskii~\cite{dkp2023}. Recent GPU architectures provide native $3$-input integer min/max instructions (\texttt{VIMNMX3}) and $3$-input bitwise LUT instructions (\texttt{LOP3.LUT}), turning a $3$-sorter $\Sort_3(a,b,c)$ into a $4$-instruction branchless primitive via $\mathrm{lo} = \min(a,b,c)$, $\mathrm{hi} = \max(a,b,c)$, and $\mathrm{mid} = (a \oplus b \oplus c) \oplus \mathrm{lo} \oplus \mathrm{hi}$, compared with $2$ instructions for $\Sort_2$ and $6$ instructions across $3$ layers to sort $3$ values with binary comparators.
 
-This primitive motivates three structural problems on $k$-sorter networks, with $k = 3$ as our central case. First, merging two sorted arrays of lengths $(n_1, n_2)$ requires depth at least $\lceil \log_k(n_1 + n_2) \rceil$ by the $k$-ary fan-in bound, yet naive mod-$k$ decimation suffers a post-recursion column zero-count spread of $2$ and cannot finish in a single row-sorting layer. We eliminate this defect for all $k \ge 2$ and arbitrary $(n_1, n_2)$ by pairing normal decimation $i \mapsto i \bmod k$ on the first array with \emph{antipodal} decimation $j \mapsto (k-1) - (j \bmod k)$ on the second, achieving exact optimal merge depth $\lceil \log_k(n_1 + n_2) \rceil$ and recursive sorting depth $\frac{1}{2\log_2 k}(\log_2 N)^2 + O(\log_2 N) = \frac{\log_2 k}{2}(\log_k N)^2 + O(\log_k N)$. For every $2 \le k \le 15$, this strictly improves on Parker and Parberry's $2(\log_k N)^2 - \log_k N$ bound~\cite{parker1989}, reducing the leading constant by $2.524\times$ at $k = 3$ and by $36.9\%$ relative to Batcher's binary networks~\cite{batcher1968}.
+\paragraph{Contributions.}
+This primitive motivates three structural results on $k$-sorter networks, with $k = 3$ as our central case. First, merging two sorted arrays of lengths $(n_1, n_2)$ requires depth at least $\lceil \log_k(n_1 + n_2) \rceil$ by the $k$-ary fan-in bound, yet naive mod-$k$ decimation suffers a post-recursion column zero-count spread of $2$ and cannot finish in a single row-sorting layer. We eliminate this defect for all $k \ge 2$ and arbitrary $(n_1, n_2)$ by pairing normal decimation $i \mapsto i \bmod k$ on the first array with \emph{antipodal} decimation $j \mapsto (k-1) - (j \bmod k)$ on the second, achieving exact optimal merge depth $\lceil \log_k(n_1 + n_2) \rceil$ and recursive sorting depth $\frac{1}{2\log_2 k}(\log_2 N)^2 + O(\log_2 N) = \frac{\log_2 k}{2}(\log_k N)^2 + O(\log_k N)$. For every $2 \le k \le 15$, this strictly improves on Parker and Parberry's $2(\log_k N)^2 - \log_k N$ bound~\cite{parker1989}, reducing the leading constant by $2.524\times$ at $k = 3$ and by $36.9\%$ relative to Batcher's binary networks~\cite{batcher1968}.
 
-Second, we establish exact small-$N$ optimality for $\Sort_3 + \Sort_2$ networks, proving $D_3(3) = 1$, $D_3(4) = 3$, $N_{\max}(3,3) = 6$, $N_{\max}(3,4) = 9$, and $D_3(\mathrm{Median}_{11}) = 4$ along with five exact minimum-instruction bounds. These sharpen all three constant-depth regimes of Dobrokhotova-Maikova et al.~\cite{dkp2023} at $k = 3$. Third, for Byzantine-resilient aggregation~\cite{yin2018} on $N = 3m$ inputs with up to $f$ adversarial high or low outliers, we show that $D = f$ layers of $3$-partite circulant $\Sort_3$ gates (depth independent of $N$) purge every Top-$f$ and Bottom-$f$ outlier from the middle third whenever the shift schedule avoids a combinatorial obstruction we call a \emph{hollow triangle}, and we give an explicit quadratic shift family valid for all $m \ge f(f+1)/2$. All general theorems are machine-checked in pure core Lean~4 with no external dependencies; exact declarations, SAT certificates, and the $103$-circuit catalog are documented in Section~\ref{sec:artifacts}.
+Second, we establish exact small-$N$ optimality for $\Sort_3 + \Sort_2$ networks, proving $D_3(3) = 1$, $D_3(4) = 3$, $N_{\max}(3,3) = 6$, $N_{\max}(3,4) = 9$, and $D_3(\mathrm{Median}_{11}) = 4$ along with five exact minimum-instruction bounds, sharpening all three constant-depth regimes of Dobrokhotova-Maikova et al.~\cite{dkp2023} at $k = 3$, and we construct a $103$-circuit verified $\Sort_3 + \Sort_2$ catalog up to $N = 256$.
+
+Third, for Byzantine-resilient aggregation~\cite{yin2018} on $N = 3m$ inputs with up to $f$ adversarial high or low outliers, we show that $D = f$ layers of $3$-partite circulant $\Sort_3$ gates (depth independent of $N$) purge every Top-$f$ and Bottom-$f$ outlier from the middle third whenever the shift schedule avoids a combinatorial obstruction we call a \emph{hollow triangle}, and we give an explicit quadratic shift family valid for all $m \ge f(f+1)/2$.
+
+Our verification separates universal machine-checked theorems from finite SAT refutations and hardware-mapping checks. Pure core Lean~4.35.0~\cite{demoura2021} proves all antipodal mod-$k$ merging and depth-optimality theorems in \texttt{proofs/AntipodalModK.lean}, and proves exact depth optimality for $N = 3, 4$, exhaustive kernel validity for $N = 6, 9$, and universal soundness of hollow-triangle-free and quadratic-shift $\Byz$ in \texttt{proofs/DpxOptimality.lean}. CaDiCaL~3.1.0~\cite{biere2024} SAT UNSAT refutation certifies the small-$N$ lower bounds for $N \ge 7$ and exact minimum-instruction bounds, while standalone C++20 verification checks IEEE-754 floating-point bijections and packed key-value execution.
+
+\subsection{Related Work}
+\label{sec:related}
+
+Classical binary comparator networks begin with Batcher's odd-even and bitonic mergesort networks of depth $\frac{1}{2}(\log_2 N)^2 + O(\log_2 N)$~\cite{batcher1968}, Knuth's $0$-$1$ principle and small-$N$ optimality studies~\cite{knuth1998}, and the $O(\log N)$-depth asymptotic construction of Ajtai, Koml\'os, and Szemer\'edi (AKS)~\cite{aks1983}. Periodic and multiway binary merge networks were developed by Dowd, Perl, Rudolph, and Saks~\cite{dowd1989} and generalized by Lee and Batcher~\cite{leebatcher1995}.
+
+Generalizing binary comparators to $k$-sorters, Parker and Parberry~\cite{parker1989} constructed a $k$-way merging network on $N = k^m$ wires of depth $4\log_k N - 3$ and a recursive sorting network of depth $2(\log_k N)^2 - \log_k N$. In the constant-depth regime, Dobrokhotova-Maikova, Kozachinskiy, and Podolskii~\cite{dkp2023} established tight arity requirements for depth $d \in \{2, 3\}$ ($N_{\max}(k,2) = k$ and $N_{\max}(k,3) = 2k$) and proved the asymptotic threshold $k = \Theta(N^{2/3})$ for $d = 4$. Our antipodal mod-$k$ merger achieves the exact $k$-ary fan-in bound $\lceil\log_k(n_1+n_2)\rceil$ for $2$-way merging, improving on~\cite{parker1989} for $2 \le k \le 15$, while our exact $k = 3$ synthesis resolves $N_{\max}(3,4) = 9$ and maps directly onto $4$-instruction GPU DPX $3$-sorters (\texttt{VIMNMX3} + \texttt{LOP3.LUT}).
+
+In Byzantine-robust distributed learning, coordinate-wise trimmed mean and median estimators were analyzed by Yin, Chen, Kannan, and Bartlett~\cite{yin2018}, alongside distance-based rules such as Krum~\cite{blanchard2017}. Oblivious realizations of trimmed mean typically sort all $N$ inputs at $\Omega(\log^2 N)$ practical depth; our $\Byz$ networks eliminate all $f$ highest and lowest outliers from $m = N/3$ outputs in depth $D = f$, independent of $N$.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:antipodal} proves the antipodal mod-$k$ merging and depth-optimality theorems. Section~\ref{sec:dpx-opt} establishes exact small-$N$ optimality for $3$-sorters and summarizes the $103$-circuit catalog. Section~\ref{sec:byztrim3} develops constant-depth $\Byz$ outlier elimination. Section~\ref{sec:artifacts} documents the formal verification boundary and artifacts, and Section~\ref{sec:conclusion} concludes.
 
 \section{Antipodal Mod-\texorpdfstring{$k$}{k} Merging}
 \label{sec:antipodal}
 
-Fix an arity $k \ge 2$ and two sorted Boolean arrays $A$ of length $n_1$ (containing $z_1 \le n_1$ zeros followed by ones) and $B$ of length $n_2$ (containing $z_2 \le n_2$ zeros followed by ones). Under normal mod-$k$ decimation on both halves, $A[i]$ and $B[j]$ go to columns $i \bmod k$ and $j \bmod k$, so their zeros pile up on column~$0$ first: for $k = 3$ and $A = B = (0,1,1)$, the column zero-counts are $(2, 0, 0)$, which have spread $2$ and cannot be sorted by one parallel layer across rows (Figure~\ref{fig:spread}a). Reversing the residue assignment on $B$ places $B[j]$ in column $(k-1) - (j \bmod k)$, balancing the remainders so column zero-counts become $(1, 0, 1)$, leaving at most one mixed row (Figure~\ref{fig:spread}b).
+Fix an arity $k \ge 2$ and two sorted Boolean arrays $A$ of length $n_1$ (with $z_1 \le n_1$ zeros followed by ones) and $B$ of length $n_2$ (with $z_2 \le n_2$ zeros followed by ones). Under normal mod-$k$ decimation on both halves, $A[i]$ and $B[j]$ route to columns $i \bmod k$ and $j \bmod k$, so zeros accumulate preferentially in column~$0$ and create column zero-count spread $2$ (Figure~\ref{fig:spread}a). Reversing the residue assignment on $B$ places $B[j]$ in column $(k-1) - (j \bmod k)$, collapsing the spread to at most $1$ and leaving at most one mixed row for a single parallel row-sorting layer (Figure~\ref{fig:spread}b).
 
 \begin{figure}[t]
 \centering
@@ -91,7 +112,7 @@ B^{\mathrm{rev}} & 1 & 1 & 0 \\ \hline
 \end{array}$ \\[16pt]
 Output $(0,1,1,0,1,1)$: \textbf{unsorted} & Output $(0,0,1,1,1,1)$: \textbf{sorted}
 \end{tabular}
-\caption{Merging $A = (0,1,1)$ and $B = (0,1,1)$ with $k = 3$. Normal decimation creates column zero-count spread $2$, so two rows remain mixed after vertical sorting. Reversing the residue order on $B$ collapses the spread to $1$, so a single parallel layer of $\Sort_3$ across rows finishes the merge.}
+\caption{Contrast of decimation rules at $k = 3$ on $A = B = (0,1,1)$ (Lemma~\ref{lem:spread1}(4)). Normal decimation yields column zero-count spread $2$ and two mixed rows after vertical sorting; antipodal decimation collapses the spread to $1$, allowing one parallel row layer of $\Sort_3$ to complete the merge.}
 \label{fig:spread}
 \end{figure}
 
@@ -121,7 +142,7 @@ k(q_1 + q_2) + (s_1 + s_2) = z_1 + z_2 + k - 1.
 Since $0 \le s_1 + s_2 \le 2k - 2$, we obtain both $k(q_1 + q_2) \le z_1 + z_2 + k - 1$ (yielding $q_1 + q_2 \le \lfloor (z_1 + z_2 + k - 1)/k \rfloor \le \lfloor (z_1 + z_2)/k \rfloor + 1$) and $z_1 + z_2 - (k - 1) \le k(q_1 + q_2)$ (yielding $q_1 + q_2 \ge \lfloor (z_1 + z_2)/k \rfloor$). Parts~(1)--(3) follow immediately, and Part~(4) evaluates directly at $z_1 = z_2 = 1$ since $c_{\mathrm{norm}}(k,1,0) = 1$ and $c_{\mathrm{norm}}(k,1,1) = 0$.
 \end{proof}
 
-When $n_1$ is not divisible by $k$, it is not immediately obvious that global wires $x \in [0, n_1 + n_2)$ align into contiguous rows $[qk, \min((q+1)k, n_1 + n_2))$ after decimation. Define the column and row coordinates of global wire $x$ by
+When $k \nmid n_1$, global wires $x \in [0, n_1 + n_2)$ must still align into contiguous rows $[qk, \min((q+1)k, n_1 + n_2))$ after decimation. Define the column and row coordinates of global wire $x$ by
 \begin{align*}
 \mathrm{col}(x) &= \begin{cases}
 x \bmod k & \text{if } x < n_1,\\
@@ -173,10 +194,12 @@ D_{\mathrm{AM}}(k, 2^m) &= \sum_{j=1}^m \lceil \log_k(2^j) \rceil \\
 \end{enumerate}
 \end{corollary}
 
-Parker and Parberry~\cite{parker1989} constructed a $k$-way merging network on $N = k^m$ wires of depth $4\log_k N - 3$, yielding a $k$-sorter sorting network of depth $D_{\mathrm{PP}}(k, N) = 2(\log_k N)^2 - \log_k N$. Comparing leading coefficients, $D_{\mathrm{AM}}(k, N)$ strictly improves on Parker and Parberry whenever $\frac{1}{2}\log_2 k < 2$, that is, for every $2 \le k \le 15$ (tying at $k = 16$). At $k = 3$, our leading term is $\frac{1}{2\log_2 3}(\log_2 N)^2 \approx 0.3155(\log_2 N)^2 = 0.7925(\log_3 N)^2$, which is $2.524\times$ shallower than Parker--Parberry ($2(\log_3 N)^2 \approx 0.7961(\log_2 N)^2$), $36.9\%$ shallower than Batcher's binary networks ($0.5(\log_2 N)^2$)~\cite{batcher1968}, and $20.8\%$ shallower than $3$-way mod-$3$ merge-sort ($(\log_3 N)^2 \approx 0.3980(\log_2 N)^2$). Table~\ref{tab:am3-depths} records the exact machine-checked depths at $k = 3$ for powers of $2$ up to $N = 256$; as a concrete illustration, merging two sorted $9$-element arrays ($N = 18$) takes exact optimal depth $\lceil \log_3 18 \rceil = 3$ using $9$ $\Sort_2$ gates in Layer~$1$ (pairing $(0,17), (3,14), \dots, (8,9)$), $6$ $\Sort_3$ gates in Layer~$2$ (sorting the $3$-wire rows within each column), and $6$ $\Sort_3$ gates in Layer~$3$ (sorting the $6$ global rows), for $66$ instructions total.
+Parker and Parberry~\cite{parker1989} constructed a $k$-way merging network on $N = k^m$ wires of depth $4\log_k N - 3$, yielding a $k$-sorter sorting network of depth $D_{\mathrm{PP}}(k, N) = 2(\log_k N)^2 - \log_k N$. Comparing leading coefficients, $D_{\mathrm{AM}}(k, N)$ strictly improves on Parker and Parberry whenever $\frac{1}{2}\log_2 k < 2$, that is, for every $2 \le k \le 15$ (tying at $k = 16$). At $k = 3$, our leading term is $\frac{1}{2\log_2 3}(\log_2 N)^2 \approx 0.3155(\log_2 N)^2 = 0.7925(\log_3 N)^2$, which is $2.524\times$ shallower than Parker--Parberry ($2(\log_3 N)^2 \approx 0.7961(\log_2 N)^2$), $36.9\%$ shallower than Batcher's binary networks ($0.5(\log_2 N)^2$)~\cite{batcher1968}, and $20.8\%$ shallower than $3$-way mod-$3$ merge-sort ($(\log_3 N)^2 \approx 0.3980(\log_2 N)^2$). Table~\ref{tab:am3-depths} records the exact machine-checked depths at $k = 3$ for powers of $2$ up to $N = 256$; non-power-of-two inputs follow identically (for instance, $\Merge_{9\times 9}$ achieves exact depth $\lceil \log_3 18 \rceil = 3$ with $9$ $\Sort_2$ and $12$ $\Sort_3$ gates, $I = 66$).
 
 \begin{table}[t]
 \centering
+\caption{Exact $k = 3$ antipodal merge and recursive sort depths for $N = 2^1, \dots, 2^8$ (plus $12{+}12 \to 3$ and $9{+}9 \to 3$), compared with Batcher's binary sorting networks. Seeding the recursion with our optimal small-$N$ circuits reduces $N = 256$ from $27$ to $26$.}
+\label{tab:am3-depths}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}rrrrrrrrr@{}}
@@ -189,8 +212,6 @@ Seeded with optimal small $\Sort_3$ circuits & 1 & 3 & 4 & 7 & 11 & 15 & 20 & 26
 Batcher binary sort depth~\cite{batcher1968} & 1 & 3 & 6 & 10 & 15 & 21 & 28 & 36 \\
 \bottomrule
 \end{tabular}
-\caption{Exact $k = 3$ antipodal merge and recursive sort depths for $N = 2^1, \dots, 2^8$ (plus $12{+}12 \to 3$ and $9{+}9 \to 3$), compared with Batcher's binary sorting networks. Seeding the recursion with our optimal small-$N$ circuits reduces $N = 256$ from $27$ to $26$.}
-\label{tab:am3-depths}
 \end{table}
 
 \begin{remark}[Periodic multi-way $\Sort_3$ barrier]
@@ -215,13 +236,15 @@ In the $\Sort_3 + \Sort_2$ model:
 \end{theorem}
 
 \begin{proof}[Proof outline]
-Part~(1) is proved unconditionally in Lean~4. On $4$ wires, there are $12$ directed $\Sort_2$ gates and $24$ directed $\Sort_3$ gates. Because a valid parallel layer uses at most $4$ distinct wires, it contains $0$ gates ($1$ choice), one $\Sort_2$ ($12$ choices), one $\Sort_3$ ($24$ choices), or two disjoint $\Sort_2$ gates ($24$ ordered pairs), giving exactly $61$ valid layers. After proving completeness of this $61$-element enumeration, kernel reduction checks all $61^2 = 3{,}721$ layer pairs against the $11$ non-sorted Boolean vectors in $\{0,1\}^4$, refuting depth $2$.
+Part~(1) is proved unconditionally inside pure core Lean~4.35.0 (\path{proofs/DpxOptimality.lean}). For $N = 3$, depth $0$ fails trivially and one $\Sort_3$ gate suffices. On $4$ wires, there are $12$ directed $\Sort_2$ gates and $24$ directed $\Sort_3$ gates. Because a valid parallel layer uses at most $4$ distinct wires, it contains $0$ gates ($1$ choice), one $\Sort_2$ ($12$ choices), one $\Sort_3$ ($24$ choices), or two disjoint $\Sort_2$ gates ($24$ ordered pairs), giving exactly $61$ valid layers. After proving completeness of this $61$-element enumeration, Lean kernel reduction checks all $61^2 = 3{,}721$ layer pairs against the $11$ non-sorted Boolean vectors in $\{0,1\}^4$, refuting depth $2$ and matching the verified depth-$3$ upper bound ($I = 10$).
 
-The upper bounds $\Sort_6$ ($D=3, I=20$) and the $AG(2,3)$ network $\Sort_9$ ($D=4, I=36$) are verified exhaustively in the Lean~4 kernel over all $2^6 = 64$ and $2^9 = 512$ Boolean inputs. For the lower bounds in Parts~(2)--(5), standard-form normalization (generalizing Knuth~\cite{knuth1998} to $\Sort_3 + \Sort_2$ sorting and wire-relabeling push-forward for medians) combines with exact maximal Layer-$0$ partition subsumption: any Layer~$0$ with at least two idle wires, or one idle wire plus a $\Sort_2$ gate, is subsumed by adding a $\Sort_2$ or upgrading to a $\Sort_3$. Solving every maximal Layer-$0$ partition with CaDiCaL~\cite{biere2024} refutes each claimed bound UNSAT, as summarized in Table~\ref{tab:dpx-unsat}.
+For Parts~(2) and~(3), the upper bounds $\Sort_6$ ($D=3, I=20$) and the $AG(2,3)$ network $\Sort_9$ ($D=4, I=36$) are verified exhaustively in the Lean~4.35.0 kernel over all $2^6 = 64$ and $2^9 = 512$ Boolean inputs. The matching lower bounds in Parts~(2)--(5) are established by CaDiCaL~3.1.0~\cite{biere2024} SAT refutation: standard-form normalization (generalizing Knuth~\cite{knuth1998} to $\Sort_3 + \Sort_2$ sorting and wire-relabeling push-forward for medians) combines with exact maximal Layer-$0$ partition subsumption, where any Layer~$0$ with at least two idle wires, or one idle wire plus a $\Sort_2$ gate, is subsumed by adding a $\Sort_2$ or upgrading to a $\Sort_3$. Solving every maximal Layer-$0$ partition with CaDiCaL refutes each claimed bound UNSAT, as summarized in Table~\ref{tab:dpx-unsat}.
 \end{proof}
 
 \begin{table}[t]
 \centering
+\caption{Exact lower bounds in the $\Sort_3 + \Sort_2$ model proved by Lean~4.35.0 kernel reduction ($N = 4$) and CaDiCaL SAT UNSAT ($N \ge 7$ and exact minimum-$I$ bounds). Here $S_3$ and $S_2$ abbreviate $\Sort_3$ and $\Sort_2$.}
+\label{tab:dpx-unsat}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}llrl@{}}
@@ -237,16 +260,16 @@ $\Merge_{4\times 3}, \Merge_{4\times 4}$ ($D = 2$) & SAT: full UNSAT ($I \le 14,
 $\Merge3_{3^3}, \Merge_{5\times 5}$ ($D = 3$) & SAT: full UNSAT ($I \le 22, 24$) & $20.80\,\mathrm{s}$ & Exact min $I = 24, 26$ \\
 \bottomrule
 \end{tabular}
-\caption{Exact lower bounds in the $\Sort_3 + \Sort_2$ model proved by Lean~4 kernel reduction and CaDiCaL UNSAT. Here $S_3$ and $S_2$ abbreviate $\Sort_3$ and $\Sort_2$.}
-\label{tab:dpx-unsat}
 \end{table}
 
-Theorem~\ref{thm:dpx-opt} connects directly to the constant-depth arity bounds of Dobrokhotova-Maikova, Kozachinskiy, and Podolskii~\cite{dkp2023}, who proved that sorting $N$ wires in depth $d$ requires gate arity $k = N$ for $d \in \{1, 2\}$ (equivalently $N_{\max}(k, 2) = k$), $k = \lceil N/2 \rceil$ for $d = 3$ ($N_{\max}(k, 3) = 2k$), and $k = \Theta(N^{2/3})$ for $d = 4$. At $k = 3$, Part~(1) gives an independent pure-core Lean~4 proof of $N_{\max}(3,2) = 3$, Part~(2) confirms that $N_{\max}(3,3) = 6 = 2k$ is sharp, and Part~(3) resolves the exact small-$k$ threshold in the asymptotic $d = 4$ regime: $N_{\max}(3,4) = 9 = 3^2$.
+Theorem~\ref{thm:dpx-opt} sharpens all three constant-depth regimes of Dobrokhotova-Maikova, Kozachinskiy, and Podolskii~\cite{dkp2023}, who proved that sorting $N$ wires in depth $d$ requires gate arity $k = N$ for $d \in \{1, 2\}$ (equivalently $N_{\max}(k, 2) = k$), $k = \lceil N/2 \rceil$ for $d = 3$ ($N_{\max}(k, 3) = 2k$), and $k = \Theta(N^{2/3})$ for $d = 4$. At $k = 3$, Part~(1) provides a pure-core Lean~4 proof of $N_{\max}(3,2) = 3$, Part~(2) confirms that $N_{\max}(3,3) = 6 = 2k$ is exact, and Part~(3) settles the small-$k$ threshold in the asymptotic $d = 4$ regime: $N_{\max}(3,4) = 9 = 3^2$.
 
-Combining antipodal mod-$3$ merging, $3$-way mod-$3$ merge-sort ($D(3^k) = k^2$), MacMahon plane-partition median constructions, and SAT synthesis yields $103$ formally verified $\Sort_3 + \Sort_2$ circuits across sorting, merging, medians, top-$k$ selection, and halvers. Table~\ref{tab:dpx-catalog} presents representative networks up to $N = 256$, each verified exhaustively over all $2^N$ binary inputs (or the full precondition state space via CaDiCaL Tseitin UNSAT).
+Combining antipodal mod-$3$ merging, $3$-way mod-$3$ merge-sort ($D(3^k) = k^2$), MacMahon plane-partition median constructions, and SAT synthesis yields $103$ formally verified $\Sort_3 + \Sort_2$ circuits across sorting, merging, medians, top-$k$ selection, and halvers. Table~\ref{tab:dpx-catalog} lists representative networks up to $N = 256$, each verified exhaustively over all $2^N$ binary inputs (or the full precondition state space via CaDiCaL Tseitin UNSAT).
 
 \begin{table}[t]
 \centering
+\caption{Representative circuits from the $103$ verified $\Sort_3 + \Sort_2$ networks (also including $\Sort_8(4,32)$, $\Sort_{32}(11,348)$, $\Sort_{128}(20,2{,}770)$, $\Merge_{9\times 9}(3,66)$, $\mathrm{Median}_9(3,28)$, $\mathrm{Median}_{11}(4,44)$, and $\mathrm{SortedTop2}_{32}(5,94)$).}
+\label{tab:dpx-catalog}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lrrrl@{}}
@@ -264,14 +287,12 @@ $\Merge_{32\times 32}$ & 64 & $(4, 316)$ & $70+18$ & Depth-optimal $\lceil \log_
 $\mathrm{Median}_{27}$ & 27 & $(7, 162)$ & $40+1$ & $AG(3,3)$ + antichain layer + SAT tail \\
 \bottomrule
 \end{tabular}
-\caption{Representative circuits from the $103$ verified $\Sort_3 + \Sort_2$ networks (also including $\Sort_8(4,32)$, $\Sort_{32}(11,348)$, $\Sort_{128}(20,2{,}770)$, $\mathrm{Median}_9(3,28)$, $\mathrm{Median}_{11}(4,44)$, and $\mathrm{SortedTop2}_{32}(5,94)$).}
-\label{tab:dpx-catalog}
 \end{table}
 
 \section{Constant-Depth Byzantine Trimming}
 \label{sec:byztrim3}
 
-In Byzantine-robust aggregation~\cite{yin2018}, one receives $N = 3m$ scalar values of which at most $f$ may be arbitrarily corrupted, and seeks outputs guaranteed to lie strictly within the honest range $[r_{(f)}, r_{(3m-1-f)}]$ without paying the $\Omega(\log^2 N)$ depth of practical sorting networks (or the large constants of AKS~\cite{aks1983}). We show that $f$ parallel layers of $3$-sorters, with depth independent of $N$, eliminate every Top-$f$ and Bottom-$f$ outlier from a full block of $m$ output wires.
+In Byzantine-robust aggregation~\cite{yin2018}, one receives $N = 3m$ scalar values of which at most $f$ may be arbitrarily corrupted, and seeks outputs guaranteed to lie strictly within the honest range $[r_{(f)}, r_{(3m-1-f)}]$ without paying the $\Omega(\log^2 N)$ depth of practical sorting networks (or the large constants of AKS~\cite{aks1983}). We prove that $f$ parallel layers of $3$-sorters, with depth independent of $N$, eliminate every Top-$f$ and Bottom-$f$ outlier from a full block of $m$ output wires.
 
 Partition $N = 3m$ wires into three equal blocks $V_0, V_1, V_2$ indexed by $\mathbb{Z}_m$. A $3$-partite Boolean state is a triple $s = (v_0, v_1, v_2)$ with $v_r : \mathbb{Z}_m \to \{0,1\}$, total weight $\mathrm{wt}(s) = \mathrm{wt}(v_0) + \mathrm{wt}(v_1) + \mathrm{wt}(v_2)$, and $0$-$1$ dual $\overline{s} = (\neg v_2, \neg v_1, \neg v_0)$, so $\mathrm{zeros}(s) = \mathrm{wt}(\overline{s})$. Given a shift pair $\sigma = (a, b) \in \mathbb{Z}_m^2$, one parallel circulant $\Sort_3$ layer $\mathcal{L}_\sigma$ applies $\Sort_3(V_0[u], V_1[u+a], V_2[u+b])$ for every $u \in \mathbb{Z}_m$, writing the minimum to $V_0[u]$, the median to $V_1[u+a]$, and the maximum to $V_2[u+b]$:
 \begin{align*}
@@ -302,7 +323,7 @@ A shift schedule $\Sigma = ((a_t, b_t))_{t=0}^{f-1}$ in $\mathbb{Z}_m^2$ with $d
 \end{enumerate}
 \end{definition}
 
-Note that hollow-triangle-freeness is preserved under shift duality: since $\overline{a}_t = -d_t$, $\overline{b}_t = -b_t$, and $\overline{d}_t = -a_t$, we have $\overline{a}_i + \overline{d}_j = -(d_i + a_j) \not\equiv -b_t = \overline{b}_t \pmod m$ whenever $\Sigma$ is hollow-triangle-free.
+Hollow-triangle-freeness is preserved under shift duality: since $\overline{a}_t = -d_t$, $\overline{b}_t = -b_t$, and $\overline{d}_t = -a_t$, we have $\overline{a}_i + \overline{d}_j = -(d_i + a_j) \not\equiv -b_t = \overline{b}_t \pmod m$ whenever $\Sigma$ is hollow-triangle-free.
 
 \begin{figure}[t]
 \centering
@@ -317,7 +338,7 @@ Note that hollow-triangle-freeness is preserved under shift duality: since $\ove
   \draw[-{Latex[length=2.2mm]}, thick] (V1) -- node[above right, align=center, font=\footnotesize] {late round $j > k$\\shift $+d_j = b_j - a_j$} (V2);
   \draw[-{Latex[length=2.2mm]}, thick, dashed] (V0) -- node[below, align=center, font=\footnotesize] {early round $t < k$, shift $+b_t$ \quad (collision iff $a_k + d_j \equiv b_t \pmod m$)} (V2);
 \end{tikzpicture}
-\caption{Why forbidding hollow triangles blocks Byzantine leaks. If $V_1[x] = 1$ after round $f$, each late round $j \ge k$ deposits a $1$ at $V_2[x + d_j]$ and each early round $t < k$ deposits a $1$ via $V_0[u^*]$ ($u^* = x - a_k$) at $V_2[u^* + b_t]$. An early witness collides with a late witness precisely when the shifts close a hollow triangle $a_k + d_j \equiv b_t \pmod m$. Avoiding all hollow triangles forces $f$ distinct $1$s in $V_2^{(f)}$ plus $V_1^{(f)}[x] = 1$, contradicting weight at most $f$.}
+\caption{Hollow-triangle obstruction in $3$-partite circulant $\Sort_3$ networks. If $V_1[x] = 1$ after round $f$, each late round $j \ge k$ deposits a $1$ at $V_2[x + d_j]$ and each early round $t < k$ deposits a $1$ via $V_0[u^*]$ ($u^* = x - a_k$) at $V_2[u^* + b_t]$. An early witness collides with a late witness precisely when $a_k + d_j \equiv b_t \pmod m$. Avoiding all hollow triangles forces $f$ distinct $1$s in $V_2^{(f)}$ plus $V_1^{(f)}[x] = 1$, contradicting total weight at most $f$.}
 \label{fig:hollow-triangle}
 \end{figure}
 
@@ -354,10 +375,12 @@ is hollow-triangle-free. Consequently, for every $N = 3m \ge \frac{3}{2} f(f+1)$
 Let $T_n = n(n+1)/2$. Then $b_j = j + T_j$ and $d_j = T_j$. For every $j < f$, since $j + 1 \le f$ and $T_{j+1} = T_j + j + 1$, we have $0 \le a_j \le b_j = T_{j+1} - 1 < T_f \le m$ and $0 \le d_j = T_j < m$. Hence no wraparound modulo $m$ occurs for $a_j, b_j, d_j$, and strict monotonicity gives Conditions~(1)--(3). For Condition~(4), let $0 \le t < i, j < f$ with $i \neq j$. If $i < j$ then $i + T_j < j + T_j < m$; if $j < i$ then $T_j < T_i$ so $i + T_j < i + T_i < m$. Thus $a_i + d_j \bmod m = i + T_j$ without wraparound. Meanwhile $t < i$ and $T_t < T_j$ give $b_t = t + T_t < i + T_j$, so $a_i + d_j \not\equiv b_t \pmod m$.
 \end{proof}
 
-Table~\ref{tab:byz} lists four concrete verified $\Byz$ networks. At $N = 96, f = 6$ ($m = 32 \ge T_6 = 21$), Theorem~\ref{thm:quad-byz} directly yields a depth-$6$ network ($4.7\times$ shallower than Bitonic-$128$), independently certified over all $2^{96}$ Boolean inputs by both Lean~4 and CaDiCaL UNSAT ($2.86\,\mathrm{s}$). For smaller $m < T_f$ (such as $m = 8, f = 4$ at $N = 24$), backtracking search finds compact shift schedules verified by CaDiCaL UNSAT.
+Table~\ref{tab:byz} lists four concrete verified $\Byz$ networks. At $N = 96, f = 6$ ($m = 32 \ge T_6 = 21$), Theorem~\ref{thm:quad-byz} directly yields a depth-$6$ network ($4.7\times$ shallower than Bitonic-$128$), independently certified over all $2^{96}$ Boolean inputs by both Lean~4 and CaDiCaL UNSAT ($2.86\,\mathrm{s}$). For smaller $m < T_f$ (such as $m = 8, f = 4$ at $N = 24$), backtracking search finds compact shift schedules certified by CaDiCaL UNSAT.
 
 \begin{table}[t]
 \centering
+\caption{Verified constant-depth $\Byz$ circuits, each using $mf$ pure $\Sort_3$ gates ($0$ $\Sort_2$ gates) to purge all Top-$f$ and Bottom-$f$ outliers from $V_1$ in depth $D = f$.}
+\label{tab:byz}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}rrrrll@{}}
@@ -370,20 +393,26 @@ $N$ & $m$ & $f$ & $(D, I)$ & Shift schedule $(a_t, b_t)$ & Verification \\
 96 & 32 & 6 & $(6, 768)$ & Quadratic: $(0,0),\dots,(5,20)$ & Lean~4 + $2^{96}$ UNSAT ($2.86\,\mathrm{s}$) \\
 \bottomrule
 \end{tabular}
-\caption{Verified constant-depth $\Byz$ circuits, each using $mf$ pure $\Sort_3$ gates ($0$ $\Sort_2$ gates) to purge all Top-$f$ and Bottom-$f$ outliers from $V_1$ in depth $D = f$.}
-\label{tab:byz}
 \end{table}
 
-\section{Formal Verification and Artifacts}
+\section{Formal Verification, Trust Boundary, and Artifacts}
 \label{sec:artifacts}
 
-All Lean~4 proofs, SAT scripts, and verified circuits are available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). Table~\ref{tab:lean-map} maps every general theorem in Sections~\ref{sec:antipodal}--\ref{sec:byztrim3} to its machine-checked declaration in \path{proofs/AntipodalModK.lean} and \path{proofs/DpxOptimality.lean}, both checked by pure core Lean~4.35.0 with zero external imports, zero \texttt{sorry}, and standard axioms only.
+All Lean~4 proofs, SAT scripts, and verified circuits are available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). Verification divides cleanly into three tiers.
 
-\begin{table}[htbp]
+First, \path{proofs/AntipodalModK.lean} and \path{proofs/DpxOptimality.lean} are verified by pure core Lean~4.35.0~\cite{demoura2021} with zero external imports, zero \texttt{sorry}, and standard axioms only. Table~\ref{tab:lean-map} gives the exact declaration mapping. Specifically, \texttt{AntipodalModK.lean} proves every universal theorem in Section~\ref{sec:antipodal} (spread-$1$ collapse, row alignment, recursive correctness, exact depth $\lceil \log_k(n_1 + n_2) \rceil$, fan-in lower bound, and merge-sort recurrence). \texttt{DpxOptimality.lean} proves exact depth optimality for $N = 3, 4$ (\texttt{dpx\_sort3\_d1\_valid}, \texttt{no\_depth0\_dpx\_sort3}, \texttt{no\_depth2\_dpx\_sort4}, \texttt{dpx\_sort4\_d3\_valid}, \texttt{dpx\_depth4\_exact}), exhaustive kernel validity for $N = 6, 9$ (\texttt{dpx\_sort6\_d3\_valid}, \texttt{dpx\_sort9\_d4\_valid}), and universal soundness of hollow-triangle-free and quadratic-shift $\Byz$ across all $m$ and $f$ (Section~\ref{sec:byztrim3}).
+
+Second, the small-$N$ optimality lower bounds for $N \ge 7$ and exact minimum-instruction bounds in Table~\ref{tab:dpx-unsat} (Theorem~\ref{thm:dpx-opt}(2)--(5)), together with the periodic multi-way $\Sort_3$ barrier searches, are certified by CaDiCaL~3.1.0~\cite{biere2024} SAT UNSAT refutation via \path{scripts/gpu_pillar1_synth.cpp} (recorded in \path{records/dpx/NEXTGEN.md}). The $N = 24, f = 4$ shift search resides in \path{src/forge/dpx.rs}, and all $103$ verified circuits reside in \path{records/dpx/} (including \path{Sort_256_D26_I7224.json}, \path{Merge_9x9_D3_I66.json}, \path{Merge_32x32_D4_I316.json}, \path{Median_11_D4_I44.json}, and \path{ByzTrim3_N96_F6_D6_I768.json}), each certified over its full $2^N$ or precondition state space.
+
+Third, hardware-level floating-point and key-value lowering is validated empirically and exhaustively by standalone C++20 harnesses. On NVIDIA Hopper (SM90) and Blackwell (SM100) GPUs, each $\Sort_3$ gate compiles to two \texttt{VIMNMX3} instructions and two \texttt{LOP3.LUT 0x96} lookups. The harness \path{scripts/verify_dpx_float_kv.cpp} verifies order-preserving floating-point bijections and bitwise median equivalence with zero errors across all $65{,}536$ \texttt{fp16} and $65{,}536$ \texttt{bf16} patterns (in \texttt{u16} and \texttt{s16}), $3{,}008{,}000$ IEEE-754 \texttt{float} triples (including all $20^3$ special-value edge triples), $5{,}000{,}343$ packed dual-lane \texttt{s16x2} trials, and $500{,}000$ packed stable key-value $\Sort_9$ runs.
+
+\begin{table}[t]
 \centering
+\caption{Correspondence between results in this paper and machine-checked Lean~4.35.0 declarations in \texttt{proofs/}.}
+\label{tab:lean-map}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{9.5cm}@{}}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{8.8cm}@{}}
 \toprule
 Result in Text & Lean Module & Key Lean~4.35.0 Declarations \\
 \midrule
@@ -392,17 +421,16 @@ Lemma~\ref{lem:row-align} & \texttt{AntipodalModK.lean} & \texttt{antipodal\_row
 Theorem~\ref{thm:amk} & \texttt{AntipodalModK.lean} & \texttt{antipodal\_step\_sorts}, \texttt{antipodalMerge\_correct} \\
 Corollary~\ref{cor:amk-depth} & \texttt{AntipodalModK.lean} & \texttt{antipodalMergeDepth\_eq\_ceilLog}, \texttt{sortK\_depth\_lower\_bound}, \texttt{antipodalSortDepthPow2\_eq\_sum} \\
 Table~\ref{tab:am3-depths} & \texttt{AntipodalModK.lean} & \texttt{am3\_merge\_depths\_exact}, \texttt{am3\_sort\_pow2\_depths\_exact} \\
-Theorem~\ref{thm:dpx-opt}(1--3) & \texttt{DpxOptimality.lean} & \texttt{no\_depth2\_dpx\_sort4}, \texttt{dpx\_depth4\_exact}, \texttt{dpx\_sort6\_d3\_valid}, \texttt{dpx\_sort9\_d4\_valid} \\
+Theorem~\ref{thm:dpx-opt}(1--3) & \texttt{DpxOptimality.lean} & \texttt{dpx\_sort3\_d1\_valid}, \texttt{no\_depth0\_dpx\_sort3}, \texttt{no\_depth2\_dpx\_sort4}, \texttt{dpx\_depth4\_exact}, \texttt{dpx\_sort6\_d3\_valid}, \texttt{dpx\_sort9\_d4\_valid} \\
 Lemma~\ref{lem:byz-inv} & \texttt{DpxOptimality.lean} & \texttt{runByzPrefix\_totalWeight}, \texttt{runByzPrefix\_v2\_mono}, \texttt{runByzPrefix\_v0\_mono}, \texttt{runByzPrefix\_dual} \\
-Theorem~\ref{thm:byz-general} & \texttt{DpxOptimality.lean} & \texttt{hollowTriangleFree\_dual}, \texttt{byzTrim3\_no\_top\_f\_leak}, \texttt{byzTrim3\_correct} \\
+Theorem~\ref{thm:byz-general} & \texttt{DpxOptimality.lean} & \texttt{hollowTriangleFree\_dual}, \texttt{byzTrim3\_no\_top\_f\_leak}, \texttt{byzTrim3\_no\_bottom\_f\_leak}, \texttt{byzTrim3\_correct} \\
 Theorem~\ref{thm:quad-byz} & \texttt{DpxOptimality.lean} & \texttt{quadShifts\_hollowTriangleFree}, \texttt{quadByzTrim3\_correct}, \texttt{byzTrim3\_N96\_F6\_D6\_sound} \\
 \bottomrule
 \end{tabular}
-\caption{Correspondence between results in this paper and machine-checked Lean~4.35.0 declarations in \texttt{proofs/}.}
-\label{tab:lean-map}
 \end{table}
 
-The CaDiCaL UNSAT lower bounds in Table~\ref{tab:dpx-unsat} are produced by \path{scripts/gpu_pillar1_synth.cpp} (recorded in \path{records/dpx/NEXTGEN.md}), the $N = 24$ shift search is in \path{src/forge/dpx.rs}, and all $103$ verified circuits reside in \path{records/dpx/} (including \path{Sort_256_D26_I7224.json}, \path{Merge_9x9_D3_I66.json}, \path{Merge_32x32_D4_I316.json}, \path{Median_11_D4_I44.json}, and \path{ByzTrim3_N96_F6_D6_I768.json}). On NVIDIA Hopper (SM90) and Blackwell (SM100) GPUs, each $\Sort_3$ gate compiles to two \texttt{VIMNMX3} instructions and two \texttt{LOP3.LUT 0x96} lookups. The standalone harness \path{scripts/verify_dpx_float_kv.cpp} verifies order-preserving floating-point bijections and bitwise median equivalence with zero errors across all $65{,}536$ \texttt{fp16} and $65{,}536$ \texttt{bf16} patterns (in \texttt{u16} and \texttt{s16}), $3{,}008{,}000$ IEEE-754 \texttt{float} triples (including all $20^3$ special-value edge triples), $5{,}000{,}343$ packed dual-lane \texttt{s16x2} trials, and $500{,}000$ packed stable key-value $\Sort_9$ runs. Key reproduction commands:
+Key reproduction commands:
+\par\smallskip\noindent\begin{minipage}{\linewidth}
 {\footnotesize
 \begin{verbatim}
 lean proofs/AntipodalModK.lean && lean proofs/DpxOptimality.lean
@@ -413,12 +441,18 @@ g++ -O3 -std=c++20 scripts/verify_dpx_float_kv.cpp \
     -o /tmp/verify_dpx_float_kv && /tmp/verify_dpx_float_kv
 \end{verbatim}
 }
+\end{minipage}\par\smallskip
 
 \paragraph{Use of AI.}
-AI coding and reasoning assistants contributed to circuit synthesis, SAT formulation engineering, Lean tactic development, and manuscript drafting. No mathematical claim rests on AI output: every general theorem is verified by the pure-core Lean~4.35.0 kernel, every small-$N$ optimality bound is certified by CaDiCaL UNSAT refutation, and every circuit in \path{records/dpx/} is verified across its full $2^N$ or precondition state space by exact verifiers.
+AI coding and reasoning assistants contributed to circuit synthesis, SAT formulation engineering, Lean tactic development, and manuscript drafting. No mathematical claim rests on AI output: every universal merging and Byzantine-trimming theorem, as well as $N = 3, 4$ optimality and $N = 6, 9$ validity, is verified by the pure-core Lean~4.35.0 kernel; every small-$N$ optimality lower bound for $N \ge 7$ and minimum-instruction bound is certified by CaDiCaL UNSAT refutation; and every circuit in \path{records/dpx/} is verified across its full $2^N$ or precondition state space by exact verifiers.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Networks built from $k$-sorters, and $4$-instruction GPU $3$-sorters in particular, admit clean structural depth reductions across merging, small-$N$ sorting, and robust aggregation. Reversing the residue assignment on the second input collapses mod-$k$ merge zero-count spread from $2$ to $1$, attaining exact fan-in-optimal depth $\lceil \log_k(n_1 + n_2) \rceil$ for all $k \ge 2$ and strictly improving on Parker and Parberry's sorting depth for $2 \le k \le 15$ ($2.524\times$ at $k = 3$). Combining pure-core Lean~4.35.0 kernel proofs with CaDiCaL SAT refutation settles the exact $3$-sorter thresholds $N_{\max}(3,2) = 3$, $N_{\max}(3,3) = 6$, $N_{\max}(3,4) = 9$, and $D_3(\mathrm{Median}_{11}) = 4$ alongside five exact minimum-instruction bounds and a $103$-circuit verified catalog. Finally, forbidding hollow triangles in $3$-partite circulant $\Sort_3$ schedules purges all $f$ highest and lowest outliers from $m = N/3$ outputs in depth $D = f$, independent of $N$, realized explicitly by our quadratic shift family for all $m \ge f(f+1)/2$. Open directions include determining whether non-antipodal or higher-offset periodic $d$-way $\Sort_3$ mergers for $d \ge 9$ can beat the $2$-way constant $\frac{1}{2\log_2 3}$, sharpening the minimum block size $m$ admitting hollow-triangle-free schedules of length $f$, and lifting the SAT-certified $N \ge 7$ lower bounds into verified LRAT/Lean certificates.
 
 {\small
-\begin{thebibliography}{9}
+\begin{thebibliography}{11}
 \setlength{\itemsep}{2pt}
 
 \bibitem{aks1983}
@@ -436,15 +470,35 @@ A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks, and F.~Pollitt.
 \newblock CaDiCaL 2.0.
 \newblock In \emph{Computer Aided Verification (CAV 2024)}, LNCS 14681, pp.~133--152, Springer, 2024.
 
+\bibitem{blanchard2017}
+P.~Blanchard, E.~M. El~Mhamdi, R.~Guerraoui, and J.~Stainer.
+\newblock Machine learning with adversaries: Byzantine tolerant gradient descent.
+\newblock In \emph{Advances in Neural Information Processing Systems (NIPS 2017)}, vol.~30, 2017.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich.
+\newblock The Lean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction (CADE 28)}, LNCS 12699, pp.~625--635, Springer, 2021.
+
 \bibitem{dkp2023}
 N.~Dobrokhotova-Maikova, A.~Kozachinskiy, and V.~Podolskii.
 \newblock Constant-depth sorting networks.
 \newblock In \emph{14th Innovations in Theoretical Computer Science Conference (ITCS 2023)}, LIPIcs 251, pp.~43:1--43:20, Schloss Dagstuhl, 2023.
 
+\bibitem{dowd1989}
+M.~Dowd, Y.~Perl, L.~Rudolph, and M.~Saks.
+\newblock The periodic balanced sorting network.
+\newblock \emph{Journal of the ACM}, 36(4):738--757, 1989.
+
 \bibitem{knuth1998}
 D.~E. Knuth.
 \newblock \emph{The Art of Computer Programming, Volume 3: Sorting and Searching}, 2nd edition, Section~5.3.4.
 \newblock Addison-Wesley, 1998.
+
+\bibitem{leebatcher1995}
+D.-L. Lee and K.~E. Batcher.
+\newblock A multiway merge sorting network.
+\newblock \emph{IEEE Transactions on Parallel and Distributed Systems}, 6(2):211--215, 1995.
 
 \bibitem{parker1989}
 B.~Parker and I.~Parberry.

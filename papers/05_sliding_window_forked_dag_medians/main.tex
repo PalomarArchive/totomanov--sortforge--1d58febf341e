@@ -3,6 +3,7 @@
 \usepackage[margin=1.25in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
@@ -10,13 +11,13 @@
 \usepackage[hidelinks]{hyperref}
 
 \setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
-\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
-\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \renewcommand{\topfraction}{0.92}
 \renewcommand{\bottomfraction}{0.85}
 \renewcommand{\textfraction}{0.08}
 \renewcommand{\floatpagefraction}{0.85}
-\renewcommand{\arraystretch}{0.96}
+\renewcommand{\arraystretch}{0.97}
 \linespread{1.0}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -25,7 +26,6 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
-\newtheorem{example}[theorem]{Example}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -36,7 +36,7 @@
 \newcommand{\MergeSort}{\mathrm{MergeSort}}
 \newcommand{\Core}{\mathrm{Core}}
 
-\title{Exact Optimality and Shared-Core DAGs for\\Sliding-Window Median Filters}
+\title{\textbf{Exact Optimality and Shared-Core DAGs for\\Sliding-Window Median Filters}}
 
 \author{Anton Totomanov\\
 \small Independent Researcher\\
@@ -52,13 +52,17 @@
 Sliding-window median filters built from comparator networks usually process each window from scratch and ignore dead output wires. We prove a wire-conservation law showing that backward pruning fixes the half-comparator count at $H = \Nused - |O|$, settling column-presorted $3\times 3$ medians at $10$ comparators, depth $5$, and $12$ instructions. We next prove that value-multiplicity conservation prevents any fan-out-$1$ comparator network from outputting two overlapping window medians simultaneously. Shared-core forked DAGs overcome this obstacle through a read-once merge kernel proved optimal at $2S$ gates even over arbitrary binary Boolean DAGs. On a single AVX2 core, bit-exact filtering reaches $790.3$~Mpix/s on $5\times 5$ images, $505.3$~Mpix/s on $7\times 7$ images, and $336.7$~Mvox/s on $3\times 3\times 3$ volumes.
 \end{abstract}
 
+\medskip
+\noindent\textbf{Keywords:} Sliding-window median filters, comparator networks, dead-output pruning, forked DAGs, SIMD vectorization, AVX2, SAT synthesis, formal verification.
+
 \section{Introduction}
+\label{sec:intro}
 
-Replacing each pixel of a 2D image or each voxel of a 3D volume by the exact median of its surrounding window ($3\times 3$, $5\times 5$, $7\times 7$, $9\times 9$, or $3\times 3\times 3$) is a standard nonlinear filtering operation. Constant-time histogram filters~\cite{huang1979,perreault2007} work well for narrow 8-bit integers on large windows, but they do not extend cleanly to floating-point or high-bit-depth volumetric data and incur substantial constant overhead on small windows. Comparator networks~\cite{batcher1968,knuth1998} execute identically on integers and floats, lower directly to branchless SIMD $\min/\max$ instructions, and avoid data-dependent branches altogether.
+Replacing each pixel of a 2D image or each voxel of a 3D volume by the exact median of its surrounding window ($3\times 3$, $5\times 5$, $7\times 7$, $9\times 9$, or $3\times 3\times 3$) is a fundamental nonlinear filtering primitive. Constant-time histogram algorithms~\cite{huang1979,perreault2007} excel on 8-bit integer images with large radii, but they do not generalize directly to floating-point or high-bit-depth volumetric data and incur substantial per-pixel overhead on small windows. Comparator networks~\cite{batcher1968,knuth1998} operate uniformly over integers and floating-point values, compile directly to branchless SIMD $\min/\max$ instructions, and eliminate data-dependent control flow.
 
-Classical median-network designs, however, leave three structural economies on the table. First, standard bounds count comparators $L$ and parallel depth $D$, whereas a comparator whose second output is never read executes as a single $\min$ or $\max$ instruction rather than two. Second, as a $k\times k$ window slides horizontally across an image strip, every sorted column of height $k$ is reused $k$ times; assuming presorted columns reduces the binary verification space from $2^{k^2}$ to $(k+1)^k$ and cuts both comparators and instructions by more than $40\%$. Third, adjacent windows share nearly all of their interior columns (for instance, two adjacent $5\times 5$ windows share $20$ of their $25$ pixels). One might naturally try to synthesize a single comparator network on the union of the columns that emits both medians simultaneously.
+Conventional median-network realizations leave three structural economies unexploited. First, classical bounds count comparators $L$ and parallel depth $D$, whereas a comparator whose second output wire is never read lowers to a single $\min$ or $\max$ instruction rather than two. Second, as a $k\times k$ window slides horizontally across an image strip, every sorted column of height $k$ is reused $k$ times; exploiting presorted columns shrinks the binary verification space from $2^{k^2}$ to $(k+1)^k$ and cuts both comparators and instructions by more than $40\%$. Third, adjacent windows share nearly all of their interior columns (two horizontally adjacent $5\times 5$ windows share $20$ of their $25$ pixels), suggesting a single comparator network on the union of columns that emits both medians jointly.
 
-Surprisingly, that third idea is mathematically impossible for any wire-preserving comparator network, regardless of size or depth. Figure~\ref{fig:overview} illustrates both the obstruction and its resolution on two adjacent $3\times 3$ windows. In the four-column input on the left, the value $6$ appears once, yet it is the unique median of both $W_0$ and $W_1$. Because every comparator network merely permutes its input multiset, no comparator network can place $6$ onto two distinct output wires. On real processors, however, reading an SSA register twice costs zero instructions. Computing a shared core on the overlapping columns and forking its surviving wires into per-pixel read-once branches bypasses the fan-out-$1$ barrier while matching exact information-theoretic lower bounds.
+That third approach is impossible for any wire-preserving comparator network, regardless of size or depth. Figure~\ref{fig:overview} depicts both the obstruction and its resolution on two adjacent $3\times 3$ windows. In the four-column input on the left, the value $6$ occurs with multiplicity $1$, yet it is the unique median of both $W_0$ and $W_1$. Because every comparator network permutes its input multiset, no fan-out-$1$ network can place $6$ on two distinct output wires simultaneously. In SSA register files and combinational hardware, however, reading a live wire twice incurs zero instruction cost. Extracting a shared core on the overlapping columns and forking its surviving wires into per-pixel read-once branches bypasses the fan-out-$1$ barrier while matching exact Boolean DAG lower bounds.
 
 \begin{figure}[t]
 \centering
@@ -122,7 +126,17 @@ Surprisingly, that third idea is mathematically impossible for any wire-preservi
 \label{fig:overview}
 \end{figure}
 
-The paper proceeds as follows. Section~\ref{sec:prelims} fixes the formal model of sorted-run preconditions and backward dead-output pruning. Sections~\ref{sec:wire-conservation}--\ref{sec:forked-dag} prove the Wire-Conservation Law (and exact optimality of column-presorted $3\times 3$), the general fan-out-$1$ joint impossibility theorem, and exact $2S$-gate optimality of the read-once $\MergeMed(S+1, S)$ branch kernel over arbitrary binary Boolean DAGs. Sections~\ref{sec:catalog}--\ref{sec:benchmarks} present our $45$ verified networks (including an exact $10^9$-state $S_9$-quotient proof for $9\times 9$) and live AVX2 benchmarks, and Section~\ref{sec:repro} documents the Lean~4 formalization and artifacts.
+\paragraph{Contributions and Organization.}
+Section~\ref{sec:prelims} fixes the formal model of sorted-run preconditions and backward dead-output pruning. Section~\ref{sec:wire-conservation} proves the Wire-Conservation Law ($H = \Nused - |O|$, $\ops = 2L - (\Nused - |O|)$) and pruning soundness, combining the Lean~4.35.0 bound with CaDiCaL SAT unsatisfiability proofs to settle column-presorted $3\times 3$ medians at $L^* = 10$, $D^* = 5$, and $\ops^* = 12$. Section~\ref{sec:joint-impossibility} establishes value-multiplicity conservation and the general fan-out-$1$ joint overlapping median impossibility theorem. Section~\ref{sec:forked-dag} introduces Shared-Core Forked DAGs, constructs the read-once $\MergeMed(S+1, S)$ kernel at $F = 0$, $H = 2S$, $\ops = 2S$, proves a matching $2S$-gate lower bound over arbitrary-fanout binary Boolean DAGs, and composes two-stage and three-stage hierarchical filters. Section~\ref{sec:catalog} documents our $45$-network verified catalog, stage-level CaDiCaL lower bounds, and an exact $S_9$-quotient verification of $9\times 9$ over all $10^9$ states. Section~\ref{sec:benchmarks} reports live single-core AVX2 transposed-lane benchmarks for 2D and 3D filtering, Section~\ref{sec:repro} details the Lean~4 formalization and verification boundaries, and Section~\ref{sec:conclusion} concludes.
+
+\subsection{Related Work}
+\label{sec:related}
+
+Classical 2D median filtering algorithms reduce asymptotic work per pixel through incremental histograms: Huang, Yang, and Tang~\cite{huang1979} achieved $O(k)$ updates per pixel on $k\times k$ windows, and Perreault and H\'ebert~\cite{perreault2007} achieved $O(1)$ complexity via column-wise histograms. Both approaches are designed for 8-bit integer histograms at moderate-to-large window radii and do not apply cleanly to floating-point or wide integer data without quantization or radix passes.
+
+Branchless comparator networks~\cite{batcher1968,knuth1998} execute identically across integer and floating-point types. Paeth~\cite{paeth1990} and Smith~\cite{smith1996} introduced compact 19-comparator $3\times 3$ median networks for software and FPGA pipelines, while Kolte, Smith, and Wen~\cite{kolte1999} vectorized sliding-window median filters on AltiVec SIMD by reusing sorted columns across adjacent pixels. Perrot, Domas, and Couturier~\cite{perrot2014} exploited register-resident multi-pixel forgetting networks on GPUs, and Adams~\cite{adams2021} introduced separable sorting networks that share sorted column work across tiles for exact 2D medians of arbitrary window size. Our work complements these empirical constructions with exact optimality laws: we prove that backward dead-output pruning fixes $H$ topologically, prove that fan-out-$1$ comparator networks cannot jointly emit overlapping medians, and prove exact $2S$-gate optimality of the read-once $\MergeMed(S+1, S)$ merge kernel over arbitrary binary Boolean DAGs.
+
+In automated synthesis, SAT encodings~\cite{bundala2014,codish2016} backed by modern CDCL solvers such as CaDiCaL~\cite{biere2024} have settled exact size and depth bounds for small unconstrained sorting and selection networks. We extend SAT synthesis and UNSAT lower-bound proofs to sorted-column preconditions and shared-core stages, separating the universal algebraic theorems machine-checked in Lean~4~\cite{demoura2021} from solver-certified finite lower bounds and live AVX2 silicon measurements.
 
 \section{Preliminaries and Backward Pruning}
 \label{sec:prelims}
@@ -134,7 +148,7 @@ Fix $n \in \mathbb{N}$ wires indexed by $[n] = \{0, 1, \dots, n-1\}$. A \emph{co
 A sliding-window precondition partitions the $n$ input wires into disjoint sorted runs, such as $k$ sorted columns of height $k$ or $9$ vertical pillars of height $3$. Because every threshold map $x \mapsto \mathbf{1}[x \ge \tau]$ is monotone and commutes with $\min$ and $\max$, it preserves any sorted-run precondition. Hence a comparator network or monotone $\min/\max$ DAG computes the exact median on all real inputs satisfying the precondition if and only if it is correct on all Boolean inputs satisfying the same precondition~\cite{knuth1998}. Since a sorted binary run of length $k$ has only $k+1$ states $0^z 1^{k-z}$, the verification space drops from $2^{k^2}$ to $(k+1)^k$: $64$ states for $3\times 3$, $7{,}776$ for $5\times 5$, $2{,}097{,}152$ for $7\times 7$, $10^9$ for $9\times 9$, and $4^9 = 262{,}144$ for 3D $3\times 3\times 3$.
 \end{remark}
 
-In a selection network, only a designated subset of output wires $O \subseteq [n]$ is observed at termination. Walking backward from $O$ to the inputs, we maintain a liveness indicator $\lambda : [n] \to \{0,1\}$ telling which wires are still needed downstream. Processing a comparator $c = (\mathrm{lo}, \mathrm{hi})$ transforms $\lambda$ into a preceding liveness mask $\lambda'$ and assigns $c$ an operation kind:
+In a selection network, only a designated subset of output wires $O \subseteq [n]$ is observed at termination. Walking backward from $O$ to the inputs, we maintain a liveness indicator $\lambda : [n] \to \{0,1\}$ recording which wires remain needed downstream. Processing a comparator $c = (\mathrm{lo}, \mathrm{hi})$ maps $\lambda$ to a preceding liveness mask $\lambda'$ and assigns $c$ an operation kind:
 \begin{equation}
 \label{eq:backward-step}
 \mathrm{tag}(c, \lambda) =
@@ -145,12 +159,12 @@ In a selection network, only a designated subset of output wires $O \subseteq [n
     (\mathrm{full},\; \lambda) & \text{if } \lambda(\mathrm{lo}) = 1,\; \lambda(\mathrm{hi}) = 1.
 \end{cases}
 \end{equation}
-Iterating~\eqref{eq:backward-step} backward across $\mathcal{N}$ starting from $\lambda_{\mathrm{out}} = \mathbf{1}_O$ yields a tagged network $\mathcal{N}'$ and an input liveness mask $\lambda_{\mathrm{in}}$. Let $\Nused = \sum_{w} \lambda_{\mathrm{in}}(w)$ denote the number of active input wires, $|O| = \sum_{w} \lambda_{\mathrm{out}}(w)$ the number of live output wires, $F$ the count of $\mathrm{full}$ comparators ($2$ instructions each), $H$ the count of half-comparators ($\min$-only or $\max$-only, $1$ instruction each), $L = F + H$ the number of live comparators, and $\ops = 2F + H$ the exact count of scalar or vector $\min/\max$ instructions.
+Iterating~\eqref{eq:backward-step} backward across $\mathcal{N}$ from $\lambda_{\mathrm{out}} = \mathbf{1}_O$ yields a tagged network $\mathcal{N}'$ and an input liveness mask $\lambda_{\mathrm{in}}$. Let $\Nused = \sum_{w} \lambda_{\mathrm{in}}(w)$ denote the number of active input wires, $|O| = \sum_{w} \lambda_{\mathrm{out}}(w)$ the number of live output wires, $F$ the count of $\mathrm{full}$ comparators ($2$ instructions each), $H$ the count of half-comparators ($\min$-only or $\max$-only, $1$ instruction each), $L = F + H$ the number of live comparators, and $\ops = 2F + H$ the exact count of scalar or vector $\min/\max$ instructions.
 
 \section{The Wire-Conservation Law of Half-Comparators}
 \label{sec:wire-conservation}
 
-One might hope to lower the hardware instruction count $\ops = 2F + H$ by trading full comparators for half-comparators without reducing the comparator count $L$. The next theorem proves that this trade is impossible: once $\Nused$ and $|O|$ are fixed, $H$ is a topological invariant of the network.
+Trading full comparators for half-comparators without reducing the live comparator count $L$ is impossible: once $\Nused$ and $|O|$ are fixed, $H$ is a topological invariant of the network.
 
 \begin{theorem}[Wire-Conservation Law]
 \label{thm:wire-conservation}
@@ -164,7 +178,7 @@ Let $\mathcal{N}$ be any comparator network on $n$ wires with $\mathrm{lo} \neq 
 Induct on the length of $\mathcal{N}$. For the empty network, $\lambda_{\mathrm{in}} = \lambda_{\mathrm{out}}$, so $\Nused = |O|$ and $F = H = L = \ops = 0$. For $\mathcal{N} = c :: \mathcal{N}_1$, let $(\mathcal{N}_1', \lambda_a)$ be the backward analysis of $\mathcal{N}_1$ from $O$, let $(k, \lambda_b) = \mathrm{tag}(c, \lambda_a)$, and write $u_a = \sum_w \lambda_a(w)$, $u_b = \sum_w \lambda_b(w)$, and $F_1, H_1, L_1, \ops_1$ for the counts on $\mathcal{N}_1'$. By the induction hypothesis, $|O| \le u_a$, $H_1 = u_a - |O|$, $L_1 = F_1 + H_1$, and $\ops_1 = 2F_1 + H_1 = 2L_1 - (u_a - |O|)$. Inspecting $(\lambda_a(\mathrm{lo}), \lambda_a(\mathrm{hi}))$ in~\eqref{eq:backward-step}: on $(0,0)$, $k = \mathrm{dead}$ and $\lambda_b = \lambda_a$, leaving $u_b = u_a$ and all counts unchanged; on $(1,0)$ or $(0,1)$, $k$ is a half-comparator and one previously dead wire becomes live, so $u_b = u_a + 1$, $F = F_1$, $H = H_1 + 1 = u_b - |O|$, $L = L_1 + 1$, and $\ops = \ops_1 + 1 = 2L - (u_b - |O|)$; on $(1,1)$, $k = \mathrm{full}$ and $\lambda_b = \lambda_a$, so $u_b = u_a$, $F = F_1 + 1$, $H = H_1 = u_b - |O|$, $L = L_1 + 1$, and $\ops = \ops_1 + 2 = 2L - (u_b - |O|)$. Every case preserves all four relations.
 \end{proof}
 
-Executing a pruned network $\mathcal{N}'$ skips $\mathrm{dead}$ gates and updates only the single live wire on $\min$-only and $\max$-only gates. This never alters any live output.
+Executing a pruned network $\mathcal{N}'$ omits $\mathrm{dead}$ gates and updates only the live wire on $\min$-only and $\max$-only gates without changing any live output.
 
 \begin{theorem}[Soundness of Dead-Output Pruning]
 \label{thm:pruned-soundness}
@@ -172,20 +186,20 @@ Under the hypotheses of Theorem~\ref{thm:wire-conservation}, for every Boolean i
 \end{theorem}
 
 \begin{proof}
-Strengthen the claim to: if two states $u_1, u_2$ agree on all wires with $\lambda_{\mathrm{in}}(w) = 1$, then $\mathcal{N}'(u_1)$ and $\mathcal{N}(u_2)$ agree on all wires in $O$. Inducting on $\mathcal{N} = c :: \mathcal{N}_1$ and using $\mathrm{lo} \neq \mathrm{hi}$, each of the four cases in~\eqref{eq:backward-step} preserves agreement from $\lambda_b$ to $\lambda_a$.
+Strengthen the induction invariant to: if two states $u_1, u_2$ agree on all wires with $\lambda_{\mathrm{in}}(w) = 1$, then $\mathcal{N}'(u_1)$ and $\mathcal{N}(u_2)$ agree on all wires in $O$. Inducting on $\mathcal{N} = c :: \mathcal{N}_1$ and using $\mathrm{lo} \neq \mathrm{hi}$, each of the four cases in~\eqref{eq:backward-step} preserves agreement from $\lambda_b$ to $\lambda_a$.
 \end{proof}
 
-For any single-output median network in which all $N$ inputs are essential ($\Nused = N$, $|O| = 1$), Theorem~\ref{thm:wire-conservation} fixes $H = N - 1$ and $\ops = 2L - (N - 1)$. Minimizing hardware $\min/\max$ instructions is therefore equivalent to minimizing $L$, with slope $2$: every comparator saved removes two instructions.
+For any single-output median network in which all $N$ inputs are essential ($\Nused = N$, $|O| = 1$), Theorem~\ref{thm:wire-conservation} fixes $H = N - 1$ and $\ops = 2L - (N - 1)$. Minimizing hardware $\min/\max$ instructions is therefore strictly equivalent to minimizing $L$, with slope $2$: every comparator saved removes two instructions.
 
 \begin{corollary}[Exact Global Optimum of Column-Presorted $3\times 3$ Median]
 \label{cor:2d3x3}
-Any comparator network computing the median of three sorted columns of height $3$ ($\Nused = 9, |O| = 1$) with $L \ge 10$ live comparators requires at least $\ops \ge 12$ instructions. Combined with CaDiCaL SAT unsatisfiability proofs~\cite{biere2024} showing that no valid network exists with $L \le 9$ (at any depth) or $D \le 4$ (at any size), the five-layer network in Table~\ref{tab:3x3-opt} achieves the unconditional global optimum
+Any comparator network computing the median of three sorted columns of height $3$ ($\Nused = 9, |O| = 1$) with $L \ge 10$ live comparators requires at least $\ops \ge 12$ instructions (proved directly in Lean~4.35.0 as \texttt{ops\_2D\_3x3\_of\_L\_ge\_10} with $L \ge 10$ as a hypothesis). Discharging that hypothesis via CaDiCaL~3.1.0 SAT unsatisfiability proofs~\cite{biere2024} showing that no valid network exists with $L \le 9$ (at any depth), $D \le 4$ (at any size), or $\ops \le 11$, the five-layer network in Table~\ref{tab:3x3-opt} achieves the unconditional global optimum
 \[
     L^* = 10, \qquad D^* = 5, \qquad F^* = 2, \qquad H^* = 8, \qquad \ops^* = 12.
 \]
 \end{corollary}
 
-Classical hardware $3\times 3$ median designs such as Smith's 19-CE network~\cite{smith1996} (with its three column sorts removed) take $10$ comparators in depth $6$: they sort the top, middle, and bottom rows separately and then take the median of the three survivors. The SAT-synthesized network in Table~\ref{tab:3x3-opt} interleaves across rows to compress depth from $6$ to the exact minimum $D^* = 5$ while keeping $L^* = 10$ and $\ops^* = 12$. Here the three sorted columns occupy wires $[0,1,2]$, $[3,4,5]$, and $[6,7,8]$, with the median emitted on wire $4$. Reading down the rightmost column directly illustrates Theorem~\ref{thm:wire-conservation}: the live wire count drops $9 \to 7 \to 4 \to 3 \to 2 \to 1$, emitting $2 + 3 + 1 + 1 + 1 = 8$ half-comparators and $2$ full comparators ($12$ instructions in total).
+Removing the three initial column sorts from Smith's 19-CE design~\cite{smith1996} yields a $10$-comparator network of depth $6$ that sorts rows independently before taking the median of three survivors. The SAT-synthesized network in Table~\ref{tab:3x3-opt} (sorted columns on wires $[0,1,2]$, $[3,4,5]$, $[6,7,8]$; median on wire $4$) interleaves across rows to achieve the minimum depth $D^* = 5$ at $L^* = 10$, $F^* = 2$, $H^* = 8$, and $\ops^* = 12$.
 
 \begin{table}[t]
 \centering
@@ -208,7 +222,7 @@ Layer & Comparators $(\mathrm{lo}, \mathrm{hi})$ & Gate Counts & Live Wires Ente
 \section{Value-Multiplicity Conservation and Joint Impossibility}
 \label{sec:joint-impossibility}
 
-Consider two horizontally adjacent $3\times 3$ windows $W_0 = \{0,\dots,8\}$ and $W_1 = \{3,\dots,11\}$ over four sorted columns of height $3$ on $n = 12$ wires. Because the middle two columns belong to both windows, it is tempting to seek a single comparator network on $12$ wires that outputs $\med(W_0)$ on wire $o_0$ and $\med(W_1)$ on a distinct wire $o_1 \neq o_0$. No such network exists at any depth or size.
+Consider two horizontally adjacent $3\times 3$ windows $W_0 = \{0,\dots,8\}$ and $W_1 = \{3,\dots,11\}$ over four sorted columns of height $3$ on $n = 12$ wires. Although the middle two columns belong to both windows, no comparator network on $12$ wires can output $\med(W_0)$ and $\med(W_1)$ on distinct wires $o_0 \neq o_1$ at any depth or size.
 
 For a vector $v : [n] \to \mathbb{N}$ and value $x \in \mathbb{N}$, define the multiplicity $\mu(v, x) = |\{w \in [n] : v(w) = x\}|$. For an odd-length list of wires $W$ with $|W| = 2k + 1$, call $x$ a \emph{window median} of $W$ on $v$ if $v(w) = x$ for some $w \in W$, $|\{w \in W : v(w) < x\}| \le k$, and $|\{w \in W : x < v(w)\}| \le k$.
 
@@ -222,7 +236,7 @@ For a vector $v : [n] \to \mathbb{N}$ and value $x \in \mathbb{N}$, define the m
 \end{lemma}
 
 \begin{proof}
-For (a), each CE replaces the pair $(a, b) = (v(\mathrm{lo}), v(\mathrm{hi}))$ by $(\min(a, b), \max(a, b))$, preserving the multiset of values on those two wires and hence preserving $\mu(\cdot, x)$ across $\mathcal{N}$.
+For (a), each CE replaces $(a, b) = (v(\mathrm{lo}), v(\mathrm{hi}))$ by $(\min(a, b), \max(a, b))$, preserving the multiset of values on those two wires and therefore preserving $\mu(\cdot, x)$ across $\mathcal{N}$.
 
 For (b), suppose $x < y$ are both window medians of $W$. Then every $w \in W$ satisfies $v(w) < y$ or $x < v(w)$, giving $2k + 1 = |W| \le |\{w \in W : v(w) < y\}| + |\{w \in W : x < v(w)\}| \le k + k = 2k$, a contradiction. By antisymmetry, $x = y$.
 \end{proof}
@@ -251,12 +265,12 @@ No comparator network on $12$ wires can simultaneously output the medians of two
 Apply Theorem~\ref{thm:joint-impossibility} with $k_0 = k_1 = 4$, $x^* = 6$, and the four sorted columns $[0, 1, 10]$, $[2, 6, 11]$, $[3, 12, 13]$, $[4, 5, 14]$ shown in Figure~\ref{fig:overview}(a). Each column is strictly increasing, $6$ appears uniquely at wire $4$, and both $W_0$ and $W_1$ contain exactly four elements smaller than $6$ and four larger than $6$.
 \end{proof}
 
-The exact same witness construction rules out fan-out-$1$ joint comparator networks for every overlapping multi-pixel geometry we consider: 1D joint windows for all odd $W \ge 3$, four-pixel $3\times 3$ and $5\times 5$, two-pixel $5\times 5$ and $7\times 7$, and 3D two-voxel $3\times 3\times 3$.
+The same witness schema rules out fan-out-$1$ joint comparator networks for every overlapping multi-pixel geometry we consider: 1D joint windows for all odd $W \ge 3$, four-pixel $3\times 3$ and $5\times 5$, two-pixel $5\times 5$ and $7\times 7$, and 3D two-voxel $3\times 3\times 3$.
 
 \section{Shared-Core Forked DAGs and \texorpdfstring{$\MergeMed(S+1, S)$}{MergeMed(S+1, S)} Optimality}
 \label{sec:forked-dag}
 
-In software and hardware alike, reading a live SSA register twice incurs zero instruction cost. This turns the obstruction of Theorem~\ref{thm:joint-impossibility} into a clean architectural template called a \emph{Shared-Core Forked DAG}. Given two adjacent windows that share a set of interior columns and differ only by one private boundary column of height $S$, we first apply a \emph{shared core} network to the interior columns to extract only the sorted central slice of $S + 1$ elements that can possibly become the median once $S$ additional elements arrive. For two adjacent $5\times 5$ windows ($S = 5$), the $4$ shared interior columns hold $20$ pixels, of which only ranks $7, 8, 9, 10, 11, 12$ ($6$ sorted wires) can ever be the median of $25$ elements. We then fork those $S + 1$ wires at zero cost into two per-pixel branches, each merging the $S + 1$ core wires with its private sorted column of length $S$.
+Because reading a live SSA register or combinational wire twice incurs zero instruction cost, the fan-out-$1$ obstruction of Theorem~\ref{thm:joint-impossibility} motivates a \emph{Shared-Core Forked DAG} decomposition. Given two adjacent windows sharing an interior block of columns and differing only by one private boundary column of height $S$, a \emph{shared core} network first extracts from the interior columns the sorted central slice of $S + 1$ elements that can possibly become the median once $S$ additional elements arrive. For two adjacent $5\times 5$ windows ($S = 5$), only ranks $7, 8, 9, 10, 11, 12$ ($6$ sorted wires) of the $20$ shared interior pixels can ever be the median of $25$ elements. Those $S + 1$ wires then fork at zero cost into two per-pixel branches, each merging the $S + 1$ core wires with its private sorted boundary column of length $S$.
 
 \subsection{Closed-Form Read-Once Branch Kernel}
 
@@ -290,7 +304,7 @@ For (c), backward liveness from $\{S\}$ marks all $2S+1$ input wires active ($\N
 
 \subsection{Exact \texorpdfstring{$2S$}{2S} Lower Bound Over Arbitrary-Fanout Binary DAGs}
 
-Theorem~\ref{thm:wire-conservation} implies that no comparator network can compute $\MergeMed(S+1, S)$ in fewer than $2S$ instructions. We now prove the stronger lower bound that no arbitrary-fanout binary Boolean DAG, permitting arbitrary wire copying and arbitrary two-input Boolean gates, can use fewer than $2S$ gates. Formally, a \emph{binary DAG} $G$ on $N$ inputs is a list of gates $g_0, \dots, g_{m-1}$ where gate $t$ (at node index $N + t$) applies an arbitrary binary function $f_t : \{0,1\}^2 \to \{0,1\}$ to two earlier nodes $a_t, b_t < N + t$.
+Theorem~\ref{thm:wire-conservation} implies that no comparator network can compute $\MergeMed(S+1, S)$ in fewer than $2S$ instructions. We strengthen this bound to arbitrary-fanout binary Boolean DAGs permitting arbitrary wire copying and arbitrary two-input Boolean gates. Formally, a \emph{binary DAG} $G$ on $N$ inputs is a list of gates $g_0, \dots, g_{m-1}$ where gate $t$ (at node index $N + t$) applies an arbitrary binary function $f_t : \{0,1\}^2 \to \{0,1\}$ to two earlier nodes $a_t, b_t < N + t$.
 
 \begin{theorem}[Binary DAG Essential-Input Lower Bound]
 \label{thm:dag-lower-bound}
@@ -312,14 +326,14 @@ Let $\mathrm{vec}(z_c, z_a)$ denote the concatenated sorted-run input with $z_c$
 
 \subsection{Two-Stage and Hierarchical Three-Stage Constructions}
 
-For two adjacent $3\times 3$ windows ($12$ wires), the middle two columns $[3,4,5]$ and $[6,7,8]$ undergo a depth-$1$ shared core consisting of three parallel gates $(0,3)_{\max}$, $(1,4)_F$, $(2,5)_{\min}$ ($L = 3$, $\ops = 4$), discarding the core's global minimum and maximum and emitting $4$ live wires. Forking those $4$ wires into two $7$-wire branch networks ($D = 4$, $L = 7$, $F = 1$, $H = 6$, $\ops = 8$ each) yields two simultaneous $3\times 3$ medians in $L = 17$ ($8.50$/px), exact minimum depth $D = 5$, and $\ops = 20$ ($10.00$/px), cutting $16.7\%$ ops from optimal single-pixel $3\times 3$ and $3.00\times$ from 19-CE from-scratch $\mathrm{Median}_9$ ($30$ ops/px).
+For two adjacent $3\times 3$ windows ($12$ wires), the middle two columns $[3,4,5]$ and $[6,7,8]$ pass through a depth-$1$ shared core of three parallel gates $(0,3)_{\max}$, $(1,4)_F$, $(2,5)_{\min}$ ($L = 3$, $\ops = 4$), discarding the core's global minimum and maximum and emitting $4$ live wires. Forking those $4$ wires into two $7$-wire branch networks ($D = 4$, $L = 7$, $F = 1$, $H = 6$, $\ops = 8$ each) yields two simultaneous $3\times 3$ medians in $L = 17$ ($8.50$/px), exact minimum depth $D = 5$, and $\ops = 20$ ($10.00$/px), cutting $16.7\%$ ops from optimal single-pixel $3\times 3$ and $3.00\times$ from 19-CE from-scratch $\mathrm{Median}_9$ ($30$ ops/px).
 
-For four adjacent $5\times 5$ windows spanning $8$ sorted columns ($40$ wires), we apply the same idea hierarchically across three stages. Stage~1 runs three $\MergeSort_{5,5}$ networks on column pairs $(1,2)$, $(3,4)$, and $(5,6)$ ($L = 13$, $D = 4$, $\ops = 26$ each); notice that the center pair $(3,4)$ belongs to all four pixels. Stage~2 forks the sorted output of $(3,4)$ into two $20$-wire cores $\Core_{2\times 10 \to 6}$ combining $(1,2)+(3,4)$ and $(3,4)+(5,6)$, each emitting its $6$ middle sorted wires ($L = 25$, $D = 5$, $\ops = 36$ each). Stage~3 forks each $6$-wire core twice into four optimal $\MergeMed(6, 5)$ branches paired with boundary columns $0, 5, 2, 7$ ($L = 10$, $D = 4$, $F = 0$, $H = 10$, $\ops = 10$ each). Total cost is $L = 129$ ($32.25$/px), $\ops = 190$ ($47.50$/px), and $D = 4 + 5 + 4 = 13$, where every single stage hits its SAT-proven minimum depth. Relaxing Stage~2 from depth $5$ to depth $6$ lowers each core to $L = 23$ ($32$ ops), giving $L = 125$ ($31.25$/px), $D = 14$, and $\ops = 182$ ($45.50$/px): a $41.7\%$ reduction over single-pixel column-sorted $5\times 5$ ($78$ ops/px) and $3.69\times$ fewer ops than from-scratch $\mathrm{Median}_{25}$ ($168$ ops/px).
+For four adjacent $5\times 5$ windows spanning $8$ sorted columns ($40$ wires), the same principle composes hierarchically across three stages. Stage~1 runs three $\MergeSort_{5,5}$ networks on column pairs $(1,2)$, $(3,4)$, and $(5,6)$ ($L = 13$, $D = 4$, $\ops = 26$ each), so the center pair $(3,4)$ is shared across all four pixels. Stage~2 forks the sorted output of $(3,4)$ into two $20$-wire cores $\Core_{2\times 10 \to 6}$ combining $(1,2)+(3,4)$ and $(3,4)+(5,6)$, each emitting its $6$ middle sorted wires ($L = 25$, $D = 5$, $\ops = 36$ each). Stage~3 forks each $6$-wire core twice into four optimal $\MergeMed(6, 5)$ branches paired with boundary columns $0, 5, 2, 7$ ($L = 10$, $D = 4$, $F = 0$, $H = 10$, $\ops = 10$ each). Total cost is $L = 129$ ($32.25$/px), $\ops = 190$ ($47.50$/px), and $D = 4 + 5 + 4 = 13$, with every stage meeting its SAT-proven minimum depth. Relaxing Stage~2 from depth $5$ to depth $6$ lowers each core to $L = 23$ ($32$ ops), giving $L = 125$ ($31.25$/px), $D = 14$, and $\ops = 182$ ($45.50$/px): a $41.7\%$ reduction over single-pixel column-sorted $5\times 5$ ($78$ ops/px) and $3.69\times$ fewer ops than from-scratch $\mathrm{Median}_{25}$ ($168$ ops/px).
 
 \section{Verified Catalog, Lower Bounds, and \texorpdfstring{$10^9$}{10 to the 9}-State Symmetry Proof}
 \label{sec:catalog}
 
-Synthesizing and verifying across 1D, 2D, 3D, and joint windows produces $45$ Pareto-nondominated networks. Every record is certified by two independent engines: bit-parallel SWAR exhaustive evaluation (checking both full-CE and Half-CE pruned execution) and CaDiCaL~3.1.0 Tseitin UNSAT proofs with column-unary cardinality encoding.
+Synthesizing and verifying across 1D, 2D, 3D, and joint windows produces $45$ Pareto-nondominated networks. Every record is certified independently by two engines: bit-parallel SWAR exhaustive evaluation (checking both full-CE and Half-CE pruned execution) and CaDiCaL~3.1.0 Tseitin UNSAT proofs with column-unary cardinality encoding.
 
 Alongside the Lean theorems, CaDiCaL proves sharp stage-level lower bounds. For column-presorted $3\times 3$, $D \le 4$, $L \le 9$, and $\ops \le 11$ are all unsatisfiable. For $\MergeMed(S+1, S)$ at $S \in \{1, 3, 5, 7, 9\}$, CaDiCaL confirms both $L^* = 2S$ and $D^* = \lceil \log_2(2S+1) \rceil$ ($L = 5, D = 2$ UNSAT for $S=3$; $L = 9, D = 3$ for $S=5$; $L = 13, D = 3$ for $S=7$; $D = 4$ for $S=9$). For hierarchical building blocks, $\MergeSort_{5,5}$ satisfies $D^* = 4$ ($D = 3$ UNSAT in $0.01\,$s), $L^*(D=4) = 13$ ($(4,12)$ UNSAT in $0.32\,$s), and $(D=5, L=11)$ UNSAT ($9.94\,$s); $\Core_{2\times 10 \to 6}$ satisfies $D^* = 5$ ($D = 4$ UNSAT in $1.74\,$s); $\MergeSort_{7,7}$ satisfies $L^*(D=4) = 21$ ($(4,20)$ UNSAT in $1.60\,$s); and $\MergeSort_{3,3,3}$ satisfies $D^* \ge 5$ ($D = 4$ UNSAT in $0.13\,$s) with $L(D=5) \ge 16$ ($(5,13)$--$(5,15)$ UNSAT). Essential-wire fan-in immediately gives $D^* \ge 5$ for $5\times 5$ ($25$ wires) and $3\times 3\times 3$ ($27$ wires), and $D^* \ge 6$ for $7\times 7$ ($49$ wires).
 
@@ -327,7 +341,7 @@ Prepending column or pillar sorts to any single-pixel network yields a valid fro
 
 \subsection{Exact \texorpdfstring{$10^9$}{10 to the 9}-State Verification of \texorpdfstring{$9\times 9$}{9x9} via \texorpdfstring{$S_9$}{S9}-Quotient Symmetry}
 
-Column-presorted $9\times 9$ medians have $(9+1)^9 = 10^9$ binary states, which makes naive state enumeration impractical inside synthesis loops. We factor the $9\times 9$ network into two stages to obtain an exact proof over all $10^9$ states. Stage~1 applies $9$ independent row-wise rank-selection networks across the $9$ columns, one per row. Exhaustively checking each row network on all $2^9 = 512$ binary inputs ($9 \times 512$ checks) proves that Stage~1 is strictly invariant under any permutation $\pi \in S_9$ of the $9$ columns. Consequently, the inputs to Stage~2 depend only on the multiset of column Hamming weights $\{c_0, \dots, c_8\}$, so it suffices to verify the $47$-wire Stage~2 survivor network on canonical nondecreasing weight tuples $0 \le c_0 \le \dots \le c_8 \le 9$. There are only $\binom{9+9}{9} = 48{,}620$ such canonical states. Checking Stage~2 across all $48{,}620$ canonical states by bit-parallel SWAR evaluation and independently certifying the composed $81$-wire network by CaDiCaL Tseitin UNSAT over canonical column-ordered inputs proves both Pareto points exact over all $10^9$ states: $(L = 286, D = 26, \ops = 492)$ and $(L = 292, D = 25, \ops = 504)$.
+Column-presorted $9\times 9$ medians have $(9+1)^9 = 10^9$ binary states, precluding naive state enumeration inside synthesis loops. Factoring the $9\times 9$ network into two stages yields an exact proof over all $10^9$ states. Stage~1 applies $9$ independent row-wise rank-selection networks across the $9$ columns, one per row. Exhaustively checking each row network on all $2^9 = 512$ binary inputs ($9 \times 512$ checks) proves that Stage~1 is strictly invariant under any permutation $\pi \in S_9$ of the $9$ columns. Consequently, the inputs to Stage~2 depend only on the multiset of column Hamming weights $\{c_0, \dots, c_8\}$, so it suffices to verify the $47$-wire Stage~2 survivor network on canonical nondecreasing weight tuples $0 \le c_0 \le \dots \le c_8 \le 9$. There are only $\binom{9+9}{9} = 48{,}620$ such canonical states. Checking Stage~2 across all $48{,}620$ canonical states by bit-parallel SWAR evaluation and independently certifying the composed $81$-wire network by CaDiCaL Tseitin UNSAT over canonical column-ordered inputs proves both Pareto points exact over all $10^9$ states: $(L = 286, D = 26, \ops = 492)$ and $(L = 292, D = 25, \ops = 504)$.
 
 \subsection{Key Verified Networks}
 
@@ -364,9 +378,9 @@ Joint-2 $3\times 3\times 3$ & 36 & 2 & \textbf{112} (56.0) & 20 & \textbf{180} (
 \section{Live AVX2 Transposed-Lane Benchmarks}
 \label{sec:benchmarks}
 
-To measure whether these instruction reductions translate into wall-clock speed, we implemented end-to-end AVX2 filters compiled with \texttt{g++ -O3 -march=native -std=c++20} on a single core of an Intel Core i3-12100. In transposed-lane execution, $V$ consecutive rows ($V = 32$ for \texttt{uint8\_t} via \texttt{vpminub}/\allowbreak\texttt{vpmaxub}, $V = 8$ for \texttt{float32} via \texttt{vminps}/\allowbreak\texttt{vmaxps}) are processed simultaneously across the $V$ lanes of each \texttt{ymm} register. Every full CE compiles to one $\min$ and one $\max$, every half-CE compiles to a single $\min$ or $\max$, and zero shuffles occur inside the filter body.
+To validate the lowered machine code beyond the abstract comparator-network model, we implemented end-to-end AVX2 filters compiled with \texttt{g++ -O3 -march=native -std=c++20} on a single core of an Intel Core i3-12100. In transposed-lane execution, $V$ consecutive rows ($V = 32$ for \texttt{uint8\_t} via \texttt{vpminub}/\allowbreak\texttt{vpmaxub}, $V = 8$ for \texttt{float32} via \texttt{vminps}/\allowbreak\texttt{vmaxps}) are processed simultaneously across the $V$ lanes of each \texttt{ymm} register. Every full CE compiles to one $\min$ and one $\max$, every half-CE compiles to a single $\min$ or $\max$, and zero shuffles occur inside the filter body.
 
-All reported timings are end-to-end wall-clock measurements, including strip transposition into lane-major layout, register-resident sliding column or pillar sorting, Half-CE network execution, and transposition back to row-major output. Every interior pixel on $1280\times 720$ images and every interior voxel on $128^3$ volumes ($2{,}000{,}376$ voxels) is checked bit-exact against \texttt{std::nth\_element} with zero mismatches. Amortized operations per element include the amortized column or pillar sort: $6$ ops ($\mathrm{Sort}_3$) for $3\times 3$ and $3\times 3\times 3$, $18$ ops ($\mathrm{Sort}_5$) for $5\times 5$, and $32$ ops ($\mathrm{Sort}_7$) for $7\times 7$.
+All reported timings are end-to-end wall-clock measurements, including strip transposition into lane-major layout, register-resident sliding column or pillar sorting, Half-CE network execution, and transposition back to row-major output. Every interior pixel on $1280\times 720$ images and every interior voxel on $128^3$ volumes ($2{,}000{,}376$ voxels) is verified bit-exact against \texttt{std::nth\_element} with zero mismatches. Amortized operations per element include the amortized column or pillar sort: $6$ ops ($\mathrm{Sort}_3$) for $3\times 3$ and $3\times 3\times 3$, $18$ ops ($\mathrm{Sort}_5$) for $5\times 5$, and $32$ ops ($\mathrm{Sort}_7$) for $7\times 7$.
 
 Table~\ref{tab:bench-2d} compares 2D throughput for \texttt{uint8\_t} and \texttt{float32}. Scalar \texttt{std::nth\_element} baselines run at $13.8$, $4.4$, and $2.3$~Mpix/s for \texttt{uint8\_t} ($66.52$, $205.98$, $388.14$~ms) and $12.9$, $4.0$, and $2.2$~Mpix/s for \texttt{float32} ($71.11$, $226.74$, $408.34$~ms) on $3\times 3$, $5\times 5$, and $7\times 7$, respectively. On $3\times 3$, strip transpose and memory traffic dominate, so cutting amortized ops from $30$ to $16$ adds a modest $1.04\times$--$1.07\times$ over from-scratch AVX2 (while already reaching $81.6\times$ over scalar quickselect). On $5\times 5$ and $7\times 7$, arithmetic and register pressure dominate: Joint-4 $5\times 5$ reaches $790.3$~Mpix/s on \texttt{uint8\_t} ($1.156$~ms, $178.2\times$ vs.\ \texttt{std::nth\_element}, $1.52\times$ vs.\ from-scratch AVX2) and $372.7$~Mpix/s on \texttt{float32} ($2.451$~ms, $1.55\times$ vs.\ from-scratch). Joint-2 $7\times 7$ lowers amortized ops from $442$ to $171$ ($2.58\times$ reduction), reaching $505.3$~Mpix/s on \texttt{uint8\_t} ($1.800$~ms, $215.6\times$ vs.\ \texttt{std::nth\_element}, $1.79\times$ vs.\ 245-CE from-scratch $\mathrm{Median}_{49}$) and $204.0$~Mpix/s on \texttt{float32} ($4.459$~ms, $2.23\times$ vs.\ from-scratch $\mathrm{Median}_{49}$ at $91.3$~Mpix/s).
 
@@ -404,11 +418,11 @@ $7\times 7$ & \textbf{Joint-2 ($L=170, D=21$)} & \textbf{171.0} & \textbf{505.3}
 
 All proofs, verified records, and benchmarks are hosted at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo (DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}}, concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}).
 
-The pure core Lean~4.35.0~\cite{demoura2021} file \texttt{proofs/\allowbreak WindowOptimality.lean} (495 lines, zero external imports, zero \texttt{sorry}, zero warnings) machine-checks every theorem in Sections~\ref{sec:wire-conservation}--\ref{sec:forked-dag}. Table~\ref{tab:lean-map} maps each paper result to its exported Lean declaration; \texttt{\#print axioms} reports only standard core axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}, with \texttt{pruned\_\allowbreak eval\_\allowbreak eq\_\allowbreak full\_\allowbreak eval} and \texttt{readOnceMed\_\allowbreak correct} constructive).
+Our verification separates cleanly into three layers. First, the pure core Lean~4.35.0~\cite{demoura2021} file \texttt{proofs/\allowbreak WindowOptimality.lean} (zero external imports, zero \texttt{sorry}, zero warnings) machine-checks every general theorem in Sections~\ref{sec:wire-conservation}--\ref{sec:forked-dag}; in particular, \texttt{ops\_2D\_3x3\_of\_L\_ge\_10} establishes $\ops \ge 12$ conditionally on the hypothesis $L \ge 10$ (with $\Nused = 9$ and $|O| = 1$). Table~\ref{tab:lean-map} lists each exported declaration; \texttt{\#print axioms} reports only standard core axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}, with \texttt{pruned\_\allowbreak eval\_\allowbreak eq\_\allowbreak full\_\allowbreak eval} and \texttt{readOnceMed\_\allowbreak correct} constructive). Second, CaDiCaL~3.1.0 Tseitin UNSAT proofs (paired with bit-parallel SWAR exhaustive evaluation) discharge the concrete finite lower bounds, including $L \le 9$ UNSAT and $D \le 4$ UNSAT for column-presorted $3\times 3$, and certify all $45$ catalog networks in \texttt{records/window/}. Third, Section~\ref{sec:benchmarks} validates the lowered AVX2 implementations on Intel Core i3-12100 silicon bit-exact against \texttt{std::nth\_element}.
 
 \begin{table}[t]
 \centering
-\caption{Paper-to-Lean correspondence in \texttt{proofs/WindowOptimality.lean} (Lean~4.35.0, standard core axioms only).}
+\caption{Paper-to-Lean correspondence in \texttt{proofs/WindowOptimality.lean} (Lean~4.35.0, standard core axioms only). Note that \texttt{ops\_2D\_3x3\_of\_L\_ge\_10} takes $L \ge 10$ as a hypothesis, which is discharged by CaDiCaL~3.1.0 SAT unsatisfiability proofs.}
 \label{tab:lean-map}
 \footnotesize
 \begin{tabular}{@{}ll@{}}
@@ -417,7 +431,7 @@ Paper Result & Lean Declaration (\texttt{WindowOptimality.*}) \\
 \midrule
 Theorem~\ref{thm:wire-conservation} (Wire-conservation law) & \texttt{wire\_conservation\_law} \\
 Theorem~\ref{thm:pruned-soundness} (Dead-output pruning soundness) & \texttt{pruned\_eval\_eq\_full\_eval} \\
-Corollary~\ref{cor:2d3x3} ($3\times 3$ instruction lower bound) & \texttt{ops\_2D\_3x3\_of\_L\_ge\_10} \\
+Corollary~\ref{cor:2d3x3} ($3\times 3$ instruction lower bound, given $L \ge 10$) & \texttt{ops\_2D\_3x3\_of\_L\_ge\_10} \\
 Theorem~\ref{thm:joint-impossibility} (General joint impossibility) & \texttt{joint\_overlapping\_median\_impossible} \\
 Corollary~\ref{cor:joint2-3x3-impossible} (Adjacent $3\times 3$ impossibility) & \texttt{joint2\_3x3\_impossible} \\
 Theorem~\ref{thm:readonce-med}(a) (Read-once formula correctness) & \texttt{readOnceMed\_correct} \\
@@ -429,20 +443,32 @@ Theorem~\ref{thm:mergemed-lower-bound} ($\MergeMed$ DAG optimality) & \texttt{me
 \end{tabular}
 \end{table}
 
-All $45$ verified network JSON records reside in \texttt{records/window/} in the public repository and can be lowered to C++, Rust, AVX2, AVX-512, NEON, or GPU targets via \texttt{sortforge emit}. From the repository root, the proofs and live AVX2 benchmarks reproduce in two commands:
-{\small\begin{verbatim}
+All $45$ verified network JSON records reside in \texttt{records/window/} in the public repository and lower to C++, Rust, AVX2, AVX-512, NEON, or GPU targets via \texttt{sortforge emit}. From the repository root, the proofs and live AVX2 benchmarks reproduce in two commands:
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+{\footnotesize\begin{verbatim}
 lean proofs/WindowOptimality.lean
 g++ -O3 -march=native -std=c++20 -Wall -Wextra -Werror \
     scripts/bench_window_avx2.cpp -o /tmp/bench_window_avx2 \
     && /tmp/bench_window_avx2
 \end{verbatim}}
+\end{minipage}\par\smallskip
 
 \paragraph{AI Disclosure.}
-AI coding and reasoning assistants were used during this project to script SAT synthesis pipelines, assist with Lean~4 tactic development, and edit prose. No theorem, network record, or timing relies on unverified AI output: every theorem is mechanically checked by the pure core Lean~4.35.0 kernel, every network record is independently certified by exhaustive SWAR evaluation and CaDiCaL~3.1.0 Tseitin UNSAT proofs, and every benchmark is measured live on hardware with bit-exact comparison against \texttt{std::nth\_element}.
+AI coding and reasoning assistants were used during this project to script SAT synthesis pipelines, assist with Lean~4 tactic development, and edit prose. No theorem, network record, or timing relies on unverified AI output: every structural theorem is mechanically checked by the pure core Lean~4.35.0 kernel, every concrete lower bound and network record is independently certified by exhaustive SWAR evaluation and CaDiCaL~3.1.0 Tseitin UNSAT proofs, and every benchmark is measured live on hardware with bit-exact comparison against \texttt{std::nth\_element}.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Exact sliding-window median filtering with branchless comparator networks is governed by three tight structural laws. Backward dead-output pruning fixes the half-comparator count at $H = \Nused - |O|$, aligning instruction minimization strictly with comparator minimization and settling column-presorted $3\times 3$ medians at $L^* = 10$, $D^* = 5$, and $\ops^* = 12$. Value-multiplicity conservation forbids any fan-out-$1$ comparator network from emitting overlapping window medians jointly, whereas Shared-Core Forked DAGs exploit zero-cost wire fan-out to match the exact $2S$-gate Boolean DAG lower bound via the read-once $\MergeMed(S+1, S)$ kernel. Paired with our $45$-network verified catalog (including the $S_9$-quotient proof for $9\times 9$), these constructions translate directly into live single-core AVX2 throughput of $790.3$~Mpix/s on $5\times 5$, $505.3$~Mpix/s on $7\times 7$, and $336.7$~Mvox/s on $3\times 3\times 3$ volumes. Establishing unconditional global size and depth optima for column-presorted $5\times 5$ and $7\times 7$ single-pixel networks beyond our stage-level bounds remains an open synthesis problem.
 
 {\small
-\begin{thebibliography}{9}
+\begin{thebibliography}{13}
 \setlength{\itemsep}{2pt}
+
+\bibitem{adams2021}
+A.~Adams.
+\newblock Fast median filters using separable sorting networks.
+\newblock \emph{ACM Transactions on Graphics}, 40(4), Article~70, pp.~1--11, 2021.
 
 \bibitem{batcher1968}
 K.~E. Batcher.
@@ -453,6 +479,11 @@ K.~E. Batcher.
 A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks, and F.~Pollitt.
 \newblock {CaDiCaL 2.0}.
 \newblock In \emph{Computer Aided Verification (CAV 2024)}, LNCS~14681, Springer, pp.~133--152, 2024.
+
+\bibitem{bundala2014}
+D.~Bundala and J.~Z\'avodn\'y.
+\newblock Optimal sorting networks.
+\newblock In \emph{Language and Automata Theory and Applications (LATA 2014)}, LNCS~8370, Springer, pp.~236--247, 2014.
 
 \bibitem{codish2016}
 M.~Codish, L.~Cruz-Filipe, M.~Frank, and P.~Schneider-Kamp.
@@ -474,10 +505,25 @@ D.~E. Knuth.
 \newblock \emph{The Art of Computer Programming, Volume 3: Sorting and Searching}.
 \newblock 2nd edition, Addison-Wesley, 1998.
 
+\bibitem{kolte1999}
+P.~Kolte, R.~Smith, and S.~Wen.
+\newblock A fast median filter using {AltiVec}.
+\newblock In \emph{Proceedings of the IEEE International Conference on Computer Design (ICCD 1999)}, pp.~384--391, 1999.
+
+\bibitem{paeth1990}
+A.~W. Paeth.
+\newblock Median finding on a $3\times 3$ grid.
+\newblock In A.~S. Glassner, editor, \emph{Graphics Gems}, Academic Press, pp.~171--175, 1990.
+
 \bibitem{perreault2007}
 S.~Perreault and P.~H\'ebert.
 \newblock Median filtering in constant time.
 \newblock \emph{IEEE Transactions on Image Processing}, 16(9):2389--2394, 2007.
+
+\bibitem{perrot2014}
+G.~Perrot, S.~Domas, and R.~Couturier.
+\newblock Fine-tuned high-speed implementation of a {GPU}-based median filter.
+\newblock \emph{Journal of Signal Processing Systems}, 75(3):185--190, 2014.
 
 \bibitem{smith1996}
 J.~L. Smith.

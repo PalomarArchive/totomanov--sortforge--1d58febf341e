@@ -3,6 +3,7 @@
 \usepackage[margin=1.25in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{microtype}
 \usepackage{enumitem}
 \usepackage{hyperref}
@@ -50,64 +51,57 @@
 Selecting the largest $K$ keys across a GPU warp or wavefront sits on the critical path of MoE routing, speculative decoding, sparse attention, and vector search, where full bitonic sorting wastes register shuffles. Interleaving bitwise half-mirror masks $2^s-1$ with bitonic cleanups merges $M=2^a$ sorted runs of length $K=2^b$ into unordered $\TopK$ in $(a-1)b+a$ uniform-mask shuffles and sorted $\TopK$ in $a(b+1)$ shuffles, machine-checked in Lean~4. Combined with register halving, float-only thresholds, bounded-slack streaming, and dual-issue scheduling, this cuts shuffles up to $26.67\times$ on 64-lane wavefronts. On NVIDIA Hopper GPUs, these register-only kernels run up to $15.77\times$ faster than CUB warp merge sort and reach 313.8M queries/s in 20-hop vector search.
 \end{abstract}
 
+\vspace{0.4em}
+\noindent\textbf{Keywords:} GPU warp selection, top-$K$ networks, bitonic sorting, pure-XOR shuffles, Mixture-of-Experts routing, vector search, formal verification.
+
 \section{Introduction}
+\label{sec:intro}
 
-Suppose 32 threads in an NVIDIA GPU warp, or 64 threads in an AMD CDNA wavefront, hold $N$ floating-point scores in registers, and we need the largest $K$ keys or their cutoff threshold as quickly as possible. This small selection kernel runs billions of times per second inside Mixture-of-Experts routing (selecting $K = 8$ experts from $N = 128$ in Qwen3-MoE or $N = 256$ in DeepSeek-V3~\cite{DeepSeekV3}), speculative decoding and block-sparse attention (selecting $K \in \{8, 16, 32\}$ draft tokens or KV blocks from $N \in \{256, 512\}$ in EAGLE-2/3~\cite{LiEAGLE}, NSA~\cite{YuanNSA}, MoBA, and Quest), and GPU vector search (merging a persistent candidate queue of size $K \in \{8, 16, 32\}$ with a fresh batch of $32$ to $256$ distances inside a warp in cuVS CAGRA~\cite{Ootomo2024CAGRA} and FAISS~\cite{Johnson2021FAISS}, or merging $M \in \{4, 8\}$ warp queues inside a thread block).
+Small-scale $\TopK$ selection across a 32-lane NVIDIA GPU warp or a 64-lane AMD CDNA wavefront is a recurring bottleneck in modern inference and retrieval kernels. In Mixture-of-Experts (MoE) routing, each token selects $K = 8$ experts from $N = 128$ in Qwen3-MoE or $N = 256$ in DeepSeek-V3~\cite{DeepSeekV3}. In speculative decoding and block-sparse attention, warps select $K \in \{8, 16, 32\}$ draft tokens or KV blocks from $N \in \{256, 512\}$ in EAGLE-2/3~\cite{LiEAGLE}, NSA~\cite{YuanNSA}, MoBA, and Quest. In GPU approximate nearest neighbor (ANN) search, each warp merges a persistent candidate queue of size $K \in \{8, 16, 32\}$ with a fresh batch of $32$ to $256$ distances inside cuVS CAGRA~\cite{Ootomo2024CAGRA} and FAISS~\cite{Johnson2021FAISS}, or merges $M \in \{4, 8\}$ sorted warp queues inside a thread block.
 
-Moving keys through shared memory incurs bank conflicts, barrier synchronization, and load/store traffic. Register-only warp shuffles avoid shared memory altogether, yet impose a rigid wiring constraint. In a single shuffle instruction, \code{o = \shfl(0xffffffff, v, mask)}, every lane $i \in \{0, \dots, L-1\}$ exchanges its register with lane $i \xor m$ using the \emph{same} constant mask $m$. Classical minimal comparator networks~\cite{Knuth1998} do not respect uniform-mask XOR involutions and cannot execute as one shuffle per layer.
+Staging these small key sets through shared memory introduces bank conflicts, barrier synchronization, and load/store traffic. Register-only warp shuffles avoid shared memory altogether, yet impose a strict wiring constraint. In a single shuffle instruction, \code{o = \shfl(0xffffffff, v, mask)}, every lane $i \in \{0, \dots, L-1\}$ exchanges its register with lane $i \xor m$ using the \emph{same} constant mask $m$. Classical minimal comparator networks~\cite{Knuth1998} do not decompose into uniform-mask XOR involutions and therefore cannot execute as one shuffle instruction per layer.
 
-Production GPU libraries therefore fall back to Batcher's bitonic sorting network~\cite{Batcher1968}, whose every stage uses a uniform XOR mask. That convenience is costly. Full bitonic sort takes 15 shuffles on 32 lanes and 21 shuffles on 64 lanes. When each lane holds $R > 1$ registers ($N = L \cdot R$), full bitonic sort climbs to 120 shuffles at $N = 256$ and 480 shuffles at $N = 1024$ on 32-lane warps, and from 132 to 720 shuffles on 64-lane wavefronts. When the input already consists of $M$ sorted runs of length $K$, as occurs after multi-warp partial selection or inside a streaming queue update, bitonic merging still spends shuffles sorting lower elements that are immediately discarded.
+Production GPU libraries consequently default to Batcher's bitonic sorting network~\cite{Batcher1968}, whose every stage is a uniform XOR mask. That regularity carries steep instruction overhead. Full bitonic sort requires 15 shuffles on 32 lanes and 21 shuffles on 64 lanes. When each lane holds $R > 1$ registers ($N = L \cdot R$), full bitonic sort climbs to 120 shuffles at $N = 256$ and 480 shuffles at $N = 1024$ on 32-lane warps, and from 132 to 720 shuffles on 64-lane wavefronts. Even when the input already consists of $M$ sorted runs of length $K$, as occurs after multi-warp partial selection or inside a streaming candidate queue, bitonic merging still expends shuffles sorting lower elements that are immediately discarded.
 
-We show that uniform-mask shuffles admit an exact, closed-form multi-way $\TopK$ merge that avoids full bitonic sorting entirely, and we trace how this single primitive extends across multi-register halving, float-only threshold selection, bounded-slack streaming, dual-issue warp-ILP scheduling, and 64-lane wavefronts.
+\paragraph{Contributions.}
+This paper develops an exact, uniform-mask pure-XOR framework for warp- and wavefront-level $\TopK$ selection, backed by machine-checked Lean~4 proofs~\cite{deMoura2021}, CaDiCaL SAT certificates~\cite{BiereCaDiCaL}, and live NVIDIA Hopper silicon measurements. First, we prove the Half-Mirror Pure-XOR Multi-Way $\TopK$ Merge Theorem (Section~\ref{sec:halfmirror}), showing that interleaving bitwise half-mirror masks $2^s - 1$ with power-of-two bitonic cleanups merges $M = 2^a$ sorted runs of length $K = 2^b$ in $(a - 1)b + a$ unordered and $a(b + 1)$ sorted uniform-mask shuffles using uniform ascending orientation and zero alternating bitonic sign flips. Second, we extend this primitive to multi-register warps ($N \le 1024$) across three constructions backed by 183 single-issue 32-lane CaDiCaL $2^N$-verified circuits (Section~\ref{sec:multireg}): exact register halving (up to $18.46\times$ shuffle reduction at $N = 1024, K = 8$), 1-word float-only SSA threshold selection ($6.32\times$ to $30.0\times$ key-value bandwidth reduction), and bounded-slack streaming loops guaranteeing 0\% recall loss across arbitrary hop counts (22 infinite-loop circuits up to $2^{288}$ UNSAT). Third, we show on NVIDIA H100 silicon that parallel stage depth $S$ dominates raw shuffle count due to shuffle pipeline latency, and formulate a dual-issue and 4-way warp-ILP model producing 33 verified ILP and FAISS WarpSelect/BlockSelect circuits with up to $3.00\times$ stage reductions (Section~\ref{sec:ilp}). Fourth, we instantiate the theory across 33 formally verified 64-lane AMD ROCm \code{wave64} circuits (up to $26.67\times$ shuffle reduction at $1024 \to 8$ and a sub-bitonic 20-shuffle 64-element median, Section~\ref{sec:wave64}) and evaluate CUDA lowerings on live NVIDIA H200 and H100 GPUs, achieving up to $15.77\times$ speedup over \code{CUB::WarpMergeSort} and 313.8M queries/s in 20-hop vector search (Section~\ref{sec:eval}).
 
-\section{Worked Example: Half-Mirror \texorpdfstring{$4 \times 8 \to \TopK$}{4x8 to Top-8}}
-\label{sec:example}
+\subsection{Related Work}
+\label{sec:related}
 
-Consider $M = 4$ ascending sorted runs of length $K = 8$ packed into a 32-lane warp ($a = 2, b = 3, N = 32$). Lanes $0..7$, $8..15$, $16..23$, and $24..31$ each hold a sorted run of 8 keys, and we want the 8 largest keys overall to land in lanes $24..31$.
+Batcher's bitonic sorting network~\cite{Batcher1968,Knuth1998} remains the standard building block for warp-level GPU selection because every comparator stage maps to a uniform XOR lane permutation. General-purpose GPU primitive libraries in NVIDIA CCCL (CUB and Thrust)~\cite{NVIDIACCCL}, including \code{CUB::WarpMergeSort} and \code{CUB::WarpRadixSort}, provide composable warp-level sorting for arbitrary key-value payloads, but incur full-sort shuffle and shared-memory overhead when callers require only the top $K$ items or a scalar cutoff threshold.
 
-By the 0-1 principle~\cite{Knuth1998}, a comparator network selects the exact $\TopK$ on all real inputs if and only if it moves $\min(K, W)$ ones into the top $K$ lanes for every Boolean vector $v \in \{0, 1\}^{32}$ of total Hamming weight $W$ whose four 8-lane blocks have the sorted form $0^* 1^*$. Take an input whose four blocks have weights $(w_0, w_1, w_2, w_3) = (3, 5, 2, 4)$, so $W = 14$ and the target weight in lanes $24..31$ is $\min(8, 14) = 8$:
+For register-resident GPU vector search, Johnson, Douze, and J{\'e}gou~\cite{Johnson2021FAISS} introduced FAISS \code{WarpSelect} and \code{BlockSelect}, which maintain small sorted candidate queues ($K \le 32$) directly in per-thread registers and merge incoming batches via warp-level bitonic stages. Ootomo et al.~\cite{Ootomo2024CAGRA} extended warp-resident candidate maintenance to graph-based ANN traversal in cuVS CAGRA. Our half-mirror multi-way merges, bounded-slack streaming invariants, and dual-issue warp-ILP schedules operate on the same register-resident queue abstraction while reducing WarpSelect stage depth from 19--20 stages to 12--15 stages, cutting BlockSelect merges up to $3.00\times$, and eliminating per-hop sorting altogether.
+
+At larger problem scales ($N \gg 1024$) spanning thread blocks or full device grids, histogram-based bit-scanning selectors such as Alabi et al.'s \code{radixSelect} and \code{bucketSelect}~\cite{Alabi2012} and Zhang et al.'s AIR Top-K~\cite{Zhang2023AIR} achieve high global-memory bandwidth via multi-pass radix partitioning and iteration fusion. Those algorithms amortize shared-memory histogram construction and block-wide synchronization across large arrays, whereas fused MoE routing, sparse-attention gating, and graph-traversal hops operate at warp scale ($N \in [16, 1024]$) where histogram passes are latency-bound. Pure-XOR selection networks target this register-resident warp tier and also accelerate the final multi-warp reduction stages beneath block-level selectors.
+
+On AMD CDNA GPUs (MI300X, MI350X), 64-lane \code{wave64} execution exposes cross-lane register exchange through Data Parallel Primitives (DPP) for intra-row patterns and \code{ds\_swizzle\_b32} / \code{ds\_bpermute\_b32} instructions exposed via HIP \shflamd{} for arbitrary uniform 6-bit XOR masks. Because our half-mirror recurrence holds for every power-of-two width $L = 2^\ell$, the exact same algebraic schedules lower directly to both 32-lane CUDA warps and 64-lane HIP wavefronts, with functional soundness machine-checked in Lean~4~\cite{deMoura2021} and finite multi-register schedules certified over all $2^N$ inputs by CaDiCaL~\cite{BiereCaDiCaL}.
+
+\section{Preliminaries and Warp Pure-XOR Execution Model}
+\label{sec:prelim}
+
+\subsection{Warp-Level Pure-XOR Shuffle Model and Register Halving}
+
+Consider a synchronous SIMT warp or wavefront of width $L = 2^\ell$ ($L = 32$ on NVIDIA GPUs, $L = 64$ on AMD CDNA wavefronts) with lane indices $i \in \{0, \dots, L - 1\}$. In a pure-XOR shuffle layer with constant mask $m \in \{1, \dots, L - 1\}$, every lane simultaneously exchanges its active register value $v_i$ with its involution partner $p = i \xor m$ via a single instruction (\shfl{} in CUDA or \shflamd{} in HIP), and resolves the comparison under uniform ascending orientation:
 \[
-\begin{array}{r@{\;:\;}l@{\qquad}r@{\;:\;}l}
-B_0\text{ (lanes }0..7)   & \texttt{0 0 0 0 0 1 1 1} & B_2\text{ (lanes }16..23) & \texttt{0 0 0 0 0 0 1 1}\\
-B_1\text{ (lanes }8..15)  & \texttt{0 0 0 1 1 1 1 1} & B_3\text{ (lanes }24..31) & \texttt{0 0 0 0 1 1 1 1}
-\end{array}
+v_i' =
+\begin{cases}
+\min(v_i, v_p) & \text{if } i < p,\\
+\max(v_i, v_p) & \text{if } p < i.
+\end{cases}
 \]
+Because the condition $(i \xor m) < i$ depends only on the static lane index and compile-time mask $m$, every layer executes branchlessly with zero shared memory and without the alternating ascending/descending sign masks required by bitonic sort.
 
-First, apply the outer half-mirror reflection with mask $m = 31$. Every lane $i$ exchanges with $i \xor 31 = 31 - i$, keeping $\min$ when $i < 31 - i$ (lanes $0..15$) and $\max$ when $i > 31 - i$ (lanes $16..31$). At the block level, lane $16 + j$ in $B_2$ pairs with $31 - (16 + j) = 8 + (7 - j)$ in $B_1$, computing $\max(B_2[j], B_1[7 - j])$, while lane $24 + j$ in $B_3$ pairs with $7 - j$ in $B_0$, computing $\max(B_3[j], B_0[7 - j])$. Because $B_1$ is ascending ($0^* 1^*$), its reversal $B_1^{\mathrm{rev}}$ is descending ($1^* 0^*$). Taking the pointwise OR of ascending $B_2$ (weight 2) with descending $B_1^{\mathrm{rev}}$ (weight 5), and of $B_3$ (weight 4) with $B_0^{\mathrm{rev}}$ (weight 3), gives
-\begin{align*}
-B_2' &= \texttt{00000011} \lor \texttt{11111000} = \texttt{11111011} \quad (\text{wt } 7),\\
-B_3' &= \texttt{00001111} \lor \texttt{11100000} = \texttt{11101111} \quad (\text{wt } 7).
-\end{align*}
-Two properties hold at once after a single shuffle: the capped upper-half weight is preserved, $\min(8, 7 + 7) = 8 = \min(8, 3 + 5 + 2 + 4)$, so no top-8 element can be lost to lanes $0..15$; and both $B_2'$ and $B_3'$ are bitonic ($1^* 0^* 1^*$).
+A \emph{half-mirror mask} $m = 2^s - 1$ flips the low $s$ bits of every lane index while preserving all bits at positions $\ge s$, reflecting each aligned $2^s$-lane segment onto itself ($q \cdot 2^s + r \leftrightarrow q \cdot 2^s + (2^s - 1 - r)$). When the lower and upper halves of a $2^s$-lane segment each contain ascending sorted runs of length $K = 2^b$, a single half-mirror shuffle pairs each upper run against the exact reversal of a lower run, placing the pairwise maxima into the upper half with no pre-reversal stage.
 
-Second, apply masks $4, 2, 1$ in sequence, always keeping $\min$ on the lower lane and $\max$ on the higher lane. Each mask acts strictly inside aligned 8-lane blocks, sorting $B_2'$ and $B_3'$ in parallel to $B_2'' = B_3'' = \texttt{01111111}$ (weight 7 each).
+When a warp processes $N = L \cdot R$ keys ($R$ registers per lane), our multi-register schedules maintain the \emph{register-halving invariant}. Each lane first sorts its $R$ local registers in-thread (0 shuffles) to establish aligned sorted runs of length $K$. Whenever the active register pool holds $2m$ registers per lane ($2mL \ge 2K$), applying one half-mirror reflection across paired sorted runs preserves the exact $\min(K, \cdot)$ upper-tail multiset inside the upper $m$ registers per lane while immediately discarding the lower $m$ registers in $m$ shuffles (one synchronization stage). Iterating this halving step until $m = 1$ reduces any $N = L \cdot R$ selection problem to a single-register-per-lane multi-way merge.
 
-Third, apply the inner half-mirror mask $m = 15$, which reflects lanes $16..31$ onto themselves: lane $24 + j$ pairs with $16 + (7 - j)$, computing
-\[
-B_3''' = \texttt{01111111} \lor \texttt{11111110} = \texttt{11111111} \quad (\text{wt } 8 = \min(8, 7 + 7)).
-\]
-After \textbf{5 shuffles} (\code{[31, 4, 2, 1, 15]}), lanes $24..31$ hold the exact unordered Top-8 in bitonic order. Appending \code{[4, 2, 1]} yields the exact sorted Top-8 in \textbf{8 shuffles}. By comparison, bitonic merging on 32 lanes takes 9 shuffles just to reach unordered 4-way selection ($1.80\times$ more shuffles). Moreover, every layer uses uniform ascending orientation ($i < i \xor m \Rightarrow \min$, $i > i \xor m \Rightarrow \max$), so no alternating bitonic sign flips are needed anywhere. In CUDA, the 8-shuffle sorted merge lowers directly into eight branchless warp shuffles with zero shared memory:
-{\small
-\begin{verbatim}
-__device__ __forceinline__ int mmerge_4x8_sorted(int v, int lane) {
-    const int masks[8] = {31, 4, 2, 1, 15, 4, 2, 1};
-    #pragma unroll
-    for (int s = 0; s < 8; ++s) {
-        int m = masks[s];
-        int o = __shfl_xor_sync(0xffffffffu, v, m);
-        v = ((lane ^ m) < lane) ? max(v, o) : min(v, o);
-    }
-    return v;
-}
-\end{verbatim}
-}
+\subsection{Boolean 0-1 Specification and Cyclic Bitonicity}
 
-\section{The Half-Mirror Pure-XOR Multi-Way Top-\texorpdfstring{$K$}{K} Theorem}
-\label{sec:halfmirror}
-
-We model a uniform-mask warp execution over Boolean lane states $v : \mathbb{N} \to \mathbb{B}$.
+By the 0-1 principle~\cite{Knuth1998}, a data-oblivious comparator network selects the exact unordered $\TopK$ (respectively, sorted $\STopK$) over every totally ordered key domain if and only if, for every Boolean input $v : \mathbb{N} \to \mathbb{B}$ satisfying the input precondition, the designated output block $[\beta_{\mathrm{top}}, \beta_{\mathrm{top}} + K)$ achieves exact Hamming weight $\min(K, W)$ (and is sorted in ascending $0^* 1^*$ order for $\STopK$), where $W$ is the total Hamming weight of the input segment. To formalize our unbounded multi-way theorem in \code{proofs/\allowbreak HalfMirrorMerge.lean}, we model warp execution directly over Boolean lane states $v : \mathbb{N} \to \mathbb{B}$.
 
 \begin{definition}[Pure-XOR Layer and Network]
+\label{def:xor-net}
 For a mask $m \in \mathbb{N}$, the standard-orientation pure-XOR layer $L_m$ updates lane $i$ using partner $p = i \xor m$:
 \[
 (L_m v)(i) =
@@ -120,11 +114,20 @@ v(i)            & \text{if } i = p.
 For a mask list $\mathcal{M} = [m_1, \dots, m_d]$, the network output $\mathcal{N}(\mathcal{M}, v)$ applies $L_{m_1}, \dots, L_{m_d}$ from left to right, so $\mathcal{N}(\mathcal{M}_1 \mathbin{+\!\!+} \mathcal{M}_2, v) = \mathcal{N}(\mathcal{M}_2, \mathcal{N}(\mathcal{M}_1, v))$.
 \end{definition}
 
-For base index $\beta$ and length $\ell$, define the slice Hamming weight $\wt(\beta, \ell, v) = \sum_{i=0}^{\ell-1} \mathbf{1}[v(\beta + i) = 1]$. A slice $[\beta, \beta + \ell)$ is \emph{sorted} if there exists $z \le \ell$ such that $v(\beta + i) = \mathbf{1}[z \le i]$ for all $i < \ell$ (so its weight is $\ell - z$). It is \emph{bitonic} if there exist a cyclic shift $s \in \mathbb{N}$ and weight $w \le \ell$ such that
+\begin{definition}[Slice Weight, Sortedness, and Cyclic Bitonicity]
+\label{def:slice}
+For base index $\beta \in \mathbb{N}$ and length $\ell \in \mathbb{N}$, the slice Hamming weight is $\wt(\beta, \ell, v) = \sum_{i=0}^{\ell-1} \mathbf{1}[v(\beta + i) = 1]$. A slice $[\beta, \beta + \ell)$ is \emph{sorted} under $v$ if there exists $z \le \ell$ such that $v(\beta + i) = \mathbf{1}[z \le i]$ for all $i < \ell$ (giving $\wt(\beta, \ell, v) = \ell - z$). It is \emph{bitonic} under $v$ if there exist a cyclic shift $s \in \mathbb{N}$ and weight $w \le \ell$ such that
 \[
 v(\beta + i) = \mathbf{1}\bigl[(i + s) \bmod \ell < w\bigr] \qquad \text{for all } i < \ell.
 \]
-Representing both Boolean bitonic polarities ($0^* 1^* 0^*$ and $1^* 0^* 1^*$) as one cyclic interval parameterized by $(s, w)$ avoids polarity case splits across every halving and cleanup step and immediately guarantees $\wt(\beta, \ell, v) = w$ whenever $w \le \ell$.
+\end{definition}
+
+Encoding both Boolean bitonic polarities ($0^* 1^* 0^*$ and $1^* 0^* 1^*$) as a single cyclic interval parameterized by $(s, w)$ eliminates polarity case splits across every halving and cleanup step and immediately yields $\wt(\beta, \ell, v) = w$ whenever $w \le \ell$.
+
+\section{The Half-Mirror Pure-XOR Multi-Way Top-\texorpdfstring{$K$}{K} Theorem}
+\label{sec:halfmirror}
+
+We now prove that interleaving half-mirror reflections with bitonic cleanups merges any $M = 2^a$ sorted runs of length $K = 2^b$ using only uniform-mask pure-XOR layers.
 
 \begin{lemma}[Bitwise XOR Block-Pairing Identities]
 \label{lem:xor-identities}
@@ -150,7 +153,7 @@ Let $v : \mathbb{N} \to \mathbb{B}$ have two sorted slices of length $K$ at base
 \end{lemma}
 
 \begin{proof}
-Let $a_0, b_0 \le K$ be the zero-counts of the sorted slices at $\beta_A$ and $\beta_B$, with weights $K - a_0$ and $K - b_0$, and set $w = \min(K, (K - a_0) + (K - b_0))$. Because $\beta_A + (K - 1 - j) < \beta_B + j$, lane $\beta_B + j$ evaluates $\mathbf{1}[a_0 \le K - 1 - j] \lor \mathbf{1}[b_0 \le j]$. Direct modular arithmetic checks that this equals $\mathbf{1}[(j + (K - b_0)) \bmod K < w]$ for every $j < K$: if $j \ge b_0$, the rotated index is $j - b_0 < K - b_0 \le w$; if $j < b_0$, the rotated index is $j + (K - b_0)$, which lies below $w$ if and only if $j < K - a_0$, i.e., $a_0 \le K - 1 - j$. Thus $[\beta_B, \beta_B + K)$ is a cyclic interval with shift $K - b_0$ and exact weight $w$.
+Let $a_0, b_0 \le K$ be the zero-counts of the sorted slices at $\beta_A$ and $\beta_B$, with weights $K - a_0$ and $K - b_0$, and set $w = \min(K, (K - a_0) + (K - b_0))$. Because $\beta_A + (K - 1 - j) < \beta_B + j$, lane $\beta_B + j$ evaluates $\mathbf{1}[a_0 \le K - 1 - j] \lor \mathbf{1}[b_0 \le j]$. Direct modular arithmetic verifies that this equals $\mathbf{1}[(j + (K - b_0)) \bmod K < w]$ for every $j < K$: if $j \ge b_0$, the rotated index is $j - b_0 < K - b_0 \le w$; if $j < b_0$, the rotated index is $j + (K - b_0)$, which lies below $w$ if and only if $j < K - a_0$, equivalently $a_0 \le K - 1 - j$. Thus $[\beta_B, \beta_B + K)$ is a cyclic interval with shift $K - b_0$ and exact weight $w$.
 \end{proof}
 
 Define the $b$-stage bitonic cleanup schedule inductively by $\mathcal{C}(0) = []$ and $\mathcal{C}(b + 1) = [2^b] \mathbin{+\!\!+} \mathcal{C}(b)$, of length $b$.
@@ -165,10 +168,10 @@ For all $b, q \in \mathbb{N}$ and $v : \mathbb{N} \to \mathbb{B}$, if $[q \cdot 
 \end{lemma}
 
 \begin{proof}
-By induction on $b$, the case $b = 0$ being trivial. For $b = b' + 1$ with $H = 2^{b'}$, suppose $v(q \cdot 2H + i) = \mathbf{1}[(i + s) \bmod 2H < w]$. Layer $L_H$ pairs $q \cdot 2H + i$ with $q \cdot 2H + H + i$ by Lemma~\ref{lem:xor-identities}. Since $\{x \bmod 2H, (x + H) \bmod 2H\} = \{x \bmod H, (x \bmod H) + H\}$ for every $x \in \mathbb{N}$, taking AND on the lower half and OR on the upper half maps $(s, w)$ to two cyclic intervals of length $H$ with the same shift $s$: the lower half has weight $\max(0, w - H)$ and the upper half has weight $\min(w, H)$. Either $w \le H$ (lower half all zeros) or $w > H$ (upper half all ones). By the induction hypothesis, $\mathcal{C}(b')$ sorts both aligned halves while preserving their weights, so their concatenation is sorted with total weight $\max(0, w - H) + \min(w, H) = w$.
+By induction on $b$, with $b = 0$ immediate. For $b = b' + 1$ with $H = 2^{b'}$, suppose $v(q \cdot 2H + i) = \mathbf{1}[(i + s) \bmod 2H < w]$. Layer $L_H$ pairs $q \cdot 2H + i$ with $q \cdot 2H + H + i$ by Lemma~\ref{lem:xor-identities}(2)--(3). Because $\{x \bmod 2H, (x + H) \bmod 2H\} = \{x \bmod H, (x \bmod H) + H\}$ for every $x \in \mathbb{N}$, taking AND on the lower half and OR on the upper half maps $(s, w)$ to two cyclic intervals of length $H$ with the same shift $s$: the lower half has weight $\max(0, w - H)$ and the upper half has weight $\min(w, H)$. Either $w \le H$ (lower half all zeros) or $w > H$ (upper half all ones). By the induction hypothesis, $\mathcal{C}(b')$ sorts both aligned halves while preserving their weights, so their concatenation is sorted with total weight $\max(0, w - H) + \min(w, H) = w$.
 \end{proof}
 
-Now define the recursive pure-XOR merge schedules for $M = 2^a$ sorted runs of length $K = 2^b$:
+Define the recursive pure-XOR merge schedules for $M = 2^a$ sorted runs of length $K = 2^b$:
 \begin{align*}
 \mathcal{H}_{\mathrm{u}}(1, b) &= [2^{b+1} - 1],\\
 \mathcal{H}_{\mathrm{u}}(a' + 2, b) &= [2^{a'+2+b} - 1] \mathbin{+\!\!+} \mathcal{C}(b) \mathbin{+\!\!+} \mathcal{H}_{\mathrm{u}}(a' + 1, b),\\
@@ -196,7 +199,25 @@ Let $a \ge 1$, $b \ge 0$, $M = 2^a$, $K = 2^b$, and $N = M K = 2^{a+b}$. Suppose
 We strengthen the induction hypothesis to arbitrary $2^{a+b}$-aligned segments $[Q \cdot 2^{a+b}, (Q + 1) \cdot 2^{a+b})$ so the recursive call on the upper half uses quotient $2Q + 1$. Applying mask $2^{a+b} - 1$ pairs upper-half block $m$ with lower-half block $2^{a-1} - 1 - m$ by Lemma~\ref{lem:xor-identities}(1). By Lemma~\ref{lem:halfmirror}, each upper block $m$ becomes bitonic with weight $\min(K, w_{\mathrm{lo}} + w_{\mathrm{hi}})$. Summing these capped weights across all $2^{a-1}$ upper blocks preserves $\min(K, \cdot)$ of the total segment weight by induction on the mirror pairs. Next, $\mathcal{C}(b)$ sorts all $2^{a-1}$ upper blocks in parallel by Lemma~\ref{lem:cleanup} without changing any block weight, restoring the exact precondition for $a - 1$ on quotient $2Q + 1$. Part (2) applies Lemma~\ref{lem:cleanup} one final time to the bitonic output block $[\beta_{\mathrm{top}}, N)$, and both length formulas follow by induction on $a$.
 \end{proof}
 
-Table~\ref{tab:mmerge} lists the key concrete warp and multi-warp schedules generated by Theorem~\ref{thm:halfmirror} alongside SAT-certified lower bounds on small sizes; all $(K + 1)^M$ precondition states are also exhaustively verified.
+Because every layer in $\mathcal{H}_{\mathrm{u}}(a, b)$ and $\mathcal{H}_{\mathrm{s}}(a, b)$ uses uniform ascending orientation, any schedule from Theorem~\ref{thm:halfmirror} lowers directly to branchless warp shuffles with zero shared memory and zero bitonic direction masks. For example, $\mathcal{H}_{\mathrm{s}}(2, 3)$ merges four sorted 8-lane runs across a 32-lane warp in 8 shuffles (and $\mathcal{H}_{\mathrm{u}}(2, 3)$ reaches unordered Top-8 in 5 shuffles, versus 9 for bitonic merging, a $1.80\times$ shuffle cut):
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+{\footnotesize
+\begin{verbatim}
+__device__ __forceinline__ int mmerge_4x8_sorted(int v, int lane) {
+    const int masks[8] = {31, 4, 2, 1, 15, 4, 2, 1};
+    #pragma unroll
+    for (int s = 0; s < 8; ++s) {
+        int m = masks[s];
+        int o = __shfl_xor_sync(0xffffffffu, v, m);
+        v = ((lane ^ m) < lane) ? max(v, o) : min(v, o);
+    }
+    return v;
+}
+\end{verbatim}
+}
+\end{minipage}\par\smallskip
+
+Table~\ref{tab:mmerge} summarizes concrete warp and multi-warp schedules generated by Theorem~\ref{thm:halfmirror} alongside SAT-certified lower bounds on small sizes; all $(K + 1)^M$ precondition states are also exhaustively verified.
 
 \begin{table}[t]
 \centering
@@ -225,11 +246,13 @@ $4 \times 16 \to \mathrm{Top}\text{-}16$ / $\mathrm{STop}\text{-}16$ & 64 & \tex
 
 Production LLM and vector-search kernels routinely process $N \in \{64, 128, 256, 512, 1024\}$ items per warp, assigning $R = N/L$ registers to each lane. Theorem~\ref{thm:halfmirror} underpins three multi-register pure-XOR constructions, backed by 183 single-issue 32-lane warp circuits formally verified over all $2^N$ or precondition inputs via CaDiCaL~\cite{BiereCaDiCaL} Tseitin UNSAT proofs.
 
-\paragraph{Exact register halving.}
+\subsection{Exact Register Halving}
+
 When each lane holds $R$ items, we first sort the $R$ items locally in registers (0 shuffles) and form sorted runs of length $K$ across lanes. Whenever the active pool holds $2m$ registers per lane ($2mL \ge 2K$), a single half-mirror reflection across paired sorted runs discards the lower half of registers immediately, reducing $2m \to m$ in $m$ shuffles (one synchronization stage). Repeating until $m = 1$ leaves a single register per lane, which Theorem~\ref{thm:halfmirror} finishes. For $N = 1024, K = 8$, exact register halving uses only \textbf{26 shuffles} (17 stages) versus 480 for full bitonic sort, an \textbf{$18.46\times$ shuffle cut} proved over all $2^{1024}$ Boolean inputs in $3.16\,\mathrm{s}$ (Table~\ref{tab:moe-ssa}).
 
-\paragraph{One-word float-only SSA thresholds.}
-Block-sparse attention (NSA, MoBA, Quest) and speculative decoding (EAGLE-2/3) often require only the $K$-th largest score $\tau$ (or the bitmask of elements exceeding $\tau$) rather than sorted key-index pairs. Carrying a 32-bit payload index through a network doubles shuffle word bandwidth. Keeping the network strictly float-only and ending with a $\min$-reduction over the $\TopK$ block produces the exact threshold $\tau$, cutting shuffle word bandwidth by $2\times$ over register-halving key-value networks and by $6.32\times$ to $30.0\times$ over bitonic key-value sort (Table~\ref{tab:moe-ssa}).
+\subsection{One-Word Float-Only SSA Thresholds}
+
+Block-sparse attention (NSA, MoBA, Quest) and speculative decoding (EAGLE-2/3) frequently require only the $K$-th largest score $\tau$ (or the bitmask of elements exceeding $\tau$) rather than sorted key-index pairs. Carrying a 32-bit payload index alongside each score doubles shuffle word bandwidth and register pressure. Keeping the selection network strictly float-only and finishing with a $\min$-reduction over the $\TopK$ block produces the exact threshold $\tau$, cutting shuffle word bandwidth by $2\times$ over register-halving key-value networks and by $6.32\times$ to $30.0\times$ over bitonic key-value sort (Table~\ref{tab:moe-ssa}).
 
 \begin{table}[t]
 \centering
@@ -256,19 +279,20 @@ NSA(512, 32) & 1-word SSA $\tau$ & 72 & 19 & 240 (480 KV) & $3.33\times$ ($6.67\
 \end{tabular}
 \end{table}
 
-\paragraph{Bounded-slack streaming loops.}
-In graph-based ANN search (cuVS CAGRA~\cite{Ootomo2024CAGRA}), a warp maintains a candidate pool $Q$ of size $R_{\text{keep}} > K$ (such as $R_{\text{keep}} = 16$ or $32$ for Recall@10) across 20 or more graph hops. Keeping $Q$ sorted after every hop wastes shuffles. A \emph{bounded-slack} network guarantees only that every true $\TopK$ key lands inside the $R_{\text{keep}}$ kept lanes, guaranteeing \textbf{0\% recall loss} across arbitrary hop counts while deferring sorting until the final output.
+\subsection{Bounded-Slack Streaming Loops}
+
+In graph-based ANN search (cuVS CAGRA~\cite{Ootomo2024CAGRA}), a warp maintains a candidate pool $Q$ of size $R_{\text{keep}} > K$ (such as $R_{\text{keep}} = 16$ or $32$ for Recall@10) across 20 or more graph hops. Re-sorting $Q$ after every hop wastes shuffles. A \emph{bounded-slack} network guarantees only that every true $\TopK$ key lands inside the $R_{\text{keep}}$ retained lanes, ensuring \textbf{0\% recall loss} across arbitrary hop counts while deferring final sorting until traversal terminates.
 
 For single-warp $N = 32$, SAT synthesis finds the non-power-of-two half-mirror schedule \code{[1, 2, 4, 8, 15, 16]}, which solves from-scratch Top-10-in-16 in \textbf{6 shuffles} ($2.50\times$ fewer than bitonic's 15). For multi-register infinite loops (22 verified circuits up to $2^{288}$ UNSAT), an unsorted-$Q_{32}$ loop for Top-10-in-32 ingests batches $B_{32}, B_{64}, B_{128}, B_{256}$ in \textbf{9, 18, 26, and 34 shuffles} ($7.06\times$ fewer than bitonic's 240 at $B_{256}$; $Q_{32} + B_{32}$ verified over $2^{64}$ inputs in $0.0125\,\mathrm{s}$). An inductive $2 \times 16$ block-sorted $Q_{32}$ loop for Top-16-in-32 ingests $B_{32}, B_{64}, B_{128}, B_{256}$ in \textbf{14, 21, 29, and 37 shuffles}, verified over all $17^2 \cdot 2^{|B|}$ precondition states.
 
 \section{Dual-Issue Warp-ILP Scheduling and Vector-Search Merges}
 \label{sec:ilp}
 
-Benchmarking two verified $8 \times 2 = 16 \to \mathrm{Top}\text{-}8$ multi-item warp circuits on an NVIDIA H100 revealed a crucial microarchitectural fact. A circuit using only \textbf{7 single-register shuffles} (\code{[7, 4, 2, 1, 7, 7, 4]}), strictly beating the 10 shuffles of $8 \times 2$ bitonic sort, took \textbf{0.250\,ms} on Hopper silicon, whereas a 5-stage dual-issue schedule issuing \emph{two independent shuffles per stage} (10 shuffles total) took \textbf{0.137\,ms}, a \textbf{$1.82\times$ wall-clock speedup}. Because each \shfl{} incurs multi-cycle shuffle pipeline latency, serial dependent shuffles stall the warp scheduler while $R \in \{2, 4\}$ back-to-back independent shuffles hide latency via instruction-level parallelism (ILP). On Hopper and Blackwell GPUs, \textbf{stage depth $S$ dominates raw shuffle count}.
+Benchmarking two verified $8 \times 2 = 16 \to \mathrm{Top}\text{-}8$ multi-item warp circuits on an NVIDIA H100 exposed a central microarchitectural constraint. A circuit using only \textbf{7 single-register shuffles} (\code{[7, 4, 2, 1, 7, 7, 4]}), strictly beating the 10 shuffles of $8 \times 2$ bitonic sort, took \textbf{0.250\,ms} on Hopper silicon, whereas a 5-stage dual-issue schedule issuing \emph{two independent shuffles per stage} (10 shuffles total) took \textbf{0.137\,ms}, a \textbf{$1.82\times$ wall-clock speedup}. Because each \shfl{} incurs multi-cycle shuffle pipeline latency, serial dependent shuffles stall the warp scheduler while $R \in \{2, 4\}$ back-to-back independent shuffles hide latency via instruction-level parallelism (ILP). On Hopper and Blackwell GPUs, \textbf{stage depth $S$ dominates raw shuffle count}.
 
-We therefore model an $L$-lane, $R$-register-per-lane ($R \in \{2, 4\}$) warp circuit as alternating free in-lane register sorts ($0$ shuffles, $0$ stages: 1 comparator for $R = 2$, 5 comparators for $R = 4$) with parallel shuffle stages of unit stage cost $S = 1$ executing up to $R$ independent shuffles. Each parallel stage either pairs $(\text{lane } i, \text{slot } c)$ with $(\text{lane } i \xor m_c, \text{slot } c)$ across slots $c \in \{0, \dots, R - 1\}$ (same-slot parallel) or pairs $(\text{lane } i, \text{slot } c)$ with $(\text{lane } i \xor m, \text{slot } R - 1 - c)$ across all slots (cross-slot antipodal), which performs a multi-register half-mirror merge in a single stage with zero pre-shuffle selects.
+We therefore model an $L$-lane, $R$-register-per-lane ($R \in \{2, 4\}$) warp circuit as alternating free in-lane register sorts ($0$ shuffles, $0$ stages: 1 comparator for $R = 2$, 5 comparators for $R = 4$) with parallel shuffle stages of unit stage cost $S = 1$ executing up to $R$ independent shuffles. Each parallel stage executes either a \emph{same-slot parallel} exchange, pairing $(\text{lane } i, \text{slot } c)$ with $(\text{lane } i \xor m_c, \text{slot } c)$ across slots $c \in \{0, \dots, R - 1\}$, or a \emph{cross-slot antipodal} exchange, pairing $(\text{lane } i, \text{slot } c)$ with $(\text{lane } i \xor m, \text{slot } R - 1 - c)$ across all slots. The cross-slot antipodal stage performs a multi-register half-mirror merge in a single stage with zero pre-shuffle selects.
 
-Using this model, we synthesized and verified 18 multi-item ILP circuits (up to $2^{128}$ CaDiCaL UNSAT) and 15 FAISS WarpSelect and BlockSelect circuits~\cite{Johnson2021FAISS}. In WarpSelect, a 32-lane warp maintains a persistent queue $Q$ of size $K \in \{8, 16, 32\}$ and ingests an unsorted batch $B_{32}$ per iteration; standard FAISS takes $19$ stages for $K \in \{8, 16\}$ and $20$ stages for $K = 32$. Placing $Q$ in lanes $0..(K/2 - 1)$ and $B_{32}$ in lanes $16..31$ (2 registers/lane) hides multi-block queue merges ($2 \times 4$, $2 \times 8$, $4 \times 4$, $4 \times 8$, costing 3 to 7 stages) completely behind the 9-to-10-stage reduction of $B_{32}$. For the $8 \times 2$ final merge ($2 \times 4 + 1 \times 8 \to 2 \times 4$), we further proved $S = 2$ UNSAT ($0.039\,\mathrm{s}$), certifying $S = 3$ as exact stage minimum. In BlockSelect, a single 32-lane warp loads $M \in \{4, 8\}$ sorted warp runs of length $K \in \{16, 32\}$ into $R \in \{2, 4\}$ registers/lane and merges them with cross-slot antipodal half-mirror stages and zero shared-memory passes after the initial load. Table~\ref{tab:ilp-faiss} summarizes the headline circuits; the full 33-circuit ILP and FAISS catalog is archived in the artifact repository.
+Under this cost model, we synthesized and verified 18 multi-item ILP circuits (up to $2^{128}$ CaDiCaL UNSAT) and 15 FAISS WarpSelect and BlockSelect circuits~\cite{Johnson2021FAISS}. In WarpSelect, a 32-lane warp maintains a persistent queue $Q$ of size $K \in \{8, 16, 32\}$ and ingests an unsorted batch $B_{32}$ per iteration; standard FAISS takes $19$ stages for $K \in \{8, 16\}$ and $20$ stages for $K = 32$. Placing $Q$ in lanes $0..(K/2 - 1)$ and $B_{32}$ in lanes $16..31$ (2 registers/lane) hides multi-block queue merges ($2 \times 4$, $2 \times 8$, $4 \times 4$, $4 \times 8$, costing 3 to 7 stages) completely behind the 9-to-10-stage reduction of $B_{32}$. For the $8 \times 2$ final merge ($2 \times 4 + 1 \times 8 \to 2 \times 4$), we further proved $S = 2$ UNSAT ($0.039\,\mathrm{s}$), certifying $S = 3$ as exact stage minimum. In BlockSelect, a single 32-lane warp loads $M \in \{4, 8\}$ sorted warp runs of length $K \in \{16, 32\}$ into $R \in \{2, 4\}$ registers/lane and merges them with cross-slot antipodal half-mirror stages and zero shared-memory passes after the initial load. Table~\ref{tab:ilp-faiss} summarizes the headline circuits; the full 33-circuit ILP and FAISS catalog is archived in the artifact repository.
 
 \begin{table}[t]
 \centering
@@ -299,7 +323,7 @@ BlockSelect & $8{\times}16 \to \mathrm{Top}\text{-}16$ / $\mathrm{STop}$ & \text
 \section{64-Lane Wavefront (\texorpdfstring{\code{wave64}}{wave64}) Pure-XOR Catalog}
 \label{sec:wave64}
 
-AMD CDNA GPUs (MI300X, MI350X) execute 64-lane wavefronts in which \shflamd{} takes a uniform 6-bit mask $m \in \{1, \dots, 63\}$. Standard 64-lane bitonic sort requires 21 shuffles at $N = 64$, and $54, 132, 312, 720$ shuffles at $N = 128, 256, 512, 1024$. Because Theorem~\ref{thm:halfmirror} holds for all powers of two, our half-mirror and register-halving constructions extend directly to 64 lanes.
+AMD CDNA GPUs (MI300X, MI350X) execute 64-lane wavefronts in which \shflamd{} accepts a uniform 6-bit mask $m \in \{1, \dots, 63\}$, lowering to DPP or \code{ds\_swizzle\_b32} / \code{ds\_bpermute\_b32} cross-lane instructions. Standard 64-lane bitonic sort requires 21 shuffles at $N = 64$, and $54, 132, 312, 720$ shuffles at $N = 128, 256, 512, 1024$. Because Theorem~\ref{thm:halfmirror} holds for all powers of two, our half-mirror and register-halving constructions transfer directly to 64 lanes.
 
 We synthesized and formally verified 33 \code{wave64} pure-XOR circuits (CaDiCaL UNSAT from $2^{64}$ up to $2^{1024}$). Single-register $\TopK$ ($N = 64$) takes $D = 10, 13, 15, 16, 16$ unordered shuffles (and $11, 15, 18, 20, 21$ sorted) for $K = 2, 4, 8, 16, 32$. For bounded-slack selection with 0\% recall loss, SAT synthesis yields the 10-shuffle schedule \code{[1, 2, 4, 8, 16, 32, 3, 6, 12, 63]} for Top-16-in-32 ($2.10\times$ vs.\ bitonic), alongside Top-8-in-16 and Top-32-in-48 in $D = 12$ and Top-24-in-32 in $D = 13$. Multi-way merges reach $D = 1, 6, 9, 10$ unordered shuffles for $2 \times 32$, $4 \times 16$ (with $D = 4$ proved UNSAT over power-of-two and half-mirror masks in $5.45\,\mathrm{s}$), $8 \times 8$, and $16 \times 4$. Exact register-halving for $1024 \to 8$ ($R = 16$) uses only \textbf{27 unordered / 30 sorted shuffles} (18 / 21 stages) versus 720 for bitonic sort, a \textbf{$26.67\times$ / $24.00\times$ shuffle cut} proved over $2^{1024}$ inputs in $31.1\,\mathrm{s}$. Finally, dropping any single early mask-1 layer (layer $0, 2, 5, 9,$ or $14$) from 64-lane bitonic sort preserves the exact middle pair $\{31, 32\}$ across all $2^{64}$ inputs, yielding a sub-bitonic 64-element median in $D = 20 < 21$ shuffles (analogous to SAT-discovered medians at $N = 8$ in $D = 5$ and $N = 16$ in $D = 9$), while half-mirror symmetry extracts simultaneous $\mathrm{Bot}\text{-}K$ and $\mathrm{Top}\text{-}K$ trimmed means in $D = 15$ ($K = 8$) and $D = 16$ ($K = 16$). Table~\ref{tab:wave64} summarizes representative circuits from the 33-circuit catalog.
 
@@ -330,7 +354,9 @@ Order Stat & Trimmed-8 / Median-64 & 15 / \textbf{20} & n/a & 21 & $1.40{\times}
 
 We lowered the verified circuits directly to CUDA and benchmarked them on live NVIDIA Hopper GPUs: an H200 (\code{sm\_90}, CUDA 13.0) for the CAGRA, NSA/EAGLE-3, and MoE workloads, and an H100 (\code{sm\_90}, CUDA 12.8) for multi-warp selection, dual-issue warp-ILP, and Hopper DPX (\code{VIMNMX3}) register streaming. Every benchmark verified 100\% bit-exact agreement against reference sorts prior to timing.
 
-Table~\ref{tab:live-gpu} summarizes the wall-clock results. On H200, 1-word float-only SSA thresholds deliver \textbf{$10.32\times$} over bitonic key-value sort and \textbf{$15.77\times$} over \code{CUB::WarpMergeSort} on EAGLE-3(256, 8), and $8.27\times$ / $13.35\times$ on NSA(512, 32); bounded-slack NSA(256) Top-16-in-32 reaches $8.05\times$ vs.\ bitonic and $12.31\times$ vs.\ CUB. Exact register-halving MoE routing achieves $2.44\times$ vs.\ bitonic ($3.54\times$ vs.\ CUB) on Qwen3-MoE(128, 8) and $4.22\times$ vs.\ bitonic ($6.73\times$ vs.\ CUB) on DeepSeek-V3(256, 8). On 20-hop infinite CAGRA streaming loops, zero-sort Top-10-in-32 reaches \textbf{313.8M queries/s} for $Q_{32} + B_{32}$ ($1.92\times$ over an optimistic bitonic-plus-merge baseline), scaling to $1.93\times$ for $Q_{32} + B_{128}$ (26 shuffles), $2.69\times$ for $Q_{32} + B_{256}$ (34 shuffles), and \textbf{$3.08\times$} for exact register-halving $Q_8 + B_{256}$ (29 shuffles). On H100, half-mirror $4 \times 8$ and $8 \times 4$ merges deliver \textbf{$3.3\times$ to $8.3\times$} in multi-warp \code{TOP\_K}, 5-stage dual-issue $8 \times 2$ beats 7 serial stages by $1.82\times$ ($0.137\,\mathrm{ms}$ vs.\ $0.250\,\mathrm{ms}$), and weakening the DPX streaming invariant from a sorted 4-run to two sorted pairs ($2 \times 2 + 4 \to 2 \times 2$) cuts live instructions from 21 to 19 and trims H100 latency by $9.4\%$ ($0.0339\,\mathrm{ms}$ vs.\ $0.0371\,\mathrm{ms}$).
+Table~\ref{tab:live-gpu} reports the wall-clock results across all four kernel classes. On H200, 1-word float-only SSA thresholds eliminate payload shuffles and shared-memory staging, delivering \textbf{$10.32\times$} over bitonic key-value sort and \textbf{$15.77\times$} over \code{CUB::WarpMergeSort} on EAGLE-3(256, 8), $6.64\times$ / $10.15\times$ on NSA(256, 16), and $8.27\times$ / $13.35\times$ on NSA(512, 32); bounded-slack NSA(256) Top-16-in-32 reaches $8.05\times$ vs.\ bitonic and $12.31\times$ vs.\ CUB. On MoE routing, exact register halving delivers $2.44\times$ vs.\ bitonic ($3.54\times$ vs.\ CUB) on Qwen3-MoE(128, 8) and $4.22\times$ vs.\ bitonic ($6.73\times$ vs.\ CUB) on DeepSeek-V3(256, 8).
+
+On 20-hop infinite CAGRA streaming loops, zero-sort bounded-slack Top-10-in-32 reaches \textbf{313.8M queries/s} for $Q_{32} + B_{32}$ ($1.92\times$ over an optimistic bitonic-plus-merge baseline), scaling to $1.93\times$ for $Q_{32} + B_{128}$ (26 shuffles), $2.69\times$ for $Q_{32} + B_{256}$ (34 shuffles), and \textbf{$3.08\times$} for exact register-halving $Q_8 + B_{256}$ (29 shuffles). On H100, half-mirror $4 \times 8$ and $8 \times 4$ merges deliver \textbf{$3.3\times$ to $8.3\times$} in multi-warp \code{TOP\_K} with zero shared-memory merge passes, 5-stage dual-issue $8 \times 2$ outperforms 7 serial stages by $1.82\times$ ($0.137\,\mathrm{ms}$ vs.\ $0.250\,\mathrm{ms}$), and weakening the DPX streaming invariant from a sorted 4-run to two sorted pairs ($2 \times 2 + 4 \to 2 \times 2$) cuts live instructions from 21 to 19 and trims H100 latency by $9.4\%$ ($0.0339\,\mathrm{ms}$ vs.\ $0.0371\,\mathrm{ms}$).
 
 \begin{table}[t]
 \centering
@@ -366,15 +392,15 @@ Live silicon measurements were taken on NVIDIA H200 and H100 (\code{sm\_90}). Ou
 \section{Formal Verification and Artifacts}
 \label{sec:artifacts}
 
-All mathematical proofs, verified circuit catalogs (200+ single-issue warp, dual-issue ILP, FAISS, and \code{wave64} records), and benchmark scripts are public at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). The algebraic theory in Section~\ref{sec:halfmirror} is machine-checked in pure core Lean~4.35.0 inside \code{proofs/\allowbreak HalfMirrorMerge.lean} (namespace \code{HalfMirrorMerge}, zero external imports, zero \code{sorry}), depending strictly on standard Lean axioms (\code{[propext, Classical.choice, Quot.sound]} for correctness and \code{[propext, Quot.sound]} for depth formulas). Table~\ref{tab:lean-map} maps paper results to Lean declarations and artifact directories.
+All mathematical proofs, verified circuit catalogs (200+ single-issue warp, dual-issue ILP, FAISS, and \code{wave64} records), and benchmark scripts are publicly available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). The algebraic theory in Sections~\ref{sec:prelim} and~\ref{sec:halfmirror} is machine-checked in pure core Lean~4.35.0 inside \code{proofs/\allowbreak HalfMirrorMerge.lean} (namespace \code{HalfMirrorMerge}, zero external imports, zero \code{sorry}), depending strictly on standard Lean axioms (\code{[propext, Classical.choice, Quot.sound]} for correctness and \code{[propext, Quot.sound]} for depth formulas). Table~\ref{tab:lean-map} maps paper results to Lean declarations and artifact directories.
 
 \begin{table}[t]
 \centering
-\caption{Mapping of paper theorems and catalogs to Lean~4 declarations (\code{proofs/HalfMirrorMerge.lean}) and repository artifacts.}
+\caption{Mapping of paper theorems and catalogs to Lean~4 declarations (\code{proofs/\allowbreak HalfMirrorMerge.lean}) and repository artifacts.}
 \label{tab:lean-map}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.58\linewidth}@{}}
 \toprule
 Paper Result & Lean~4 Declaration / Artifact Path \\
 \midrule
@@ -392,7 +418,8 @@ Table~\ref{tab:live-gpu} Hopper benchmarks & \texttt{records/warp/}, \texttt{rec
 \end{table}
 
 Reproducing the Lean verification, CaDiCaL/Rust build, CUDA emission, and H100 benchmark requires four commands:
-{\small
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+{\footnotesize
 \begin{verbatim}
 lean proofs/HalfMirrorMerge.lean
 ./scripts/build-cadical.sh && cargo build --release
@@ -401,27 +428,25 @@ lean proofs/HalfMirrorMerge.lean
 modal run scripts/bench_h100_stream_tier.py
 \end{verbatim}
 }
+\end{minipage}\par\smallskip
 
 \paragraph{Use of AI.}
 AI coding and reasoning assistants assisted with circuit search, Lean~4 tactic development, and manuscript drafting. All mathematical theorems are independently machine-checked by pure core Lean~4.35.0 with standard axioms only, all finite circuits are verified by CaDiCaL Tseitin UNSAT proofs, and all GPU measurements come from live NVIDIA H200 and H100 runs with bit-exact output checks.
 
 \section{Conclusion}
+\label{sec:conclusion}
 
 Uniform-mask warp shuffles restrict routing to hypercube involutions, yet they do not force selection kernels to pay for full bitonic sorting. Interleaving half-mirror reflections with bitonic cleanups merges $M = 2^a$ sorted runs of length $K = 2^b$ in $(a - 1)b + a$ unordered and $a(b + 1)$ sorted shuffles for all powers of two, machine-checked in Lean~4. Paired with register halving, 1-word float-only thresholds, bounded-slack streaming invariants, and stage-minimal dual-issue scheduling, this single primitive cuts shuffles up to $26.67\times$ on 64-lane wavefronts and yields up to $15.77\times$ live wall-clock speedup on NVIDIA Hopper GPUs.
 
-\begin{thebibliography}{9}
+{\small
+\begin{thebibliography}{12}
+\setlength{\itemsep}{2pt}
+
+\bibitem{Alabi2012}
+T.~Alabi, J.~D. Blanchard, B.~Gordon, and R.~Steinbach, ``Fast $k$-selection algorithms for graphics processing units,'' \emph{ACM Journal of Experimental Algorithmics}, vol.~17, art.~4.2, pp.~4.2:1--4.2:29, 2012.
 
 \bibitem{Batcher1968}
 K.~E. Batcher, ``Sorting networks and their applications,'' in \emph{Proceedings of the AFIPS Spring Joint Computer Conference}, vol.~32, pp.~307--314, 1968.
-
-\bibitem{Knuth1998}
-D.~E. Knuth, \emph{The Art of Computer Programming, Volume 3: Sorting and Searching}, 2nd ed., Addison-Wesley, 1998.
-
-\bibitem{Johnson2021FAISS}
-J.~Johnson, M.~Douze, and H.~J{\'e}gou, ``Billion-scale similarity search with GPUs,'' \emph{IEEE Transactions on Big Data}, vol.~7, no.~3, pp.~535--547, 2021.
-
-\bibitem{Ootomo2024CAGRA}
-H.~Ootomo, A.~Naruse, C.~Nolet, R.~Tamura, T.~Wang, and J.~Wang, ``CAGRA: Highly parallel graph construction and approximate nearest neighbor search for GPUs,'' in \emph{IEEE International Conference on Data Engineering (ICDE)}, 2024.
 
 \bibitem{BiereCaDiCaL}
 A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks, and F.~Pollitt, ``CaDiCaL 2.0,'' in \emph{Computer Aided Verification (CAV)}, LNCS, Springer, 2024.
@@ -429,12 +454,31 @@ A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks, and F.~Pollitt, ``CaDiC
 \bibitem{DeepSeekV3}
 DeepSeek-AI, ``DeepSeek-V3 Technical Report,'' arXiv:2412.19437, 2024.
 
-\bibitem{YuanNSA}
-J.~Yuan, H.~Gao, D.~Dai, J.~Luo, L.~Zhao, Z.~Zhang, Z.~Xie, Y.~X. Wei, L.~Wang, Z.~Xiao, et~al., ``Native Sparse Attention: Hardware-aligned and natively trainable sparse attention,'' arXiv:2502.11089, 2025.
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Automated Deduction (CADE 28)}, LNCS vol.~12699, pp.~625--635, Springer, 2021.
+
+\bibitem{Johnson2021FAISS}
+J.~Johnson, M.~Douze, and H.~J{\'e}gou, ``Billion-scale similarity search with GPUs,'' \emph{IEEE Transactions on Big Data}, vol.~7, no.~3, pp.~535--547, 2021.
+
+\bibitem{Knuth1998}
+D.~E. Knuth, \emph{The Art of Computer Programming, Volume 3: Sorting and Searching}, 2nd ed., Addison-Wesley, 1998.
 
 \bibitem{LiEAGLE}
 Y.~Li, F.~Wei, C.~Zhang, and H.~Zhang, ``EAGLE-2: Faster inference of language models with dynamic draft trees,'' in \emph{EMNLP}, 2024.
 
+\bibitem{NVIDIACCCL}
+NVIDIA Corporation, ``CUDA Core Compute Libraries (CCCL): CUB and Thrust,'' \url{https://github.com/NVIDIA/cccl}, 2024.
+
+\bibitem{Ootomo2024CAGRA}
+H.~Ootomo, A.~Naruse, C.~Nolet, R.~Tamura, T.~Wang, and J.~Wang, ``CAGRA: Highly parallel graph construction and approximate nearest neighbor search for GPUs,'' in \emph{IEEE International Conference on Data Engineering (ICDE)}, 2024.
+
+\bibitem{YuanNSA}
+J.~Yuan, H.~Gao, D.~Dai, J.~Luo, L.~Zhao, Z.~Zhang, Z.~Xie, Y.~X. Wei, L.~Wang, Z.~Xiao, et~al., ``Native Sparse Attention: Hardware-aligned and natively trainable sparse attention,'' arXiv:2502.11089, 2025.
+
+\bibitem{Zhang2023AIR}
+J.~Zhang, A.~Naruse, X.~Li, and Y.~Wang, ``Parallel Top-K algorithms on GPU: A comprehensive study and new methods,'' in \emph{Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC '23)}, ACM, 2023.
+
 \end{thebibliography}
+}
 
 \end{document}

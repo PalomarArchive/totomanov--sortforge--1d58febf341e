@@ -2,6 +2,7 @@
 
 \usepackage[margin=1.25in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{microtype}
@@ -19,8 +20,9 @@
 
 \newcommand{\DM}{D_M}
 \newcommand{\ce}[2]{(#1,#2)}
+\newcommand{\us}{\_\allowbreak}
 
-\title{Optimal Depth of Median Selection Networks for up to 16 Inputs}
+\title{\textbf{Optimal Depth of Median Selection Networks for up to 16 Inputs}}
 \author{Anton Totomanov\\
 \small ORCID: \href{https://orcid.org/0009-0006-9055-602X}{0009-0006-9055-602X} \quad \texttt{totomanov@protonmail.com}\\
 \small Artifacts and proofs: \url{https://github.com/totomanov/sortforge}}
@@ -30,26 +32,40 @@
 \maketitle
 
 \begin{abstract}
-We determine the minimum parallel depth $\DM(N)$ of median selection networks for all $N \le 16$. Under the standard unordered-median convention for even $N$, the exact sequence for $N = 1, \dots, 16$ is $0, 0, 3, 2, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 9, 8$, showing $\DM(2k) = \DM(2k-1) - 1$ for $2 \le k \le 8$. Machine-checked structural reductions, two-slice prefix subsumption, and SAT refutation prove $\DM(13) = 9$, $\DM(14) = 8$, and $M_7(12) \ge 29$, and double-deletion monotonicity closes $\DM(15) = 9$ and $\DM(16) = 8$. We also obtain $38$ improved sorting and median networks for $29 \le N \le 64$.
+We determine the minimum parallel depth $\DM(N)$ of median selection networks for all $N \le 16$. Under the standard unordered-median convention for even $N$, the exact sequence for $N = 1, \dots, 16$ is $0, 0, 3, 2, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 9, 8$, establishing that $\DM(2k) = \DM(2k-1) - 1$ holds for every $2 \le k \le 8$. Structural symmetry, standardization, and output-pinning reductions machine-checked in pure core Lean~4.35.0 combine with two-slice Layer-$2$ prefix subsumption, channel-permutation window compression, and CaDiCaL SAT refutation to prove $\DM(13) = 9$, $\DM(14) = 8$, and $M_7(12) \ge 29$; double-deletion monotonicity then closes $\DM(15) = 9$ and $\DM(16) = 8$. We also obtain $38$ strictly nondominated sorting and median networks for $29 \le N \le 64$, independently verified across all $2^N$ binary inputs.
 \end{abstract}
 
+\medskip
+\noindent\textbf{Keywords:} Median selection networks, comparator networks, parallel depth optimality, SAT solving, prefix subsumption, cube-and-conquer, Lean~4, automated reasoning.
+
 \section{Introduction}
+\label{sec:intro}
 
-A comparator network on $N$ wires computes an oblivious sequence of compare-exchange operations $\ce{i}{j}$, each placing $\min(x_i, x_j)$ on wire $i$ and $\max(x_i, x_j)$ on wire $j$. Comparators acting on pairwise disjoint wires may execute concurrently in one parallel layer, and the \emph{depth} of a network is the number of layers. For odd $N = 2k+1$, a \emph{median network} places the $(k+1)$-st smallest input on a designated output wire. For even $N = 2k$, we adopt the standard unordered-median convention used in hardware median filters and the SorterHunter archive~\cite{dobbelaere}: the network must place the two middle elements (ranks $k$ and $k+1$, $1$-indexed) on two designated output wires, in either order. Let $\DM(N)$ denote the minimum depth of a median network on $N$ wires, and let $M_d(N)$ denote the minimum number of comparators in a depth-$d$ median network on $N$ wires.
+A comparator network on $N$ wires computes an oblivious sequence of compare-exchange operations $\ce{i}{j}$, placing $\min(x_i, x_j)$ on wire $i$ and $\max(x_i, x_j)$ on wire $j$. Comparators acting on pairwise disjoint wires execute concurrently in one parallel layer, and the \emph{depth} of a network is the number of layers. For odd $N = 2k+1$, a \emph{median network} places the $(k+1)$-st smallest input on a designated output wire. For even $N = 2k$, we adopt the standard unordered-median convention used in hardware median filters and the SorterHunter archive~\cite{dobbelaere}: the network places the two middle elements (ranks $k$ and $k+1$, $1$-indexed) on two designated output wires, in either order. Let $\DM(N)$ denote the minimum depth of a median network on $N$ wires, and let $M_d(N)$ denote the minimum number of comparators in a depth-$d$ median network on $N$ wires.
 
-For full sorting networks, the minimum depth $D(N)$ for all $N \le 16$ was settled by Bundala and Z\'avodn\'y~\cite{bundala2014} and Codish, Cruz-Filipe, Schneider-Kamp, and Z\'avodn\'y~\cite{codish2014,bundala2017}, resolving a longstanding question from Knuth~\cite{knuth1998}. Median selection networks exhibit an elementary phenomenon absent from full sorting: $\DM(N)$ is not monotone in $N$. Fixing one input wire of any depth-$d$ unordered median network on $2k$ wires to $-\infty$ (Boolean~$0$) forces the two designated output wires to hold the $(k-1)$-st and $k$-th smallest of the remaining $2k-1$ inputs; a single additional comparator on those two wires extracts their maximum, which is the exact median of $2k-1$ inputs. Consequently,
+Unlike full sorting networks, whose minimum depth $D(N)$ is monotone in $N$, median depth $\DM(N)$ is not monotone. Fixing one input wire of any depth-$d$ unordered median network on $2k$ wires to $-\infty$ (Boolean~$0$) forces the two designated output wires to hold the $(k-1)$-st and $k$-th smallest of the remaining $2k-1$ inputs; appending a single comparator on those two wires extracts their maximum, which is the exact median of $2k-1$ inputs. Consequently,
 \begin{equation}
 \label{eq:odd-even}
 \DM(2k-1) \le \DM(2k) + 1 \qquad \text{for all } k \ge 1.
 \end{equation}
-Within each parity class, monotonicity holds by \emph{double deletion}: fixing one input wire to~$0$ and another to~$1$ preserves the median of the remaining $N-2$ inputs, giving $\DM(N-2) \le \DM(N)$ for all $N \ge 3$.
+Within each parity class, monotonicity holds by \emph{double deletion}: fixing one input wire to~$0$ and another to~$1$ preserves the median of the remaining $N-2$ inputs, yielding $\DM(N-2) \le \DM(N)$ for all $N \ge 3$.
 
-Although median correctness depends on only two Hamming-weight slices of $\{0,1\}^N$ rather than all $2^N$ Boolean inputs, direct SAT lower-bound encodings stall well before $N = 13$. Allowing arbitrary comparator directions and floating output wires inflates the search space; even after fixing a maximal first layer, $N = 14$ admits $10{,}269$ non-isomorphic second-layer matchings; dead comparators outside the backward cone of the median wires create unproductive branching; and standard two-sided Tseitin encodings emit redundant propagation clauses. In this paper we resolve these obstacles through a sequence of machine-checked structural reductions paired with two-slice prefix subsumption, channel-permutation window minimization, dynamic backward-cone pruning, one-sided monotone propagation, and adaptive cube-and-conquer. This settles $\DM(N)$ for every $N \le 16$ (showing that~\eqref{eq:odd-even} is tight for all $2 \le k \le 8$) and proves $M_7(12) \ge 29$. Alongside these lower bounds, we obtain $38$ strictly nondominated sorting and median networks for $29 \le N \le 64$.
+Although median correctness depends on only two Hamming-weight slices of $\{0,1\}^N$ rather than all $2^N$ Boolean vectors, direct SAT lower-bound encodings stall before $N = 13$. Arbitrary comparator orientations and floating output positions inflate the search space; even after fixing a maximal first layer, $N = 14$ admits $10{,}269$ non-isomorphic second-layer matchings; dead comparators outside the backward cone of the median wires induce unproductive branching; and standard two-sided Tseitin encodings emit redundant propagation clauses.
 
-Section~\ref{sec:walkthrough} establishes the two-slice characterization and illustrates the odd-even drop on $N = 4$. Section~\ref{sec:reductions} develops the structural reduction lemmas that justify our search space restrictions. Section~\ref{sec:prover} describes the subsumption and SAT architecture, Section~\ref{sec:results} proves our optimality theorems for $N \le 16$, Section~\ref{sec:records} summarizes the improved upper bounds for $29 \le N \le 64$, and Section~\ref{sec:artifacts} documents formal verification and reproducibility.
+\paragraph{Contributions.}
+We resolve these bottlenecks by separating structural proof obligations from finite SAT refutation. First, we formalize and machine-check in pure core Lean~4.35.0 (\texttt{proofs/MedianOptimality.lean}, zero external dependencies, zero \texttt{sorry}) the structural reductions justifying tail standardization, output-wire pinning, even-$N$ final-layer dead-edge elimination, channel-permutation equivariance, self-dual odd-median last-layer symmetry, and arithmetic double-deletion closure. Second, we build a two-slice Layer-$2$ prefix-subsumption and CaDiCaL~3.1.0~\cite{biere2024} prover incorporating channel-permutation active-window minimization, backward fan-in obstruction testing, dynamic backward-cone liveness pruning, one-sided monotone propagation, and adaptive cube-and-conquer. This refutes depth $\DM(N)-1$ for all $5 \le N \le 14$ and size $28$ at $(N,D) = (12,7)$, establishing $\DM(13) = 9$, $\DM(14) = 8$, and $M_7(12) \ge 29$, while double-deletion monotonicity settles $\DM(15) = 9$ and $\DM(16) = 8$. Third, across $29 \le N \le 64$, we obtain $38$ strictly nondominated sorting and median networks improving on SorterHunter~\cite{dobbelaere}, each certified across all $2^N$ binary inputs by at least two independent exact verifiers.
 
-\section{Two-Slice Characterization and Small Cases}
-\label{sec:walkthrough}
+\subsection{Related Work}
+\label{sec:related}
+
+Comparator networks and the $0$-$1$ principle are treated systematically by Knuth~\cite{knuth1998}, who posed the determination of optimal sorting depth $D(N)$ for $N \le 16$. Parberry~\cite{parberry1991} introduced first-layer symmetry reduction to establish the first computer-assisted optimal depth lower bounds $D(9) = D(10) = 7$. Two decades later, Bundala and Z\'avodn\'y~\cite{bundala2014} combined Layer-$2$ prefix subsumption with SAT solving to settle $D(11)$ through $D(16)$, and Codish, Cruz-Filipe, and Schneider-Kamp~\cite{codish2014} accelerated prefix generation and subsumption; their joint journal study~\cite{bundala2017} established the full sequence $D(1..16)$, including the four-wire depth plateau $D(13) = D(14) = D(15) = D(16) = 9$. The same prefix-subsumption and SAT paradigm was extended to minimum comparator count by Codish, Cruz-Filipe, Frank, and Schneider-Kamp~\cite{codish2016}, who proved $S(9) = 25$.
+
+By contrast, exact optimal depths for median selection networks have remained open beyond small $N$, even though strong upper bounds have been accumulated through evolutionary search in Dobbelaere's SorterHunter archive~\cite{dobbelaere}. Our prover adapts the Layer-$2$ subsumption framework of~\cite{bundala2014,codish2014,bundala2017} to the two-slice semantics of median selection, adding dual-slice subsumption, channel-permutation window compression, backward-cone liveness pruning, one-sided propagation, and adaptive cube-and-conquer backed by CaDiCaL~\cite{biere2024}, while mechanically certifying the structural symmetry and standardization lemmas in Lean~4~\cite{demoura2021}.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:prelim} establishes the two-slice characterization and the base cases $N \le 4$. Section~\ref{sec:reductions} develops the structural reduction lemmas. Section~\ref{sec:prover} details the prefix-subsumption and SAT architecture. Section~\ref{sec:results} proves exact optimality for $N \le 16$ and $M_7(12) \ge 29$. Section~\ref{sec:records} summarizes the improved upper bounds for $29 \le N \le 64$ and open problems. Section~\ref{sec:artifacts} delineates the formal verification trust boundary and artifacts, and Section~\ref{sec:conclusion} concludes.
+
+\section{Two-Slice Characterization and Base Cases}
+\label{sec:prelim}
 
 \begin{definition}[Comparator and median networks]
 A \emph{comparator} on wires $\{0, \dots, N-1\}$ is an ordered pair $c = \ce{a}{b}$ with $a \neq b$, acting on $v \in \{0,1\}^N$ by $(c \cdot v)_a = v_a \wedge v_b$, $(c \cdot v)_b = v_a \vee v_b$, and $(c \cdot v)_w = v_w$ for $w \notin \{a,b\}$. A comparator is \emph{standard} if $a < b$. A \emph{network} $C = (c_1, \dots, c_L)$ applies its comparators sequentially, written $C(v)$, and its \emph{depth} is the minimum number of layers (sets of pairwise wire-disjoint comparators) into which $C$ can be partitioned. On real inputs $x \in \mathbb{R}^N$ with sorted order $s_0 \le s_1 \le \dots \le s_{N-1}$, $C$ is a \emph{median network} if:
@@ -59,7 +75,7 @@ A \emph{comparator} on wires $\{0, \dots, N-1\}$ is an ordered pair $c = \ce{a}{
 \end{enumerate}
 \end{definition}
 
-Let $|x| = \sum_{i=0}^{N-1} x_i$ denote the Hamming weight of $x \in \{0,1\}^N$. Testing median correctness reduces to two Hamming-weight slices; notably, in the even case the middle slice $|x| = k$ is unnecessary.
+Let $|x| = \sum_{i=0}^{N-1} x_i$ denote the Hamming weight of $x \in \{0,1\}^N$. Median correctness reduces to two Hamming-weight slices; in particular, the middle slice $|x| = k$ is redundant in the even case.
 
 \begin{proposition}[Two-slice characterization]
 \label{prop:two-slice}
@@ -136,20 +152,18 @@ For even $N = 2k$, monotonicity lifts $|x| = k-1$ to all $|x| \le k-1$ and $|x| 
   % Output
   \node[right] at (12.45,0.6) {$s_1$};
 \end{tikzpicture}
-\caption{The odd-even drop $\DM(3) \le \DM(4) + 1$. Left: the depth-$2$ unordered median network on $4$ wires places $\{s_1, s_2\}$ on wires $\{1,2\}$. Right: fixing wire $0$ to $0$ makes comparators touching wire $0$ redundant (dashed) and leaves $\{s_0, s_1\}$ of $\{x_1, x_2, x_3\}$ on $\{1,2\}$; appending $\ce{1}{2}$ extracts the median $s_1$ on wire $2$ in depth $3$.}
+\caption{The odd-even reduction~\eqref{eq:odd-even} at $k = 2$. Left: the depth-$2$ unordered median network on $4$ wires places $\{s_1, s_2\}$ on wires $\{1,2\}$. Right: fixing wire $0$ to $0$ makes comparators touching wire $0$ redundant (dashed) and leaves $\{s_0, s_1\}$ of $\{x_1, x_2, x_3\}$ on $\{1,2\}$; appending $\ce{1}{2}$ extracts the median $s_1$ on wire $2$ in depth $3$.}
 \label{fig:odd-even}
 \end{figure}
 
-Figure~\ref{fig:odd-even} illustrates $\DM(4) = 2$ and $\DM(3) = 3$. In the depth-$2$ network $L_1 = \{\ce{0}{1}, \ce{2}{3}\}$, $L_2 = \{\ce{0}{2}, \ce{1}{3}\}$, any weight-$1$ input has its single $1$ on wire $1$ or $3$ after $L_1$, and $L_2$ moves it to wire $3$, leaving $(0,0)$ on $\{1,2\}$. By $0 \leftrightarrow 1$ duality, any weight-$3$ input leaves $(1,1)$ on $\{1,2\}$. Proposition~\ref{prop:two-slice} therefore gives $\DM(4) \le 2$. Conversely, a depth-$1$ network compares each wire in $\{1,2\}$ with at most one partner, so placing a single $1$ or a single $0$ on that pair fails on weight $1$ or weight $3$; hence $\DM(4) = 2$. Fixing wire $0$ to $0$ and appending $\ce{1}{2}$ yields a depth-$3$ median network for $N = 3$, matching $\DM(3) = 3$.
-
-The next pair behaves identically. For $N = 5$ ($k=2$), fixing the maximal first layer $\{\ce{0}{1}, \ce{2}{3}\}$ and applying Layer-$2$ subsumption leaves $3$ minimal prefixes (each producing $6$ reachable vectors across weights $2$ and $3$, two of them self-dual); none extends to depth $4$, whereas a $7$-comparator depth-$5$ network exists, so $\DM(5) = 5$. For $N = 6$ ($k=3$), weights $2$ and $4$ leave $3$ minimal Layer-$2$ prefixes out of $29$ candidates; depth $3$ is unsatisfiable, whereas a $10$-comparator depth-$4$ network exists, giving $\DM(6) = 4 = \DM(5) - 1$.
+For $N \le 4$, the optimal depths are immediate from Proposition~\ref{prop:two-slice}: $\DM(1) = \DM(2) = 0$ trivially; for $N = 4$, $L_1 = \{\ce{0}{1}, \ce{2}{3}\}$, $L_2 = \{\ce{0}{2}, \ce{1}{3}\}$ satisfies the weight-$1$ and weight-$3$ conditions on $\{1,2\}$, whereas a depth-$1$ network compares each wire in $\{1,2\}$ with at most one partner and fails on weight $1$ or weight $3$, giving $\DM(4) = 2$. For $N = 3$, any depth-$2$ network contains at most two comparators and cannot separate all three weight-$1$ vectors from all three weight-$2$ vectors on a single output wire, whereas the odd-even reduction of Figure~\ref{fig:odd-even} gives a depth-$3$ network, so $\DM(3) = 3$.
 
 \section{Structural Reductions}
 \label{sec:reductions}
 
-Every symmetry-breaking and pruning step in an UNSAT lower-bound proof must be unconditionally sound. All six structural lemmas below, together with the double-deletion corollaries used in Section~\ref{sec:results}, have been machine-checked in pure core Lean~4 with no external dependencies (exact declaration names are tabulated in Section~\ref{sec:artifacts}).
+Every symmetry-breaking and pruning step in an UNSAT lower-bound proof must be unconditionally sound. All six structural lemmas below, together with the arithmetic double-deletion closure corollaries used in Section~\ref{sec:results}, have their core algebraic statements machine-checked in pure core Lean~4.35.0 (\texttt{proofs/MedianOptimality.lean}); Section~\ref{sec:artifacts} details the exact correspondence and trust boundary.
 
-Let $\overline{v}$ denote the bitwise complement $\overline{v}_w = \neg v_w$, and let $C^{\mathrm{rev}}$ reverse every comparator $\ce{a}{b} \mapsto \ce{b}{a}$. All equivariance identities below follow by induction on network length from the corresponding single-comparator commutation law.
+Let $\overline{v}$ denote the bitwise complement $\overline{v}_w = \neg v_w$, and let $C^{\mathrm{rev}}$ reverse every comparator $\ce{a}{b} \mapsto \ce{b}{a}$. Each equivariance identity below follows by induction on network length from the corresponding single-comparator commutation law.
 
 \begin{lemma}[Monotonicity and duality]
 \label{lem:mono-dual}
@@ -160,7 +174,7 @@ For every comparator network $C$ on $N$ wires and all $u, v \in \{0,1\}^N$:
 \end{enumerate}
 \end{lemma}
 
-In prefix-based lower-bound search, we fix a two-layer prefix $A$ and search only over \emph{standard} tails $T$ (all comparators $\ce{a}{b}$ satisfy $a < b$) with fixed median output wires. The next two lemmas justify standardizing $T$ without modifying $A$ and pinning the output wires.
+In prefix-based lower-bound search, we fix a two-layer prefix $A$ and search only over \emph{standard} tails $T$ (every comparator $\ce{a}{b}$ satisfies $a < b$) with fixed median output wires. The next two lemmas justify standardizing $T$ without modifying $A$ and pinning the output wires.
 
 \begin{lemma}[Tail standardization]
 \label{lem:std-tail}
@@ -186,7 +200,7 @@ Let $C$ be a standard network on $N$ wires, and let $s^{(t)} = 0^t 1^{N-t} \in \
 Every standard comparator fixes every sorted vector $s^{(t)}$. For odd $N = 2k+1$, $s^{(k+1)}_m = 0$ forces $m < k+1$ and $s^{(k)}_m = 1$ forces $m \ge k$, so $m = k$. For even $N = 2k$, $s^{(k+1)}_{m_i} = 0$ forces $m_i \le k$ and $s^{(k-1)}_{m_i} = 1$ forces $m_i \ge k-1$ for $i \in \{1,2\}$; distinctness gives $\{m_1, m_2\} = \{k-1, k\}$.
 \end{proof}
 
-Three further lemmas shrink the SAT formula and split the search space directly.
+Three further lemmas tighten the SAT encoding and halve last-layer branching on self-dual odd prefixes.
 
 \begin{lemma}[Redundant middle comparator]
 \label{lem:even-dead}
@@ -198,29 +212,29 @@ For any distinct wires $a \neq b$ and any $v \in \{0,1\}^N$, a comparator $c = \
 For any permutation $\pi \in S_N$, any network $T$, and any $v \in \{0,1\}^N$, letting $\pi(T)$ relabel each comparator $\ce{a}{b} \mapsto \ce{\pi(a)}{\pi(b)}$ and $(\pi v)_{\pi(w)} = v_w$, we have $(\pi(T))(\pi v) = \pi(T(v))$.
 \end{lemma}
 
-Combining Lemmas~\ref{lem:std-tail} and~\ref{lem:perm-eq}, applying any wire permutation $\pi$ to the two-slice output sets of a prefix $A$ preserves the existence of a valid standard depth-$d_{\mathrm{rem}}$ tail. We exploit this freedom in Section~\ref{sec:prover} to minimize the active-window CNF size independently for each surviving prefix.
+Combining Lemmas~\ref{lem:std-tail} and~\ref{lem:perm-eq}, applying any wire permutation $\pi$ to the two-slice output sets of a prefix $A$ preserves the existence of a valid standard depth-$d_{\mathrm{rem}}$ tail. Section~\ref{sec:prover} uses this freedom to minimize the active-window CNF size independently for each surviving prefix.
 
 \begin{lemma}[Self-dual last-layer symmetry]
 \label{lem:self-dual}
 Let $\rho(w) = N - 1 - w$, let $\widetilde{v}_w = \neg v_{\rho(w)}$, and define the standard dual of a comparator $c = \ce{a}{b}$ by $c^\star = \ce{\rho(b)}{\rho(a)}$. Then $c^\star$ is standard whenever $c$ is standard, and $T^\star(\widetilde{v}) = \widetilde{T(v)}$ for every network $T$. In particular, if $N = 2k+1$ is odd and the output sets of a prefix $A$ satisfy $\widetilde{O_{\mathrm{lo}}(A)} = O_{\mathrm{hi}}(A)$ up to wire permutation, then any standard median tail whose final-layer comparator on wire $k$ connects upward to $v > k$ dualizes to a valid standard tail connecting wire $k$ downward to $\rho(v) < k$.
 \end{lemma}
 
-Thus, for every self-dual odd prefix, we may restrict the final-layer comparator incident to wire $k$ to the lower half ($u < k$) or leave wire $k$ unmatched, halving the last-layer branching.
+Thus, for every self-dual odd prefix, restricting the final-layer comparator incident to wire $k$ to the lower half ($u < k$) or leaving wire $k$ unmatched is exact and halves the last-layer branching factor.
 
-\section{Prefix Subsumption and SAT Encoding}
+\section{Prefix Subsumption and SAT Architecture}
 \label{sec:prover}
 
-Our lower-bound prover follows the two-stage approach introduced for sorting networks by Bundala and Z\'avodn\'y~\cite{bundala2014} and Codish et al.~\cite{codish2014}, adapted specifically to the two-slice structure of median selection.
+Our lower-bound prover adapts the two-stage prefix-subsumption architecture of Bundala and Z\'avodn\'y~\cite{bundala2014} and Codish et al.~\cite{codish2014} to the two-slice structure of median selection.
 
 \subsection{Layer-1 Normalization and Two-Slice Prefix Subsumption}
 
-For pure depth optimality (with no comparator cap), any first layer can be extended to a maximal matching of $\lfloor N/2 \rfloor$ disjoint comparators without increasing depth or violating correctness: adding a comparator to Layer~$1$ only shrinks the set of Boolean vectors entering Layer~$2$, and by Lemma~\ref{lem:perm-eq} all maximal matchings are equivalent to
+For pure depth optimality (no comparator cap), any first layer can be extended to a maximal matching of $\lfloor N/2 \rfloor$ disjoint comparators without increasing depth or violating correctness: adding a comparator to Layer~$1$ only shrinks the set of Boolean vectors entering Layer~$2$, and by Lemma~\ref{lem:perm-eq} all maximal matchings are equivalent to
 \[
 L_1 = \bigl\{\ce{0}{1}, \ce{2}{3}, \dots, \ce{2\lfloor N/2 \rfloor - 2}{2\lfloor N/2 \rfloor - 1}\bigr\}.
 \]
-For size-bounded lower bounds (such as $M_7(12) \ge 29$), we additionally enumerate non-maximal Layer-$1$ matchings of size $r \le \lfloor N/2 \rfloor$, omitting Layer-$2$ comparators between two Layer-$1$ singletons since such edges can be shifted into Layer~$1$ without changing size or depth.
+For size-bounded lower bounds (such as $M_7(12) \ge 29$), we additionally enumerate non-maximal Layer-$1$ matchings of size $r \le \lfloor N/2 \rfloor$, omitting Layer-$2$ comparators between two Layer-$1$ singletons since such edges shift into Layer~$1$ without changing size or depth.
 
-In Layer~$2$, we enumerate standard matchings disjoint from $L_1$ modulo exact symmetry among unused pairs and singletons. For each candidate Layer-$2$ prefix $A$, we compute its exact reachable images on the two critical slices from Proposition~\ref{prop:two-slice}:
+In Layer~$2$, we enumerate standard matchings disjoint from $L_1$ modulo exact symmetry among unused pairs and singletons. For each candidate Layer-$2$ prefix $A$, we compute its exact reachable images on the two critical slices of Proposition~\ref{prop:two-slice}:
 \[
 O_{\mathrm{lo}}(A) = \{A(x) : |x| = w_{\mathrm{lo}}\}, \qquad
 O_{\mathrm{hi}}(A) = \{A(x) : |x| = w_{\mathrm{hi}}\},
@@ -238,7 +252,7 @@ In size-bounded mode, we additionally require $|A| \le |B|$.
 
 By Lemmas~\ref{lem:mono-dual}, \ref{lem:std-tail}, and~\ref{lem:perm-eq}, if $A \preceq B$ and $B$ admits a valid median tail of depth $d_{\mathrm{rem}}$ (and size at most $L - |B|$), then $A$ also admits a valid standard tail of depth $d_{\mathrm{rem}}$ (and size at most $L - |A|$). Pruning the Layer-$2$ candidates to a minimal non-subsumed frontier is therefore exact.
 
-To perform subsumption rapidly over $10{,}269$ candidates at $N = 14$, the prover precomputes for each prefix its column $1$-counts on $O_{\mathrm{lo}}$ and $O_{\mathrm{hi}}$ (for fast necessary-condition rejection and domain filtering), $2$-bit pairwise pattern masks over $\{00, 01, 10, 11\}$ on every wire pair (along with their complements), and superset bitmasks for minimum-remaining-values backtracking. Every candidate witness permutation $\pi$ is verified explicitly across all states of $O_{\mathrm{lo}}(A)$ and $O_{\mathrm{hi}}(A)$ via flat L1-resident bitsets before $B$ is discarded. Parallel striped pre-pruning followed by a deterministic global pass reduces the $10{,}269$ candidates for $N = 14$ to $94$ minimal prefixes in $31.09\,\mathrm{s}$, a $109\times$ reduction.
+To execute subsumption over $10{,}269$ candidates at $N = 14$, the prover precomputes for each prefix its column $1$-counts on $O_{\mathrm{lo}}$ and $O_{\mathrm{hi}}$ (for necessary-condition rejection and domain filtering), $2$-bit pairwise pattern masks over $\{00, 01, 10, 11\}$ on every wire pair (along with their complements), and superset bitmasks for minimum-remaining-values backtracking. Every candidate witness permutation $\pi$ is verified explicitly across all states of $O_{\mathrm{lo}}(A)$ and $O_{\mathrm{hi}}(A)$ via flat L1-resident bitsets before $B$ is discarded. Parallel striped pre-pruning followed by a deterministic global pass reduces the $10{,}269$ candidates for $N = 14$ to $94$ minimal prefixes in $31.09\,\mathrm{s}$, a $109\times$ reduction.
 
 \subsection{Channel-Permutation Window Minimization}
 
@@ -248,7 +262,7 @@ By Lemmas~\ref{lem:std-tail} and~\ref{lem:perm-eq}, we may apply any channel per
 
 \subsection{Backward Fan-In Bound and Cone Pruning}
 
-Before emitting any clauses for a prefix $A$, we test an elementary information-theoretic obstruction. Call a wire $w \in \{0, \dots, N-1\}$ \emph{essential} for $A$ if there exists $x \in O_{\mathrm{lo}}(A)$ with $x_w = 0$ such that flipping wire $w$ to $1$ produces a vector $x \vee 2^w \in O_{\mathrm{hi}}(A)$.
+Before emitting clauses for a prefix $A$, we check an elementary information-theoretic obstruction. Call a wire $w \in \{0, \dots, N-1\}$ \emph{essential} for $A$ if there exists $x \in O_{\mathrm{lo}}(A)$ with $x_w = 0$ such that flipping wire $w$ to $1$ yields a vector $x \vee 2^w \in O_{\mathrm{hi}}(A)$.
 
 \begin{proposition}[Backward fan-in bound]
 \label{prop:lightcone}
@@ -265,11 +279,11 @@ Let $E(A)$ be the set of essential wires of a prefix $A$ on $N$ wires. If $A$ ad
 Define the backward cone $R_t \subseteq \{0, \dots, N-1\}$ inductively from the output: let $R_{d_{\mathrm{rem}}} = \{k\}$ for odd $N = 2k+1$ and $R_{d_{\mathrm{rem}}} = \{k-1, k\}$ for even $N = 2k$. For $t = d_{\mathrm{rem}}-1$ down to $0$, include $u \in R_t$ if $u \in R_{t+1}$ or if layer $t$ contains a comparator connecting $u$ to some $v \in R_{t+1}$. Since comparators in layer $t$ are pairwise wire-disjoint, $|R_t| \le 2|R_{t+1}|$, so $|R_0| \le |R_{d_{\mathrm{rem}}}| \cdot 2^{d_{\mathrm{rem}}}$. By induction, the output values on $R_{d_{\mathrm{rem}}}$ depend only on the input coordinates in $R_0$. If $w \in E(A)$ with witness $x \in O_{\mathrm{lo}}(A)$ and $x' = x \vee 2^w \in O_{\mathrm{hi}}(A)$, then $T(x)$ outputs $0$ on $R_{d_{\mathrm{rem}}}$ while $T(x')$ outputs $1$ on $R_{d_{\mathrm{rem}}}$. Because $x$ and $x'$ differ only at $w$, we must have $w \in R_0$. Hence $E(A) \subseteq R_0$.
 \end{proof}
 
-Prefixes violating Proposition~\ref{prop:lightcone} are refuted immediately without SAT solving. For surviving prefixes, we build a layer-parallel SAT encoding~\cite{codish2014} sharpened by three exact pruning constraints. First, in the final tail layer $d_{\mathrm{rem}}-1$, only comparators incident to the pinned median wire(s) of Lemma~\ref{lem:pinning} are permitted, and for even $N = 2k$ the edge $\ce{k-1}{k}$ is excluded by Lemma~\ref{lem:even-dead}. Second, for each interior layer $t$ from $d_{\mathrm{rem}}-1$ down to $1$, Boolean liveness variables $\mathrm{live}_{t,w}$ track whether wire $w$ can still reach the median output wire(s) through active comparators in layers $t, \dots, d_{\mathrm{rem}}-1$; any comparator $\ce{i}{j}$ in layer $t-1$ is forbidden unless $\mathrm{live}_{t,i} \vee \mathrm{live}_{t,j}$ holds. Third, within the tail, consecutive identical comparators in adjacent layers are forbidden, and as-soon-as-possible left-shifting requires every comparator in tail layer $t+1$ to touch at least one wire used in layer~$t$.
+Prefixes violating Proposition~\ref{prop:lightcone} are refuted without SAT solving. For surviving prefixes, we construct a layer-parallel SAT encoding~\cite{codish2014} sharpened by three exact constraints. First, in the final tail layer $d_{\mathrm{rem}}-1$, only comparators incident to the pinned median wire(s) of Lemma~\ref{lem:pinning} are permitted, and for even $N = 2k$ the edge $\ce{k-1}{k}$ is excluded by Lemma~\ref{lem:even-dead}. Second, for each interior layer $t$ from $d_{\mathrm{rem}}-1$ down to $1$, Boolean liveness variables $\mathrm{live}_{t,w}$ track whether wire $w$ can still reach the median output wire(s) through active comparators in layers $t, \dots, d_{\mathrm{rem}}-1$; any comparator $\ce{i}{j}$ in layer $t-1$ is forbidden unless $\mathrm{live}_{t,i} \vee \mathrm{live}_{t,j}$ holds. Third, within the tail, consecutive identical comparators in adjacent layers are forbidden, and as-soon-as-possible left-shifting requires every comparator in tail layer $t+1$ to touch at least one wire used in layer~$t$.
 
 \subsection{One-Sided Propagation and Adaptive Cube-and-Conquer}
 
-Standard comparator SAT encodings emit both $0$-propagation and $1$-propagation clauses for every input vector. For median selection, however, vectors in $O_{\mathrm{lo}}$ only constrain the median wire(s) to output $0$, while vectors in $O_{\mathrm{hi}}$ only constrain them to output $1$. By monotonicity (Lemma~\ref{lem:mono-dual}), it is equisatisfiable to emit only $1$-propagation clauses for $x \in O_{\mathrm{lo}}$ (ensuring encoded wire values are upper bounds on true values, with output pinned to $0$) and only $0$-propagation clauses for $x \in O_{\mathrm{hi}}$ (ensuring encoded values are lower bounds, with output pinned to $1$). This roughly halves the propagation clauses. We further constant-fold the first tail layer against the concrete input bits of each $x$ and propagate forced constants backward from fixed cube decisions before invoking CaDiCaL~\cite{biere2024}.
+Standard comparator SAT encodings emit both $0$-propagation and $1$-propagation clauses for every input vector. For median selection, vectors in $O_{\mathrm{lo}}$ only constrain the median wire(s) to output $0$, while vectors in $O_{\mathrm{hi}}$ only constrain them to output $1$. By monotonicity (Lemma~\ref{lem:mono-dual}), it is equisatisfiable to emit only $1$-propagation clauses for $x \in O_{\mathrm{lo}}$ (ensuring encoded wire values are upper bounds on true values, with output pinned to $0$) and only $0$-propagation clauses for $x \in O_{\mathrm{hi}}$ (ensuring encoded values are lower bounds, with output pinned to $1$). This roughly halves the propagation clauses. We further constant-fold the first tail layer against the concrete input bits of each $x$ and propagate forced constants backward from fixed cube decisions before invoking CaDiCaL~\cite{biere2024}.
 
 For the hardest instances ($N = 13$ at depth $8$ and $N = 14$ at depth $7$), we use adaptive cube-and-conquer. Each prefix is attempted with a per-cube time budget (typically $30\,\mathrm{s}$); if a cube times out, it is partitioned exhaustively and disjointly on the incident comparator choices of a high-impact wire near the end of the tail (each forced incident edge plus the complementary unmatched/forbidden case) and returned to the work queue. For odd $N$ with $d_{\mathrm{rem}} \ge 6$ (including $N = 13, D = 8$), we pre-split the last two layers around wire $k$, using Lemma~\ref{lem:self-dual} to omit the upper half of final-layer comparators on every self-dual prefix.
 
@@ -287,6 +301,8 @@ and $\DM(2k) = \DM(2k-1) - 1$ holds for every $k \in \{2, \dots, 8\}$.
 
 \begin{table}[t]
 \centering
+\caption{Exact minimum median network depths $\DM(N)$ for $1 \le N \le 16$, paired by $(2k-1, 2k)$ to display the odd-even drop $\DM(2k) = \DM(2k-1) - 1$ for $2 \le k \le 8$. For $5 \le N \le 14$, each lower bound refutes depth $\DM(N)-1$ across all minimal Layer-$2$ prefixes via CaDiCaL UNSAT; $N = 15, 16$ follow from $N = 13, 14$ by double deletion.}
+\label{tab:dm16}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}rrrrl|rrrrl@{}}
@@ -303,12 +319,10 @@ $N$ & $\DM$ & Pref./Cubes & Time & Upper $(L,D)$ & $N$ & $\DM$ & Pref./Cubes & T
 \textbf{15} & \textbf{9} & double del. & -- & $(45,9)$~\cite{dobbelaere} & \textbf{16} & \textbf{8} & double del. & -- & $(49,8)$~\cite{dobbelaere} \\
 \bottomrule
 \end{tabular}
-\caption{Exact minimum median network depths $\DM(N)$ for $1 \le N \le 16$, paired by $(2k-1, 2k)$ to display the odd-even drop $\DM(2k) = \DM(2k-1) - 1$ for $2 \le k \le 8$. For $5 \le N \le 14$, each lower bound refutes depth $\DM(N)-1$ across all minimal Layer-$2$ prefixes via CaDiCaL UNSAT; $N = 15, 16$ follow from $N = 13, 14$ by double deletion.}
-\label{tab:dm16}
 \end{table}
 
 \begin{proof}
-For $N \le 4$, the bounds are elementary (Section~\ref{sec:walkthrough}). For $5 \le N \le 12$, exhaustive two-slice Layer-$2$ subsumption followed by CaDiCaL refutes every surviving prefix at depth $\DM(N)-1$ in at most $9.40\,\mathrm{s}$, while depth $\DM(N)$ yields an explicit verified network (Table~\ref{tab:dm16}).
+For $N \le 4$, the bounds are elementary (Section~\ref{sec:prelim}). For $5 \le N \le 12$, exhaustive two-slice Layer-$2$ subsumption followed by CaDiCaL refutes every surviving prefix at depth $\DM(N)-1$ in at most $9.40\,\mathrm{s}$, while depth $\DM(N)$ yields an explicit verified network (Table~\ref{tab:dm16}).
 
 For $N = 13$ at depth $8$, Layer-$2$ subsumption yields a minimal frontier of $117$ prefixes. Adaptive cube-and-conquer partitions this frontier into $965$ disjoint cubes, all $965$ of which are proved UNSAT by CaDiCaL with no timeouts. Hence $\DM(13) \ge 9$.
 
@@ -324,7 +338,7 @@ which settles $\DM(15) = 9$ and $\DM(16) = 8$.
 \end{proof}
 
 \begin{remark}[Ordered even-$N$ medians and the $N \in \{13, 14, 15, 16\}$ plateau]
-If an application requires the two middle elements of an even-$N$ input to appear in sorted order on wires $(k-1, k)$, appending the comparator $\ce{k-1}{k}$ to an unordered optimal network yields depth at most $\DM(2k) + 1$. Note also that $\DM(13) = \DM(15) = 9$ and $\DM(14) = \DM(16) = 8$ form a four-wire depth plateau within each parity class, analogous to the plateau $D(13) = D(14) = D(15) = D(16) = 9$ for full sorting networks~\cite{bundala2017}.
+If an application requires the two middle elements of an even-$N$ input to appear in sorted order on wires $(k-1, k)$, appending $\ce{k-1}{k}$ to an unordered optimal network yields depth at most $\DM(2k) + 1$. Note also that $\DM(13) = \DM(15) = 9$ and $\DM(14) = \DM(16) = 8$ form a four-wire depth plateau within each parity class, analogous to the plateau $D(13) = D(14) = D(15) = D(16) = 9$ for full sorting networks~\cite{bundala2017}.
 \end{remark}
 
 \begin{theorem}[Size lower bound at $N=12$, depth $7$]
@@ -339,12 +353,14 @@ Enabling size-bounded Layer-$1$ and Layer-$2$ enumeration (including non-maximal
 \section{Improved Upper Bounds for \texorpdfstring{$29 \le N \le 64$}{29 <= N <= 64}}
 \label{sec:records}
 
-Alongside exact lower bounds, we searched for improved sorting and median networks in the regime $29 \le N \le 64$, comparing against the public SorterHunter Pareto frontier~\cite{dobbelaere}. Our search pipeline combines three ingredients. First, starting from Pareto-frontier seeds, bit-parallel mutation search evaluates candidate networks over exact Chung--Graham connected-component clusters and $64$-way bit-sliced filters before verifying improvements over all $2^N$ binary inputs. Second, just as double deletion propagates lower bounds upward, exact $(0,1)$ two-wire fixing cascades propagate strong upper bounds downward: fixing one wire to $0$ and one to $1$ in a network on $N$ wires induces a valid network on $N-2$ wires, often with strict comparator savings once dead gates are removed. For example, fixing wires $(1,56)$ in our $(311,20)$ median network for $N = 59$ yields a $(300,20)$ network for $N = 57$, and fixing $(6,55)$ in turn yields a $(288,20)$ network for $N = 55$. Third, to escape local minima on reflection-symmetric networks, we combine a continuous Sinkhorn relaxation minimizing same-weight R\'enyi-$2$ collision entropy with quotient bitmask rounding and single-pass CaDiCaL UNSAT-core feedback.
+Alongside exact lower bounds, we searched for improved sorting and median networks in the regime $29 \le N \le 64$, comparing against the public SorterHunter Pareto frontier~\cite{dobbelaere}. Our search pipeline combines three mechanisms. First, starting from Pareto-frontier seeds, bit-parallel mutation search evaluates candidate networks over exact Chung--Graham connected-component clusters and $64$-way bit-sliced filters before verifying improvements over all $2^N$ binary inputs. Second, dual to upward lower-bound propagation via double deletion, exact $(0,1)$ two-wire fixing cascades propagate upper bounds downward: fixing one wire to $0$ and one to $1$ in a network on $N$ wires induces a valid network on $N-2$ wires, often with strict comparator savings once dead gates are removed (for example, fixing wires $(1,56)$ in our $(311,20)$ median network for $N = 59$ yields a $(300,20)$ network for $N = 57$, and fixing $(6,55)$ yields a $(288,20)$ network for $N = 55$). Third, to escape local minima on reflection-symmetric networks, a continuous Sinkhorn relaxation minimizing same-weight R\'enyi-$2$ collision entropy feeds into quotient bitmask rounding and single-pass CaDiCaL UNSAT-core refinement.
 
 Across $29 \le N \le 64$, this pipeline produced $38$ strictly nondominated networks improving on SorterHunter~\cite{dobbelaere}: $4$ sorting networks ($58 \le N \le 61$) and $34$ median networks ($29 \le N \le 64$) saving between $1$ and $7$ comparators and up to $4$ parallel layers. Table~\ref{tab:records} summarizes all $4$ sorting improvements together with $6$ representative median highlights; the complete $38$-network catalog is archived in our repository. Every network is independently verified across all $2^N$ binary inputs by at least two exact verifiers with zero reliance on sampling (both bit-sliced exact verifiers and, for all $4$ sorting networks and all median networks with $N \le 48$, standalone CaDiCaL Tseitin UNSAT proofs).
 
 \begin{table}[t]
 \centering
+\caption{All $4$ improved sorting networks and $6$ representative highlights from the $34$ improved median networks across $29 \le N \le 64$. The full $38$-network Pareto catalog is archived in the repository.}
+\label{tab:records}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lrrrrl@{}}
@@ -364,19 +380,26 @@ Median & 58 & $(306, 19)$ & $(312, 19)$ & $-6$ CEs & Exact $2^{58}$ (Rust + C++1
 Median & 61 & $(323, 20)$ & $(330, 20)$ & $-7$ CEs & Exact $2^{61}$ (Rust + C++17) \\
 \bottomrule
 \end{tabular}
-\caption{All $4$ improved sorting networks and $6$ representative highlights from the $34$ improved median networks across $29 \le N \le 64$. The full $38$-network Pareto catalog is archived in the repository.}
-\label{tab:records}
 \end{table}
 
-Three natural open problems remain. First, settling $\DM(17)$ and $\DM(18)$ will determine whether $\DM(2k) = \DM(2k-1) - 1$ persists past $N = 16$ and whether Layer-$3$ subsumption makes $d_{\mathrm{rem}} = 6$ tractable. Second, Theorem~\ref{thm:m12} and our depth-$7$ construction bracket $M_7(12) \in \{29, 30\}$; closing $L = 29$ appears within reach of sharded cube-and-conquer. Third, combining per-cube DRAT/LRAT certificates with a verified prefix-frontier generator in Lean~4 would remove both the prefix generator and the SAT solver from the trusted computing base.
+\paragraph{Open problems.}
+Three open problems arise directly from these results. First, settling $\DM(17)$ and $\DM(18)$ will determine whether $\DM(2k) = \DM(2k-1) - 1$ persists past $N = 16$ and whether Layer-$3$ subsumption makes $d_{\mathrm{rem}} = 6$ tractable. Second, Theorem~\ref{thm:m12} and our depth-$7$ construction bracket $M_7(12) \in \{29, 30\}$; resolving $L = 29$ appears within reach of sharded cube-and-conquer. Third, pairing per-cube DRAT/LRAT certificates with a verified prefix-frontier generator in Lean~4 would eliminate both the prefix generator and the SAT solver from the trusted computing base.
 
-\section{Formal Verification and Artifacts}
+\section{Formal Verification, Trust Boundary, and Artifacts}
 \label{sec:artifacts}
 
-All Lean~4 proofs, prover sources, certificates, and verified network files are available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). Table~\ref{tab:lean} maps each structural result in Sections~\ref{sec:reductions} and~\ref{sec:results} to its machine-checked declaration in \texttt{proofs/\allowbreak MedianOptimality.lean}, verified by pure core Lean~4.35.0 with zero external dependencies, zero \texttt{sorry}, and only standard axioms.
+All Lean~4 proofs, prover sources, certificates, and verified network files are publicly available at \url{https://github.com/totomanov/sortforge} and permanently archived on Zenodo at DOI \href{https://doi.org/10.5281/zenodo.24969641}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969641}} (concept DOI \href{https://doi.org/10.5281/zenodo.24969640}{\texttt{10.5281/\allowbreak zenodo.\allowbreak 24969640}}). To keep the trusted computing base transparent, our verification splits cleanly into three layers.
 
-\begin{table}[htbp]
+First, \texttt{proofs/\allowbreak MedianOptimality.lean} is checked by pure core Lean~4.35.0~\cite{demoura2021} with zero external dependencies, zero \texttt{sorry}, and standard axioms only. Table~\ref{tab:lean} maps the paper's structural reductions to their machine-checked Lean declarations. Specifically, Lean~4 formalizes the core structural symmetry, monotonicity, complement-duality, sorted fixed-point, output-pinning, redundant-edge, single-gate flip-to-swap, size-preserving tail standardization (\texttt{stdTail\_length}, \texttt{stdTail\_isStandard}), channel-permutation, self-dual commutation, and arithmetic double-deletion closure lemmas. Parallel layer-partition preservation in Lemma~\ref{lem:std-tail}, the two-slice equivalence (Proposition~\ref{prop:two-slice}), the backward fan-in bound (Proposition~\ref{prop:lightcone}), and the double-deletion inequality $\DM(N-2) \le \DM(N)$ are proved mathematically in Sections~\ref{sec:intro}--\ref{sec:prover}.
+
+Second, the finite lower bounds $\DM(N)$ for $5 \le N \le 14$ and $M_7(12) \ge 29$ (Theorems~\ref{thm:dm16} and~\ref{thm:m12}) are certified by the Rust prefix-subsumption and cube-and-conquer prover in \path{src/prove/median.rs} backed by CaDiCaL~3.1.0~\cite{biere2024}, rather than inside the Lean kernel. Completion certificates and frontier hashes reside in \path{proofs/certificates/}: \path{M13_D8_all_117.done} (\texttt{a1e1438d2fde3adf}), \path{M14_D7_all_94.done} (\texttt{83c1d101eeb5aad7}), and \path{M12_D7_L28_all_668.done} (\texttt{e6f98fe16cf4b861}).
+
+Third, all upper-bound witnesses are verified independently across all $2^N$ binary inputs: the depth-$8$ networks \path{records/baselines/Med_14_40_8.json} and \path{records/oblivious/Median_16_50_8.json}, together with all $38$ improved networks for $29 \le N \le 64$ in \path{records/world_records/}, are checked by \texttt{sortforge verify median}, the standalone C++17 verifier \path{scripts/verify_exact_median.cpp}, and the CaDiCaL Tseitin SAT checker \path{scripts/verify_sat.py} (continuous-discrete synthesis is in \path{scripts/symsinkhorn_sat.cpp}).
+
+\begin{table}[t]
 \centering
+\caption{Correspondence between the structural reductions in this paper and their machine-checked Lean~4.35.0 declarations in \texttt{proofs/MedianOptimality.lean}.}
+\label{tab:lean}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lll@{}}
@@ -394,11 +417,10 @@ Lemma~\ref{lem:self-dual} & \texttt{ce\_stdDual\_isStandard}, \texttt{net\_stdDu
 Theorem~\ref{thm:dm16} & \texttt{dm\_monotonicity\_corollary}, \texttt{dm13\_dm15\_corollary} & Double-deletion closure \\
 \bottomrule
 \end{tabular}
-\caption{Correspondence between the structural theorems in this paper and their machine-checked Lean~4.35.0 declarations in \texttt{proofs/MedianOptimality.lean}.}
-\label{tab:lean}
 \end{table}
 
-The prover is implemented in \path{src/prove/median.rs} backed by CaDiCaL~3.1.0~\cite{biere2024}. Completion certificates and frontier hashes live in \path{proofs/certificates/}: \path{M13_D8_all_117.done} (\texttt{a1e1438d2fde3adf}), \path{M14_D7_all_94.done} (\texttt{83c1d101eeb5aad7}), and \path{M12_D7_L28_all_668.done} (\texttt{e6f98fe16cf4b861}). The depth-$8$ upper-bound witnesses are \path{records/baselines/Med_14_40_8.json} and \path{records/oblivious/Median_16_50_8.json}. All $38$ improved networks for $29 \le N \le 64$ reside in \path{records/world_records/} and are checked by \texttt{sortforge verify median}, the standalone C++17 verifier \path{scripts/verify_exact_median.cpp}, and the CaDiCaL Tseitin SAT checker \path{scripts/verify_sat.py} (continuous-discrete synthesis is in \path{scripts/symsinkhorn_sat.cpp}). Key reproduction commands:
+Key reproduction commands:
+\par\smallskip\noindent\begin{minipage}{\linewidth}
 {\footnotesize
 \begin{verbatim}
 lean proofs/MedianOptimality.lean
@@ -411,12 +433,18 @@ for f in records/world_records/Sort_*.json; do \
   python3 scripts/verify_sat.py sort "$f"; done
 \end{verbatim}
 }
+\end{minipage}\par\smallskip
 
 \paragraph{Use of AI.}
-AI coding and reasoning assistants were used during this project for search heuristics, solver engineering, Lean tactic development, and manuscript drafting. No mathematical claim relies on AI output: every structural reduction is machine-checked by the Lean~4.35.0 kernel, every lower bound is established by exhaustive CaDiCaL UNSAT refutation across the minimal prefix frontier, and every network is verified across all $2^N$ binary inputs by independent exact verifiers.
+AI coding and reasoning assistants were used during this project for search heuristics, solver engineering, Lean tactic development, and manuscript drafting. No mathematical claim relies on AI output: the structural reduction lemmas are machine-checked by the Lean~4.35.0 kernel, the finite depth and size lower bounds are established by exhaustive CaDiCaL UNSAT refutation across the minimal prefix frontier, and every network is verified across all $2^N$ binary inputs by independent exact verifiers.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have determined the exact minimum parallel depth $\DM(N)$ of median selection networks for all $N \le 16$, yielding the sequence $0, 0, 3, 2, 5, 4, 6, 5, 7, 6, 8, 7, 9, 8, 9, 8$ and confirming that the elementary odd-even bound $\DM(2k-1) \le \DM(2k) + 1$ is tight for every $2 \le k \le 8$. Separating the structural symmetry, pinning, and standardization reductions in pure core Lean~4.35.0 from two-slice prefix subsumption, channel-permutation window compression, dynamic backward-cone pruning, one-sided propagation, and adaptive cube-and-conquer in CaDiCaL~3.1.0 makes both $\DM(13) = 9$ and $\DM(14) = 8$ tractable while also proving $M_7(12) \ge 29$, and double-deletion monotonicity closes $\DM(15) = 9$ and $\DM(16) = 8$. Together with $38$ strictly nondominated sorting and median networks for $29 \le N \le 64$, these results establish a verified baseline for extending exact median optimality to $N \ge 17$, closing $M_7(12) \in \{29, 30\}$, and lifting SAT refutation certificates into an end-to-end formally verified pipeline.
 
 {\small
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \setlength{\itemsep}{2pt}
 
 \bibitem{biere2024}
@@ -444,6 +472,11 @@ M.~Codish, L.~Cruz-Filipe, M.~Frank, and P.~Schneider-Kamp.
 \newblock Sorting nine inputs requires twenty-five comparisons.
 \newblock \emph{Journal of Computer and System Sciences}, 82(3):551--563, 2016.
 
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich.
+\newblock The Lean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction (CADE 28)}, LNCS 12699, pp.~625--635, Springer, 2021.
+
 \bibitem{dobbelaere}
 B.~Dobbelaere.
 \newblock SorterHunter: Evolutionary search for optimal sorting and selection networks.
@@ -453,6 +486,11 @@ B.~Dobbelaere.
 D.~E. Knuth.
 \newblock \emph{The Art of Computer Programming, Volume 3: Sorting and Searching}, 2nd edition, Section~5.3.4.
 \newblock Addison-Wesley, 1998.
+
+\bibitem{parberry1991}
+I.~Parberry.
+\newblock A computer-assisted optimal depth lower bound for nine-input sorting networks.
+\newblock \emph{Mathematical Systems Theory}, 24(1):101--116, 1991.
 
 \end{thebibliography}
 }
