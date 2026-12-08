@@ -24,6 +24,8 @@ namespace llm_gpu {
 // 1. Order-Preserving IEEE-754 Float Bitcast & Hopper/Blackwell DPX-3 PTX Ops
 // ============================================================================
 
+#ifndef SORTFORGE_LLM_GPU_SORTABLE_F32_DEFINED
+#define SORTFORGE_LLM_GPU_SORTABLE_F32_DEFINED
 __device__ __forceinline__ int32_t float_to_sortable_i32(float f) {
     uint32_t u = __float_as_uint(f);
     uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
@@ -35,6 +37,7 @@ __device__ __forceinline__ float sortable_i32_to_float(int32_t k) {
     uint32_t mask = static_cast<uint32_t>(static_cast<int32_t>(u) >> 31) & 0x7fffffffu;
     return __uint_as_float(u ^ mask);
 }
+#endif
 
 // 4-instruction Hopper/Blackwell SM90/SM100 DPX-3 Sort3 on signed int32:
 //   lo  = vmin3.s32(a, b, c)
@@ -42,9 +45,9 @@ __device__ __forceinline__ float sortable_i32_to_float(int32_t k) {
 //   mid = a ^ b ^ c ^ lo ^ hi  (2x lop3.b32 0x96)
 __device__ __forceinline__ void dpx_sort3_i32(int32_t& a, int32_t& b, int32_t& c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-    int32_t lo, hi, tmp, mid;
-    asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(a), "r"(b), "r"(c));
-    asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(a), "r"(b), "r"(c));
+    int32_t lo = __vimin3_s32(a, b, c);
+    int32_t hi = __vimax3_s32(a, b, c);
+    int32_t tmp, mid;
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(a), "r"(b), "r"(c));
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(lo), "r"(hi));
     a = lo; b = mid; c = hi;

@@ -49,6 +49,8 @@ namespace llm_gpu {
 // 1. Low-Level PTX / DPX / IEEE-754 Order-Preserving Bitcast Primitives
 // ============================================================================
 
+#ifndef SORTFORGE_LLM_GPU_SORTABLE_F32_DEFINED
+#define SORTFORGE_LLM_GPU_SORTABLE_F32_DEFINED
 __host__ __device__ __forceinline__ int32_t float_to_sortable_i32(float f) {
 #if defined(__CUDA_ARCH__)
     uint32_t u = static_cast<uint32_t>(__float_as_int(f));
@@ -72,6 +74,7 @@ __host__ __device__ __forceinline__ float sortable_i32_to_float(int32_t k) {
     return f;
 #endif
 }
+#endif
 
 // Packed 32-bit Descending BF16 Key-Value: (sortable_bf16 << 16) | (0xFFFF - idx)
 // Guarantees 100% bit-exact BF16 ordering + deterministic smaller-ID tie-breaking in ONE DPX register!
@@ -92,6 +95,8 @@ __host__ __device__ __forceinline__ uint16_t unpack_bf16_kv_bits(int32_t kv) {
     return static_cast<uint16_t>(su ^ smask);
 }
 
+#ifndef SORTFORGE_LLM_GPU_DPX_SORT_DESC_DEFINED
+#define SORTFORGE_LLM_GPU_DPX_SORT_DESC_DEFINED
 // Hopper/Blackwell (SM90+) 2-instruction Sort2 descending: (a, b) -> (max, min)
 __device__ __forceinline__ void dpx_sort2_desc_s32(int32_t& a, int32_t& b) {
 #if defined(__CUDA_ARCH__)
@@ -109,9 +114,9 @@ __device__ __forceinline__ void dpx_sort2_desc_s32(int32_t& a, int32_t& b) {
 // Compiles to: VIMNMX3 (min3 + max3) + 2x LOP3.B32 0x96 (3-input XOR: mid = a^b^c^lo^hi)!
 __device__ __forceinline__ void dpx_sort3_desc_s32(int32_t& a, int32_t& b, int32_t& c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-    int32_t lo, hi, t, mid;
-    asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(a), "r"(b), "r"(c));
-    asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(a), "r"(b), "r"(c));
+    int32_t lo = __vimin3_s32(a, b, c);
+    int32_t hi = __vimax3_s32(a, b, c);
+    int32_t t, mid;
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(t)   : "r"(a), "r"(b), "r"(c));
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(t), "r"(lo), "r"(hi));
     a = hi; b = mid; c = lo;
@@ -123,6 +128,7 @@ __device__ __forceinline__ void dpx_sort3_desc_s32(int32_t& a, int32_t& b, int32
     a = hi; b = mid; c = lo;
 #endif
 }
+#endif
 
 // Pure Warp-XOR compare-exchange primitive (float-only)
 template <int MASK, uint32_t DIR_MASK, int WIDTH = 32>

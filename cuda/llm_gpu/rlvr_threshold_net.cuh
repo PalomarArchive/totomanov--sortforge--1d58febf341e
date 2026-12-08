@@ -136,9 +136,7 @@ RLVR_HD void dpx_sort2_desc(KeyT& a, KeyT& b) {
 
 RLVR_HD KeyT dpx_min3(KeyT a, KeyT b, KeyT c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900) && !defined(RLVR_THRESHOLD_HOST_SIM)
-    int32_t lo;
-    asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(a), "r"(b), "r"(c));
-    return lo;
+    return __vimin3_s32(a, b, c);
 #else
     return dpx_min2(dpx_min2(a, b), c);
 #endif
@@ -146,20 +144,18 @@ RLVR_HD KeyT dpx_min3(KeyT a, KeyT b, KeyT c) {
 
 RLVR_HD KeyT dpx_max3(KeyT a, KeyT b, KeyT c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900) && !defined(RLVR_THRESHOLD_HOST_SIM)
-    int32_t hi;
-    asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(a), "r"(b), "r"(c));
-    return hi;
+    return __vimax3_s32(a, b, c);
 #else
     return dpx_max2(dpx_max2(a, b), c);
 #endif
 }
 
-// Blackwell SM90/SM100 DPX median-of-3 via vmin3 + vmax3 + 2x lop3.b32 0x96 (a^b^c^lo^hi)
+// Blackwell SM90/SM100 DPX median-of-3 via __vimin3_s32 + __vimax3_s32 + 2x lop3.b32 0x96 (a^b^c^lo^hi)
 RLVR_HD KeyT dpx_med3(KeyT a, KeyT b, KeyT c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900) && !defined(RLVR_THRESHOLD_HOST_SIM)
-    int32_t lo, hi, tmp, mid;
-    asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(a), "r"(b), "r"(c));
-    asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(a), "r"(b), "r"(c));
+    int32_t lo = __vimin3_s32(a, b, c);
+    int32_t hi = __vimax3_s32(a, b, c);
+    int32_t tmp, mid;
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(a), "r"(b), "r"(c));
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(lo), "r"(hi));
     return mid;
@@ -173,9 +169,9 @@ RLVR_HD KeyT dpx_med3(KeyT a, KeyT b, KeyT c) {
 
 RLVR_HD void dpx_sort3_desc(KeyT& a, KeyT& b, KeyT& c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900) && !defined(RLVR_THRESHOLD_HOST_SIM)
-    int32_t lo, hi, tmp, mid;
-    asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(a), "r"(b), "r"(c));
-    asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(a), "r"(b), "r"(c));
+    int32_t lo = __vimin3_s32(a, b, c);
+    int32_t hi = __vimax3_s32(a, b, c);
+    int32_t tmp, mid;
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(a), "r"(b), "r"(c));
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(lo), "r"(hi));
     a = hi; b = mid; c = lo;
@@ -1216,10 +1212,10 @@ RLVR_HD bool wave64_rlvr_fork_mask(float score, int lane, float* out_threshold =
     static_assert(K == 13 || K == 16, "Supported Wave64 K: 13 (20.3%), 16 (25.0%)");
     float v = canonicalize_key(score);
     const float v_orig = v;
-    const int* masks = (K == 13) ? XOR64_SEL13_MASKS : XOR64_SEL16_MASKS;
-    const uint64_t* dirs = (K == 13) ? XOR64_SEL13_DIRS : XOR64_SEL16_DIRS;
-    constexpr int STAGES = (K == 13) ? XOR64_SEL13_STAGES : XOR64_SEL16_STAGES;
-    constexpr int OUT_LANE = (K == 13) ? XOR64_SEL13_OUT_LANE : XOR64_SEL16_OUT_LANE;
+    static constexpr int masks[20] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 8, 4, 2, 1, 32, 8, 4, 2, 1};
+    static constexpr uint64_t dirs[20] = {0x6666999966669999ULL, 0x3c3cc3c33c3cc3c3ULL, 0x5a5aa5a55a5aa5a5ULL, 0x0ff0f00f0ff0f00fULL, 0x33cccc3333cccc33ULL, 0x55aaaa5555aaaa55ULL, 0xff0000ffff0000ffULL, 0xf0f00f0ff0f00f0fULL, 0xcccc3333cccc3333ULL, 0xaaaa5555aaaa5555ULL, 0x0000ffff0000ffffULL, 0xff00ff0000ff00ffULL, 0xf0f0f0f00f0f0f0fULL, 0xcccccccc33333333ULL, 0xaaaaaaaa55555555ULL, 0x00000000ffffffffULL, 0x00ff00ff00ff00ffULL, 0x0f0f0f0f0f0f0f0fULL, 0x3333333333333333ULL, 0x5555555555555555ULL};
+    constexpr int STAGES = 20;
+    constexpr int OUT_LANE = K - 1;
 
     #pragma unroll
     for (int s = 0; s < STAGES; ++s) {
@@ -1246,10 +1242,10 @@ RLVR_HD bool warp32_rlvr_fork_mask(float score, int lane, float* out_threshold =
     static_assert(K == 6 || K == 7 || K == 8, "Supported Warp32 K: 6 (18.75%), 7 (21.9%), 8 (25.0%)");
     KeyT v = canonicalize_key(score);
     const KeyT v_orig = v;
-    const int* masks = (K == 6) ? XOR32_SEL6_MASKS : ((K == 7) ? XOR32_SEL7_MASKS : XOR32_SEL8_MASKS);
-    const uint32_t* dirs = (K == 6) ? XOR32_SEL6_DIRS : ((K == 7) ? XOR32_SEL7_DIRS : XOR32_SEL8_DIRS);
-    constexpr int STAGES = (K == 6) ? XOR32_SEL6_STAGES : ((K == 7) ? XOR32_SEL7_STAGES : XOR32_SEL8_STAGES);
-    constexpr int OUT_LANE = (K == 6) ? XOR32_SEL6_OUT_LANE : ((K == 7) ? XOR32_SEL7_OUT_LANE : XOR32_SEL8_OUT_LANE);
+    static constexpr int masks[14] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 4, 2, 1};
+    static constexpr uint32_t dirs[14] = {0x66996699u, 0x3cc33cc3u, 0x5aa55aa5u, 0xf00ff00fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xf0f00f0fu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x0f0f0f0fu, 0x33333333u, 0x55555555u};
+    constexpr int STAGES = 14;
+    constexpr int OUT_LANE = K - 1;
 
     #pragma unroll
     for (int s = 0; s < STAGES; ++s) {
@@ -1281,10 +1277,10 @@ RLVR_HD void warp32x2_rlvr_fork_mask(
     KeyT r0 = canonicalize_key(score0);
     KeyT r1 = canonicalize_key(score1);
     const KeyT orig0 = r0, orig1 = r1;
-    const int* masks = (K == 13) ? XOR64_SEL13_MASKS : XOR64_SEL16_MASKS;
-    const uint64_t* dirs = (K == 13) ? XOR64_SEL13_DIRS : XOR64_SEL16_DIRS;
-    constexpr int STAGES = (K == 13) ? XOR64_SEL13_STAGES : XOR64_SEL16_STAGES;
-    constexpr int OUT_WIRE = (K == 13) ? XOR64_SEL13_OUT_LANE : XOR64_SEL16_OUT_LANE;
+    static constexpr int masks[20] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 8, 4, 2, 1, 32, 8, 4, 2, 1};
+    static constexpr uint64_t dirs[20] = {0x6666999966669999ULL, 0x3c3cc3c33c3cc3c3ULL, 0x5a5aa5a55a5aa5a5ULL, 0x0ff0f00f0ff0f00fULL, 0x33cccc3333cccc33ULL, 0x55aaaa5555aaaa55ULL, 0xff0000ffff0000ffULL, 0xf0f00f0ff0f00f0fULL, 0xcccc3333cccc3333ULL, 0xaaaa5555aaaa5555ULL, 0x0000ffff0000ffffULL, 0xff00ff0000ff00ffULL, 0xf0f0f0f00f0f0f0fULL, 0xcccccccc33333333ULL, 0xaaaaaaaa55555555ULL, 0x00000000ffffffffULL, 0x00ff00ff00ff00ffULL, 0x0f0f0f0f0f0f0f0fULL, 0x3333333333333333ULL, 0x5555555555555555ULL};
+    constexpr int STAGES = 20;
+    constexpr int OUT_WIRE = K - 1;
 
     #pragma unroll
     for (int s = 0; s < STAGES; ++s) {
@@ -1341,10 +1337,10 @@ inline uint32_t host_sim_warp32_fork_mask(const float scores[32], float* out_thr
     static_assert(K == 6 || K == 7 || K == 8);
     KeyT v[32], orig[32];
     for (int i = 0; i < 32; ++i) v[i] = orig[i] = canonicalize_key(scores[i]);
-    const int* masks = (K == 6) ? XOR32_SEL6_MASKS : ((K == 7) ? XOR32_SEL7_MASKS : XOR32_SEL8_MASKS);
-    const uint32_t* dirs = (K == 6) ? XOR32_SEL6_DIRS : ((K == 7) ? XOR32_SEL7_DIRS : XOR32_SEL8_DIRS);
-    constexpr int STAGES = (K == 6) ? XOR32_SEL6_STAGES : ((K == 7) ? XOR32_SEL7_STAGES : XOR32_SEL8_STAGES);
-    constexpr int OUT_LANE = (K == 6) ? XOR32_SEL6_OUT_LANE : ((K == 7) ? XOR32_SEL7_OUT_LANE : XOR32_SEL8_OUT_LANE);
+    static constexpr int masks[14] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 4, 2, 1};
+    static constexpr uint32_t dirs[14] = {0x66996699u, 0x3cc33cc3u, 0x5aa55aa5u, 0xf00ff00fu, 0xcc33cc33u, 0xaa55aa55u, 0x00ff00ffu, 0xf0f00f0fu, 0xcccc3333u, 0xaaaa5555u, 0x0000ffffu, 0x0f0f0f0fu, 0x33333333u, 0x55555555u};
+    constexpr int STAGES = 14;
+    constexpr int OUT_LANE = K - 1;
 
     for (int s = 0; s < STAGES; ++s) {
         KeyT next[32];
@@ -1378,10 +1374,10 @@ inline uint64_t host_sim_wave64_fork_mask(const float scores[64], float* out_thr
     static_assert(K == 13 || K == 16);
     KeyT v[64], orig[64];
     for (int i = 0; i < 64; ++i) v[i] = orig[i] = canonicalize_key(scores[i]);
-    const int* masks = (K == 13) ? XOR64_SEL13_MASKS : XOR64_SEL16_MASKS;
-    const uint64_t* dirs = (K == 13) ? XOR64_SEL13_DIRS : XOR64_SEL16_DIRS;
-    constexpr int STAGES = (K == 13) ? XOR64_SEL13_STAGES : XOR64_SEL16_STAGES;
-    constexpr int OUT_LANE = (K == 13) ? XOR64_SEL13_OUT_LANE : XOR64_SEL16_OUT_LANE;
+    static constexpr int masks[20] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 8, 4, 2, 1, 32, 8, 4, 2, 1};
+    static constexpr uint64_t dirs[20] = {0x6666999966669999ULL, 0x3c3cc3c33c3cc3c3ULL, 0x5a5aa5a55a5aa5a5ULL, 0x0ff0f00f0ff0f00fULL, 0x33cccc3333cccc33ULL, 0x55aaaa5555aaaa55ULL, 0xff0000ffff0000ffULL, 0xf0f00f0ff0f00f0fULL, 0xcccc3333cccc3333ULL, 0xaaaa5555aaaa5555ULL, 0x0000ffff0000ffffULL, 0xff00ff0000ff00ffULL, 0xf0f0f0f00f0f0f0fULL, 0xcccccccc33333333ULL, 0xaaaaaaaa55555555ULL, 0x00000000ffffffffULL, 0x00ff00ff00ff00ffULL, 0x0f0f0f0f0f0f0f0fULL, 0x3333333333333333ULL, 0x5555555555555555ULL};
+    constexpr int STAGES = 20;
+    constexpr int OUT_LANE = K - 1;
 
     for (int s = 0; s < STAGES; ++s) {
         KeyT next[64];
@@ -1418,10 +1414,10 @@ inline uint64_t host_sim_warp32x2_fork_mask(const float scores[64], float* out_t
         r0[lane] = orig0[lane] = canonicalize_key(scores[2 * lane]);
         r1[lane] = orig1[lane] = canonicalize_key(scores[2 * lane + 1]);
     }
-    const int* masks = (K == 13) ? XOR64_SEL13_MASKS : XOR64_SEL16_MASKS;
-    const uint64_t* dirs = (K == 13) ? XOR64_SEL13_DIRS : XOR64_SEL16_DIRS;
-    constexpr int STAGES = (K == 13) ? XOR64_SEL13_STAGES : XOR64_SEL16_STAGES;
-    constexpr int OUT_WIRE = (K == 13) ? XOR64_SEL13_OUT_LANE : XOR64_SEL16_OUT_LANE;
+    static constexpr int masks[20] = {1, 2, 1, 4, 2, 1, 8, 4, 2, 1, 16, 8, 4, 2, 1, 32, 8, 4, 2, 1};
+    static constexpr uint64_t dirs[20] = {0x6666999966669999ULL, 0x3c3cc3c33c3cc3c3ULL, 0x5a5aa5a55a5aa5a5ULL, 0x0ff0f00f0ff0f00fULL, 0x33cccc3333cccc33ULL, 0x55aaaa5555aaaa55ULL, 0xff0000ffff0000ffULL, 0xf0f00f0ff0f00f0fULL, 0xcccc3333cccc3333ULL, 0xaaaa5555aaaa5555ULL, 0x0000ffff0000ffffULL, 0xff00ff0000ff00ffULL, 0xf0f0f0f00f0f0f0fULL, 0xcccccccc33333333ULL, 0xaaaaaaaa55555555ULL, 0x00000000ffffffffULL, 0x00ff00ff00ff00ffULL, 0x0f0f0f0f0f0f0f0fULL, 0x3333333333333333ULL, 0x5555555555555555ULL};
+    constexpr int STAGES = 20;
+    constexpr int OUT_WIRE = K - 1;
 
     for (int s = 0; s < STAGES; ++s) {
         int m = masks[s];

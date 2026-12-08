@@ -142,27 +142,23 @@ struct OpsBlackwellDPX32 {
     }
     SF_HD SF_INLINE static Elem max3(Elem a, Elem b, Elem c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-        int32_t hi;
-        asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(a), "r"(b), "r"(c));
-        return hi;
+        return __vimax3_s32(a, b, c);
 #else
         return max2(max2(a, b), c);
 #endif
     }
     SF_HD SF_INLINE static Elem min3(Elem a, Elem b, Elem c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-        int32_t lo;
-        asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(a), "r"(b), "r"(c));
-        return lo;
+        return __vimin3_s32(a, b, c);
 #else
         return min2(min2(a, b), c);
 #endif
     }
     SF_HD SF_INLINE static Elem med3(Elem a, Elem b, Elem c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-        int32_t hi, lo, tmp, mid;
-        asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(a), "r"(b), "r"(c));
-        asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(a), "r"(b), "r"(c));
+        int32_t hi = __vimax3_s32(a, b, c);
+        int32_t lo = __vimin3_s32(a, b, c);
+        int32_t tmp, mid;
         asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(a), "r"(b), "r"(c));
         asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(lo), "r"(hi));
         return mid;
@@ -176,9 +172,9 @@ struct OpsBlackwellDPX32 {
     // Descending Sort3: a = max, b = med, c = min (4 PTX insns on SM90/SM100; 3 insns on CDNA4)
     SF_HD SF_INLINE static void sort3(Elem& a, Elem& b, Elem& c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-        int32_t hi, lo, tmp, mid;
-        asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(a), "r"(b), "r"(c));
-        asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(a), "r"(b), "r"(c));
+        int32_t hi = __vimax3_s32(a, b, c);
+        int32_t lo = __vimin3_s32(a, b, c);
+        int32_t tmp, mid;
         asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(a), "r"(b), "r"(c));
         asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(lo), "r"(hi));
         a = hi; b = mid; c = lo;
@@ -269,9 +265,8 @@ struct OpsCDNA4ScoreF32 {
     }
     SF_HD SF_INLINE static Elem max3(Elem a, Elem b, Elem c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-        int32_t hi;
         int32_t ia = float_to_sortable_i32(a), ib = float_to_sortable_i32(b), ic = float_to_sortable_i32(c);
-        asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(ia), "r"(ib), "r"(ic));
+        int32_t hi = __vimax3_s32(ia, ib, ic);
         return sortable_i32_to_float(hi);
 #else
         return fmaxf(fmaxf(a, b), c); // LLVM AMDGPU lowers directly to v_max3_f32
@@ -279,9 +274,8 @@ struct OpsCDNA4ScoreF32 {
     }
     SF_HD SF_INLINE static Elem min3(Elem a, Elem b, Elem c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-        int32_t lo;
         int32_t ia = float_to_sortable_i32(a), ib = float_to_sortable_i32(b), ic = float_to_sortable_i32(c);
-        asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(ia), "r"(ib), "r"(ic));
+        int32_t lo = __vimin3_s32(ia, ib, ic);
         return sortable_i32_to_float(lo);
 #else
         return fminf(fminf(a, b), c); // LLVM AMDGPU lowers directly to v_min3_f32
@@ -292,9 +286,9 @@ struct OpsCDNA4ScoreF32 {
         return __builtin_amdgcn_fmed3f(a, b, c); // Single-cycle CDNA 4 native v_med3_f32!
 #elif defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
         int32_t ia = float_to_sortable_i32(a), ib = float_to_sortable_i32(b), ic = float_to_sortable_i32(c);
-        int32_t hi, lo, tmp, mid;
-        asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi) : "r"(ia), "r"(ib), "r"(ic));
-        asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo) : "r"(ia), "r"(ib), "r"(ic));
+        int32_t hi = __vimax3_s32(ia, ib, ic);
+        int32_t lo = __vimin3_s32(ia, ib, ic);
+        int32_t tmp, mid;
         asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(ia), "r"(ib), "r"(ic));
         asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(lo), "r"(hi));
         return sortable_i32_to_float(mid);

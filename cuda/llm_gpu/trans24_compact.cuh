@@ -77,6 +77,8 @@ SF_DEV_INLINE int32_t fp32_to_sortable_s32(float f) {
     return u ^ ((u >> 31) & 0x7fffffff);
 }
 
+#ifndef SORTFORGE_LLM_GPU_DPX_SORT_DESC_DEFINED
+#define SORTFORGE_LLM_GPU_DPX_SORT_DESC_DEFINED
 SF_DEV_INLINE void dpx_sort2_desc_s32(int32_t &a, int32_t &b) {
     int32_t hi = (a > b) ? a : b;
     int32_t lo = (a > b) ? b : a;
@@ -104,6 +106,7 @@ SF_DEV_INLINE void dpx_sort3_desc_s32(int32_t &a, int32_t &b, int32_t &c) {
     c = lo;
 #endif
 }
+#endif
 
 // ============================================================================
 // PART A1: Trans24-CompNet — Exact 100%-Optimal Transposable 2:4 (4x4 Tile)

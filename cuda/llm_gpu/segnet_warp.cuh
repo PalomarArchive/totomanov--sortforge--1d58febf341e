@@ -102,22 +102,21 @@ __device__ __forceinline__ T dpx_med3(T a, T b, T c) {
 #if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
 template <>
 __device__ __forceinline__ uint32_t dpx_min3<uint32_t>(uint32_t a, uint32_t b, uint32_t c) {
-    uint32_t out;
-    asm("vmin3.u32.u32.u32 %0, %1, %2, %3;" : "=r"(out) : "r"(a), "r"(b), "r"(c));
-    return out;
+    return __vimin3_u32(a, b, c);
 }
 
 template <>
 __device__ __forceinline__ uint32_t dpx_max3<uint32_t>(uint32_t a, uint32_t b, uint32_t c) {
-    uint32_t out;
-    asm("vmax3.u32.u32.u32 %0, %1, %2, %3;" : "=r"(out) : "r"(a), "r"(b), "r"(c));
-    return out;
+    return __vimax3_u32(a, b, c);
 }
 
 template <>
 __device__ __forceinline__ uint32_t dpx_med3<uint32_t>(uint32_t a, uint32_t b, uint32_t c) {
-    uint32_t out;
-    asm("vmed3.u32.u32.u32 %0, %1, %2, %3;" : "=r"(out) : "r"(a), "r"(b), "r"(c));
+    uint32_t lo = __vimin3_u32(a, b, c);
+    uint32_t hi = __vimax3_u32(a, b, c);
+    uint32_t tmp, out;
+    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(a), "r"(b), "r"(c));
+    asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(out) : "r"(tmp), "r"(lo), "r"(hi));
     return out;
 }
 #endif

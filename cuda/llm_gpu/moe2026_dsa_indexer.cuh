@@ -109,9 +109,9 @@ MOE2026_DEV void sort3_desc_f32(float& a, float& b, float& c) {
     int32_t ka = float_to_sortable_i32(a);
     int32_t kb = float_to_sortable_i32(b);
     int32_t kc = float_to_sortable_i32(c);
-    int32_t hi, lo, tmp, mid;
-    asm("vmax3.s32 %0, %1, %2, %3;" : "=r"(hi)  : "r"(ka), "r"(kb), "r"(kc));
-    asm("vmin3.s32 %0, %1, %2, %3;" : "=r"(lo)  : "r"(ka), "r"(kb), "r"(kc));
+    int32_t hi = __vimax3_s32(ka, kb, kc);
+    int32_t lo = __vimin3_s32(ka, kb, kc);
+    int32_t tmp, mid;
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(ka), "r"(kb), "r"(kc));
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(hi), "r"(lo));
     a = sortable_i32_to_float(hi);
@@ -178,9 +178,9 @@ MOE2026_DEV void sort2_asc_u32(uint32_t& a, uint32_t& b) {
 
 MOE2026_DEV void sort3_asc_u32(uint32_t& a, uint32_t& b, uint32_t& c) {
 #if !defined(MOE2026_HOST_SIM) && defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
-    uint32_t lo, hi, tmp, mid;
-    asm("vmin3.u32 %0, %1, %2, %3;" : "=r"(lo)  : "r"(a), "r"(b), "r"(c));
-    asm("vmax3.u32 %0, %1, %2, %3;" : "=r"(hi)  : "r"(a), "r"(b), "r"(c));
+    uint32_t lo = __vimin3_u32(a, b, c);
+    uint32_t hi = __vimax3_u32(a, b, c);
+    uint32_t tmp, mid;
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(tmp) : "r"(a), "r"(b), "r"(c));
     asm("lop3.b32 %0, %1, %2, %3, 0x96;" : "=r"(mid) : "r"(tmp), "r"(lo), "r"(hi));
     a = lo; b = mid; c = hi;
