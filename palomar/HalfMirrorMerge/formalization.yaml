@@ -15,11 +15,14 @@ project:
     sorts any aligned 2^b-wire bitonic Boolean block in ascending order while preserving
     its exact Hamming weight; (4) exact layer-count formulas for 1 <= a:
     |halfMirrorUnordered a b| = (a - 1) * b + a and |halfMirrorSorted a b| = a * (b + 1);
-    (5) multi-way Top-2^b correctness theorems (for arbitrary 2^(a+b)-aligned segments and
-    for [0, 2^(a+b))) proving that for 1 <= a and 2^a ascending-sorted Boolean runs of
-    length 2^b, halfMirrorUnordered a b places a bitonic slice of exact Hamming weight
-    min (2^b) (weightSlice 0 (2^(a+b)) v) in the top 2^b-wire block and halfMirrorSorted a b
-    places an ascending-sorted slice of the same exact Hamming weight there; and (6) exact
+    (5) multi-way Top-2^b correctness theorems proving that for 1 <= a and 2^a
+    ascending-sorted Boolean runs of length 2^b: for any 2^(a+b)-aligned offset base,
+    halfMirrorUnordered a b places a bitonic slice of exact Hamming weight
+    min (2^b) (weightSlice base (2^(a+b)) v) in the top 2^b-wire block of that aligned
+    segment; and for the segment [0, 2^(a+b)) starting at offset zero, the compared
+    sorted-output theorem shows halfMirrorSorted a b places an ascending-sorted slice of
+    exact Hamming weight min (2^b) (weightSlice 0 (2^(a+b)) v) in the top 2^b-wire block;
+    and (6) exact
     mask-list evaluations for small (a, b) instances. Hardware GPU warp-shuffle benchmarks
     and the 0-1 principle lifting to arbitrary ordered keys are outside the Lean module.
   authors:
