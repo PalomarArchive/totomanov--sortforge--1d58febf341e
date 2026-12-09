@@ -2,32 +2,25 @@
 version: "v0.4"
 
 project:
-  name: "Flip-Last-Layer map_b Decimated Medians and Singer Difference-Set Telescoping Halvers"
+  name: "Stride-Preserving Flip-Last-Layer map_b Networks and Decimated Even-4k Boolean Medians"
   description: >-
-    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of two
-    Boolean comparator-network constructions for oblivious selection and halving.
-    Establishes: (1) the Flip-Last-Layer map_b Soundness Theorem, proving that for any
-    k : Nat and prefix pref such that pref ++ [fullStride1Asc k] is a Boolean sorting
-    network on 2k wires, reversing the prefix via revWire while keeping the final
+    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of a
+    stride-preserving oblivious median construction on 4k Boolean wires. Establishes:
+    (1) the Flip-Last-Layer map_b Soundness Theorem (flipLastLayer_mapB_sound), proving
+    that for any k : Nat and prefix pref such that pref ++ [fullStride1Asc k] is a Boolean
+    sorting network on 2k wires, reversing the prefix via revWire while keeping the final
     fullStride1Asc k layer preserves every layer's exact list of unsigned gate strides
-    (layerStrides) and outputs sortedVec (2k) (countZeros v) composed with mapB k;
-    (2) the Decimated Even-4k Median Soundness Theorem, proving for 1 <= k and
-    zA, zB <= 2k that reducing odd indices of a := sortedVec (2k) zA and
-    b := sortedVec (2k) zB o mapB k by OR-of-ANDs and even indices by AND-of-ORs
-    computes the exact unordered Boolean median pair for total zero count zA + zB;
-    (3) the Unique Common Neighbor Property of planar Singer difference sets
-    (IsSingerDiffSet m D), showing every two distinct vertices in Fin m share a unique
-    common modular neighbor under shifts in D; (4) pairwise wire-disjointness of every
-    bipartite shift layer singerLayer m hm t for 0 < m; (5) the Telescoping
-    Rotation-Count Theorem, proving for 0 < m and any shift list 0 :: ts that relative-frame
-    telescoping evaluation matches singerHalverNet m hm (0 :: ts) bit-for-bit on A and
-    up to the final relative-frame rotation rotB on B while using at most ts.length
-    rotations; (6) unconditional 0-stray Top-|D| and Bottom-|D| Boolean separation for
-    any 0 < m and any duplicate-free shift list D subset {0, ..., m - 1}; and (7)
-    kernel-certified IsSingerDiffSet proofs and 0-stray separation instantiations for
-    PG(2, q) with q in {2, 3, 4, 5} (m in {7, 13, 21, 31}). Matrix eigenvalue bounds,
-    CKKS/TFHE cryptographic noise budgets, SAT rotation lower bounds, and encrypted
-    runtime benchmarks are outside the Lean module.
+    (layerStrides) and outputs sortedVec (2k) (countZeros v) composed with the
+    parity-preserving block-reversal permutation mapB k; (2) the Decimated Even-4k Boolean
+    Median Theorem (decimated_median_exact), proving for 1 <= k and zA, zB <= 2k that
+    reducing odd indices of a := sortedVec (2k) zA and b := sortedVec (2k) zB o mapB k by
+    OR-of-ANDs (wLo) and even indices by AND-of-ORs (wHi) computes the exact unordered
+    Boolean median pair for total zero count zA + zB; and (3) the End-to-End Composition
+    Theorem (flipLastLayer_decimated_median_end_to_end) uniting both halves directly on
+    arbitrary Boolean input pairs (vA, vB) for any sorting network ending in
+    fullStride1Asc k. CKKS/TFHE cryptographic noise budgets, zero-one principle lifting to
+    totally ordered keys, and encrypted runtime benchmarks in the companion manuscript are
+    outside this Lean bundle.
   authors:
     - name: "Anton Totomanov"
       github: "totomanov"
@@ -45,8 +38,8 @@ classification:
     - "cs.CR"
   msc2020:
     - "68P10"
-    - "05B10"
     - "68Q06"
+    - "68R05"
     - "94A60"
 
 sources:
@@ -63,13 +56,8 @@ sources:
     note: >-
       Original mathematical development and companion manuscript (Paper 9 in the Sortforge
       archive, Zenodo v0.1.0 DOI 10.5281/zenodo.24969641, concept DOI 10.5281/zenodo.24969640)
-      authored alongside this Lean 4 formalization.
-  - title: "A Theorem in Finite Projective Geometry and Some Applications to Number Theory"
-    authors:
-      - "James Singer"
-    type: "paper"
-    relationship: "background"
-    note: "Transactions of the American Mathematical Society 43(3) (1938), pp. 377-385; background on Singer difference sets in PG(2, q)."
+      authored alongside this Lean 4 formalization. This bundle formalizes the
+      stride-preserving flip-last-layer map_b and decimated even-4k median theorems.
   - title: "Sorting Networks and Their Applications"
     authors:
       - "Kenneth E. Batcher"
@@ -88,10 +76,11 @@ related_formalizations: []
 
 status:
   scope: >-
-    Complete zero-sorry, zero-external-dependency formalization of all 11 headline theorems
-    in proofs/CkksSingerMapB.lean (module CkksSingerMapB), matched against
-    palomar/CkksSingerMapB/Challenge.lean via comparator.json. Compiles cleanly under
-    leanprover/lean4:v4.35.0 with standard axioms only (propext, Quot.sound, Classical.choice).
+    Complete zero-sorry, zero-external-dependency formalization of all 3 stride-preserving
+    flip-last-layer map_b and decimated even-4k median theorems in
+    proofs/CkksSingerMapB.lean, matched against palomar/CkksSingerMapB/Challenge.lean via
+    palomar/CkksSingerMapB/comparator.json under leanprover/lean4:v4.35.0 with standard
+    axioms only (propext, Quot.sound, Classical.choice).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -107,27 +96,24 @@ automation:
         Human-directed mathematical design and Lean 4 formalization using Antigravity
         agents and Lean 4.35.0 compiler feedback (pure core Lean, zero external dependencies).
       prompting_notes: >-
-        The human author conceived the flip-last-layer map_b median construction, the
-        relative-frame telescoping Singer halver evaluation, and the theorem targets, and
-        directed the formalization workflow. AI agents assisted with drafting and
-        refactoring Lean 4 tactic proofs under compiler feedback and preparing
-        Challenge.lean docstrings and formalization.yaml metadata. General structural
-        theorems are proved algebraically for all parameters; the four PG(2, q) Singer
-        difference-set instances are certified inside the Lean kernel via a verified
-        Boolean checker (isSingerDiffSet_of_bool with decide).
+        The human author conceived the stride-preserving flip-last-layer map_b network
+        transformation and the decimated even-4k median reduction, and directed the
+        formalization workflow. AI agents assisted with drafting and refactoring Lean 4
+        tactic proofs under compiler feedback and preparing Challenge.lean docstrings and
+        formalization.yaml metadata. All 3 headline theorems are proved algebraically for
+        arbitrary k.
 
 review:
   status: "self-assessed"
   reviewers:
     - "Anton Totomanov"
   notes: >-
-    The author personally reviewed all definitions, hypotheses (including 1 <= k and
-    zA, zB <= 2k in decimated_median_exact, the relative-frame rotation rotB in
-    singer_telescoping_rotations, and the exact scope of singer_unique_common_neighbor
-    as a combinatorial incidence property without matrix spectral bounds), and all 11
-    theorem statements in palomar/CkksSingerMapB/Challenge.lean, verified verbatim
-    correspondence with proofs/CkksSingerMapB.lean, and audited #print axioms output
-    under Lean 4.35.0. No independent external human peer review has been conducted yet.
+    The author personally reviewed all definitions, hypotheses (including IsSortingNet on
+    pref ++ [fullStride1Asc k], 1 <= k, and zA, zB <= 2k), and all 3 theorem statements in
+    palomar/CkksSingerMapB/Challenge.lean, verified verbatim correspondence with
+    proofs/CkksSingerMapB.lean, checked lake comparator --paranoid locally across all 6
+    kernels, and audited #print axioms output under Lean 4.35.0. No independent external
+    human peer review has been conducted yet.
 
 alignment:
   namespace: "CkksSingerMapB"
@@ -142,48 +128,8 @@ alignment:
       module: "CkksSingerMapB"
       status: "proved"
       note: "For 1 <= k and zA, zB <= 2k, odd-index OR-of-ANDs wLo and even-index AND-of-ORs wHi on sortedVec (2k) zA and sortedVec (2k) zB o mapB k yield the exact unordered Boolean median pair for total zero count zA + zB."
-    - source: "Singer Difference-Set Unique Common Neighbor Theorem"
-      lean: "CkksSingerMapB.singer_unique_common_neighbor"
+    - source: "End-to-End Flip-Last-Layer map_b Decimated Median Theorem"
+      lean: "CkksSingerMapB.flipLastLayer_decimated_median_end_to_end"
       module: "CkksSingerMapB"
       status: "proved"
-      note: "Under IsSingerDiffSet m D, any two distinct a1 != a2 : Fin m share a unique common modular neighbor b : Fin m reachable via shifts in D."
-    - source: "Singer Layer Wire Disjointness"
-      lean: "CkksSingerMapB.singerLayer_disjoint"
-      module: "CkksSingerMapB"
-      status: "proved"
-      note: "For 0 < m and any shift t : Nat, singerLayer m hm t satisfies DisjointLayer."
-    - source: "Telescoping Rotation-Count Theorem"
-      lean: "CkksSingerMapB.singer_telescoping_rotations"
-      module: "CkksSingerMapB"
-      status: "proved"
-      note: "For 0 < m, any shift tail ts, and a b : Fin m -> Bool, telescopingEval m hm (0 :: ts) a b matches singerHalverNet m hm (0 :: ts) on splitA and on rotB of splitB in the final relative frame, using at most ts.length rotations."
-    - source: "Unconditional 0-Stray Top-d and Bottom-d Separation"
-      lean: "CkksSingerMapB.singerHalver_exact_top_bottom"
-      module: "CkksSingerMapB"
-      status: "proved"
-      note: "For 0 < m, duplicate-free D with all elements < m, and any v : Fin (2m) -> Bool, singerHalverNet m hm D leaves all A-wires false when countOnes v <= |D| and all B-wires true when countZeros v <= |D|."
-    - source: "PG(2, 2) Singer Difference Set"
-      lean: "CkksSingerMapB.pg2_2_singer"
-      module: "CkksSingerMapB"
-      status: "proved"
-      note: "Kernel-certified proof of IsSingerDiffSet 7 [0, 1, 3]."
-    - source: "PG(2, 3) Singer Difference Set"
-      lean: "CkksSingerMapB.pg2_3_singer"
-      module: "CkksSingerMapB"
-      status: "proved"
-      note: "Kernel-certified proof of IsSingerDiffSet 13 [0, 1, 3, 9]."
-    - source: "PG(2, 4) Singer Difference Set"
-      lean: "CkksSingerMapB.pg2_4_singer"
-      module: "CkksSingerMapB"
-      status: "proved"
-      note: "Kernel-certified proof of IsSingerDiffSet 21 [0, 1, 4, 14, 16]."
-    - source: "PG(2, 5) Singer Difference Set"
-      lean: "CkksSingerMapB.pg2_5_singer"
-      module: "CkksSingerMapB"
-      status: "proved"
-      note: "Kernel-certified proof of IsSingerDiffSet 31 [0, 1, 3, 8, 12, 18]."
-    - source: "PG(2, 2)-PG(2, 5) 0-Stray Separation Corollaries"
-      lean: "CkksSingerMapB.pg2_halvers_zero_stray"
-      module: "CkksSingerMapB"
-      status: "proved"
-      note: "Instantiates unconditional 0-stray Top-d and Bottom-d separation for PG(2, q) with q in {2, 3, 4, 5}, m in {7, 13, 21, 31}, and d in {3, 4, 5, 6}."
+      note: "Composes flipLastLayer_mapB_sound and decimated_median_exact directly on arbitrary Boolean inputs vA, vB : Fin (2k) -> Bool for any 1 <= k and any sorting network pref ++ [fullStride1Asc k], proving exact stride preservation and exact unordered even-4k median output."

@@ -2,26 +2,24 @@
 version: "v0.4"
 
 project:
-  name: "Exact 3-Sorter DPX Depth Bounds and Hollow-Triangle-Free Byzantine Trimming"
+  name: "Hollow-Triangle-Free Circulant 3-Sorter Networks and Quadratic-Shift Byzantine Trimming"
   description: >-
-    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of parallel
-    2-sorter/3-sorter Boolean sorting networks (DPX layers) and 3-partite circulant
-    Byzantine trimming networks (ByzTrim3). Establishes: (1) exact sorting depth 1 for
-    n = 3 (valid depth-1 network netSort3 and depth-0 impossibility); (2) exact sorting
-    depth 3 for n = 4 (valid depth-3 network netSort4 together with unconditional
-    depth-2 impossibility over all pairs of valid parallel DPX layers on Fin 4, allowing
-    arbitrarily oriented Sort2 and Sort3 gates); (3) kernel-verified validity of explicit
-    Boolean DPX sorting networks netSort6 (depth 3 on 6 wires) and netSort9 (depth 4 on
-    9 wires); (4) the general Hollow-Triangle-Free ByzTrim3 soundness theorem: for any
-    m, f : Nat and any HollowTriangleFree shift schedule shifts : Fin f -> Fin m x Fin m,
-    running f circulant Sort3 layers forces every middle-part wire v1 x to false whenever
-    totalWeight st <= f and to true whenever totalZeros st <= f; (5) for all f >= 1 and
-    m >= f * (f + 1) / 2, the closed-form quadratic shift family a_j = j (mod m),
-    b_j = j * (j + 3) / 2 (mod m) satisfies HollowTriangleFree and hence yields universal
-    ByzTrim3 soundness in depth f independent of m; and (6) the concrete instantiation at
-    m = 32 (96 wires) and f = 6. All formal statements are over Boolean wire arrays
-    (Fin n -> Bool and State3 m); lifting to totally ordered domains via the zero-one
-    principle and lower bounds for n = 6, 9 are outside the Lean module.
+    Pure core Lean 4 formalization (zero external dependencies, zero sorry) of 3-partite
+    circulant 3-sorter Byzantine trimming networks (ByzTrim3) over Boolean wire states
+    State3 m (3m wires partitioned into v0, v1, v2). Establishes: (1) the general
+    Hollow-Triangle-Free ByzTrim3 soundness theorems (byzTrim3_no_top_f_leak,
+    byzTrim3_no_bottom_f_leak, byzTrim3_correct): for any m, f : Nat and any shift schedule
+    shifts : Fin f -> Fin m x Fin m satisfying HollowTriangleFree (distinct a_t, distinct
+    b_t, distinct differences d_t = b_t - a_t mod m, and a_i + d_j != b_t mod m for all
+    t < i, t < j, i != j), running f circulant Sort3 layers forces every middle-part wire
+    v1 x to false whenever totalWeight st <= f and to true whenever totalZeros st <= f;
+    (2) the closed-form quadratic shift construction (quadShifts_hollowTriangleFree,
+    quadByzTrim3_correct): for all 1 <= f and f * (f + 1) / 2 <= m, the explicit schedule
+    a_j = j (mod m), b_j = j * (j + 3) / 2 (mod m) satisfies HollowTriangleFree and
+    therefore achieves Byzantine outlier purging on v1 in exact depth f independent of m;
+    and (3) the concrete instantiation byzTrim3_N96_F6_D6_sound at m = 32 (96 wires) and
+    f = 6 (depth 6). All formal statements are over Boolean wire states State3 m; lifting
+    to totally ordered domains via the zero-one principle is outside the Lean bundle.
   authors:
     - name: "Anton Totomanov"
       github: "totomanov"
@@ -57,15 +55,8 @@ sources:
     note: >-
       Original mathematical development and companion manuscript (Paper 4 in the Sortforge
       archive, Zenodo v0.1.0 DOI 10.5281/zenodo.24969641, concept DOI 10.5281/zenodo.24969640)
-      authored alongside this Lean 4 formalization. DpxOptimality formalizes the 3-sorter
-      depth bounds and ByzTrim3 theorems; AntipodalModK formalizes the mod-k merging results.
-  - title: "Sorting Networks and Their Applications"
-    authors:
-      - "Kenneth E. Batcher"
-    id: "https://doi.org/10.1145/1468075.1468121"
-    type: "paper"
-    relationship: "background"
-    note: "AFIPS Spring Joint Computer Conference (1968), pp. 307-314; background on comparator networks."
+      authored alongside this Lean 4 formalization. This bundle formalizes the general
+      Hollow-Triangle-Free and quadratic-shift ByzTrim3 circulant trimming theorems.
   - title: "Constructing Sorting Networks from k-Sorters"
     authors:
       - "B. Parker"
@@ -80,7 +71,7 @@ sources:
       - "V. Podolskii"
     type: "paper"
     relationship: "background"
-    note: "ITCS 2023, LIPIcs 251, pp. 43:1-43:20; background on constant-depth k-sorter sorting thresholds."
+    note: "ITCS 2023, LIPIcs 251, pp. 43:1-43:20; background on constant-depth k-sorter networks."
   - title: "Byzantine-Robust Distributed Learning: Towards Optimal Statistical Rates"
     authors:
       - "D. Yin"
@@ -101,10 +92,10 @@ related_formalizations: []
 
 status:
   scope: >-
-    Complete zero-sorry, zero-external-dependency formalization of all 12 headline theorems
-    in proofs/DpxOptimality.lean, matched against palomar/DpxOptimality/Challenge.lean via
-    palomar/DpxOptimality/comparator.json under leanprover/lean4:v4.35.0 with standard
-    axioms only.
+    Complete zero-sorry, zero-external-dependency formalization of the 6 Hollow-Triangle-Free
+    and quadratic-shift ByzTrim3 theorems in proofs/DpxOptimality.lean, matched against
+    palomar/DpxOptimality/Challenge.lean via palomar/DpxOptimality/comparator.json under
+    leanprover/lean4:v4.35.0 with standard axioms only.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -118,65 +109,31 @@ automation:
       framework: "Antigravity"
       tool_setup: >-
         Human-directed mathematical discovery and Lean 4 formalization using Antigravity
-        agents, local Rust network search/verification tools, and Lean 4.35.0 compiler
-        feedback (pure core Lean, zero external dependencies).
+        agents and Lean 4.35.0 compiler feedback (pure core Lean, zero external dependencies).
       prompting_notes: >-
-        The human author conceived the 3-sorter depth investigation, the Hollow-Triangle-Free
-        combinatorial characterization for 3-partite circulant ByzTrim3 schedules, and the
-        closed-form quadratic shift family, and directed the formalization workflow. AI agents
-        assisted with search tooling for explicit networks (netSort4, netSort6, netSort9),
-        drafting and refactoring Lean 4 proofs under compiler feedback, and preparing
-        Challenge.lean docstrings and formalization.yaml metadata. Finite network checks
-        (depth-2 impossibility on Fin 4 and exhaustive Boolean verification of netSort3,
-        netSort4, netSort6, netSort9) are certified inside the Lean kernel; the general
-        ByzTrim3 and quadratic-shift theorems are proved algebraically for all m and f.
+        The human author conceived the Hollow-Triangle-Free combinatorial characterization for
+        3-partite circulant ByzTrim3 schedules and the closed-form quadratic shift family,
+        and directed the formalization workflow. AI agents assisted with drafting and
+        refactoring Lean 4 proofs under compiler feedback and preparing Challenge.lean
+        docstrings and formalization.yaml metadata. All general ByzTrim3 and quadratic-shift
+        theorems are proved algebraically for all m and f.
 
 review:
   status: "self-assessed"
   reviewers:
     - "Anton Totomanov"
   notes: >-
-    The author personally reviewed all definitions, hypotheses, and 12 theorem statements in
-    palomar/DpxOptimality/Challenge.lean (verifying that IsDpxSortingNet models Boolean
-    wires with arbitrary gate orientation, that optimality is claimed only where a matching
-    Lean lower bound is proved, and that ByzTrim3 hypotheses m >= f(f+1)/2 and f >= 1 are
-    stated accurately), checked correspondence with proofs/DpxOptimality.lean and the
-    companion manuscript, and audited #print axioms output. No independent external human
-    peer review has been conducted yet.
+    The author personally reviewed all definitions, hypotheses (including 1 <= f and
+    f * (f + 1) / 2 <= m for quadShifts_hollowTriangleFree and quadByzTrim3_correct, and the
+    exact HollowTriangleFree condition), and all 6 theorem statements in
+    palomar/DpxOptimality/Challenge.lean, verified verbatim correspondence with
+    proofs/DpxOptimality.lean, checked lake comparator --paranoid locally across all 6
+    kernels, and audited #print axioms output. No independent external human peer review has
+    been conducted yet.
 
 alignment:
   namespace: "DpxOptimality"
   statements:
-    - source: "Depth-1 DPX Sorting Network for n = 3"
-      lean: "DpxOptimality.dpx_sort3_d1_valid"
-      module: "DpxOptimality"
-      status: "proved"
-      note: "Certifies that netSort3 (1 layer, one Sort3 gate) is a valid Boolean DPX sorting network on Fin 3."
-    - source: "Depth-0 Impossibility for n = 3"
-      lean: "DpxOptimality.no_depth0_dpx_sort3"
-      module: "DpxOptimality"
-      status: "proved"
-      note: "Proves the empty 0-layer DPX network does not sort Fin 3, matching dpx_sort3_d1_valid."
-    - source: "Depth-2 DPX Impossibility for n = 4"
-      lean: "DpxOptimality.no_depth2_dpx_sort4"
-      module: "DpxOptimality"
-      status: "proved"
-      note: "For every pair of layers L1, L2 : DpxLayer 4 (arbitrary Sort2/Sort3 orientations), [L1, L2] is not a valid DPX sorting network."
-    - source: "Exact Depth-3 DPX Sorting Characterization for n = 4"
-      lean: "DpxOptimality.dpx_depth4_exact"
-      module: "DpxOptimality"
-      status: "proved"
-      note: "Bundles IsDpxSortingNet netSort4, netSort4.length = 3, and depth-2 impossibility for all L1, L2 : DpxLayer 4."
-    - source: "Depth-3 DPX Sorting Network for n = 6"
-      lean: "DpxOptimality.dpx_sort6_d3_valid"
-      module: "DpxOptimality"
-      status: "proved"
-      note: "Certifies that netSort6 (3 parallel DPX layers) is a valid Boolean DPX sorting network on Fin 6."
-    - source: "Depth-4 DPX Sorting Network for n = 9"
-      lean: "DpxOptimality.dpx_sort9_d4_valid"
-      module: "DpxOptimality"
-      status: "proved"
-      note: "Certifies that netSort9 (4 parallel DPX layers) is a valid Boolean DPX sorting network on Fin 9."
     - source: "Hollow-Triangle-Free ByzTrim3 Top-f Purge"
       lean: "DpxOptimality.byzTrim3_no_top_f_leak"
       module: "DpxOptimality"

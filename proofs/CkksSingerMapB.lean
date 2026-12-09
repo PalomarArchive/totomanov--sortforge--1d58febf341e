@@ -303,6 +303,31 @@ theorem decimated_median_exact (k : Nat) (hk : 1 ≤ k) (zA zB : Nat) (hzA : zA 
   · exact Or.inl ⟨hLoF.mpr (by omega), hHiT.mpr (by omega)⟩
   · exact Or.inr ⟨hLo.mpr (by omega), hHi.mpr (by omega)⟩
 
+/-- End-to-End Flip-Last-Layer `map_b` Decimated Median Composition Theorem:
+    for any `1 ≤ k`, any `2k`-wire Boolean sorting network `pref ++ [fullStride1Asc k]`,
+    and any two `2k`-wire Boolean inputs `vA, vB`, running the original network on `vA`
+    and the stride-identical flipped-prefix network `mapNet (revWire k) pref ++ [fullStride1Asc k]`
+    on `vB`, followed by odd-index OR-of-ANDs (`wLo`) and even-index AND-of-ORs (`wHi`),
+    computes the exact unordered even-`4k` Boolean median pair while preserving every layer's
+    unsigned gate-stride list `layerStrides`. -/
+theorem flipLastLayer_decimated_median_end_to_end (k : Nat) (hk : 1 ≤ k) (pref : Net (2 * k))
+    (hsort : IsSortingNet (pref ++ [fullStride1Asc k])) (vA vB : Fin (2 * k) → Bool) :
+    let netA := pref ++ [fullStride1Asc k]
+    let netB := mapNet (revWire k) pref ++ [fullStride1Asc k]
+    let a := applyNet netA vA
+    let b := applyNet netB vB
+    let wLo : Bool := (List.finRange k).any fun r => a ⟨2 * r.val + 1, two_mul_succ_lt r⟩ && b ⟨2 * r.val + 1, two_mul_succ_lt r⟩
+    let wHi : Bool := (List.finRange k).all fun r => a ⟨2 * r.val, two_mul_lt r⟩ || b ⟨2 * r.val, two_mul_lt r⟩
+    netB.map layerStrides = netA.map layerStrides ∧
+    (countZeros vA + countZeros vB ≥ 2 * k + 1 → wLo = false ∧ wHi = false) ∧
+    (countZeros vA + countZeros vB ≤ 2 * k - 1 → wLo = true ∧ wHi = true) ∧
+    (countZeros vA + countZeros vB = 2 * k → (wLo = false ∧ wHi = true) ∨ (wLo = true ∧ wHi = false)) := by
+  have hflip := flipLastLayer_mapB_sound k pref hsort
+  have hzA : countZeros vA ≤ 2 * k := by have := countOnes_add_countZeros vA; omega
+  have hzB : countZeros vB ≤ 2 * k := by have := countOnes_add_countZeros vB; omega
+  refine ⟨hflip.1, ?_⟩
+  simpa only [hsort vA, hflip.2 vB] using decimated_median_exact k hk (countZeros vA) (countZeros vB) hzA hzB
+
 /-! ## 2. Theorem 2: Super-Ramanujan `PG(2, q)` Singer Difference-Set Telescoping Halvers -/
 
 private theorem mod_lt_two {m x : Nat} (hx : x < 2 * m) : x % m = if x < m then x else x - m := by

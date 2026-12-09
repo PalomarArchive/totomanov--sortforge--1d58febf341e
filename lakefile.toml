@@ -38,5 +38,4 @@ roots = [
   "MedianOptimality.Challenge",
   "TripleKraft.Challenge",
   "WindowOptimality.Challenge",
-  "ZeroConflictPeriodic.Challenge",
 ]

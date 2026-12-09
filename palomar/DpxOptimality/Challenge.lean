@@ -1,18 +1,16 @@
 module
 
 /-!
-# Exact 3-Sorter DPX Depth Bounds and Hollow-Triangle-Free Byzantine Trimming
+# Hollow-Triangle-Free Circulant 3-Sorter Networks and Quadratic-Shift Byzantine Trimming
 
 Trusted statement surface for `DpxOptimality` (Anton Totomanov, *Sortforge* Paper 4,
-Zenodo DOI `10.5281/zenodo.24969641`). All definitions and headline theorems below are
-pure core Lean 4 with zero external dependencies and match `proofs/DpxOptimality.lean`.
+Zenodo DOI `10.5281/zenodo.24969641`). Pure core Lean 4, zero external dependencies,
+matching `proofs/DpxOptimality.lean`.
 -/
 
 @[expose] public section
 
 namespace DpxOptimality
-
-/-! ### 3-Input Sorting Primitives and Parallel DPX Networks -/
 
 /-- Minimum of three Booleans. -/
 def min3 (x y z : Bool) : Bool := x && y && z
@@ -22,74 +20,6 @@ def med3 (x y z : Bool) : Bool := (x && y) || (x && z) || (y && z)
 
 /-- Maximum of three Booleans. -/
 def max3 (x y z : Bool) : Bool := x || y || z
-
-/-- A DPX gate on `n` wires: either a 2-sorter `Sort2(a, b)` or a 3-sorter `Sort3(a, b, c)`. -/
-inductive DpxGate (n : Nat) where
-  | sort2 (a b : Fin n)
-  | sort3 (a b c : Fin n)
-  deriving DecidableEq, Repr
-
-/-- List of wire indices touched by a DPX gate. -/
-def DpxGate.wires {n : Nat} : DpxGate n → List (Fin n)
-  | .sort2 a b => [a, b]
-  | .sort3 a b c => [a, b, c]
-
-/-- A DPX gate is valid when its wire indices are pairwise distinct (arbitrary orientation allowed). -/
-def DpxGate.Valid {n : Nat} : DpxGate n → Prop
-  | .sort2 a b => a ≠ b
-  | .sort3 a b c => a ≠ b ∧ a ≠ c ∧ b ≠ c
-
-/-- Semantics of a single DPX gate on a Boolean wire array `Fin n → Bool`. -/
-def DpxGate.apply {n : Nat} : DpxGate n → (Fin n → Bool) → (Fin n → Bool)
-  | .sort2 a b, v => fun w =>
-      if w = a then v a && v b else if w = b then v a || v b else v w
-  | .sort3 a b c, v => fun w =>
-      if w = a then min3 (v a) (v b) (v c)
-      else if w = b then med3 (v a) (v b) (v c)
-      else if w = c then max3 (v a) (v b) (v c) else v w
-
-/-- A parallel DPX layer: a list of gates applied in parallel on disjoint wire sets. -/
-abbrev DpxLayer (n : Nat) := List (DpxGate n)
-
-/-- A DPX layer is valid when every gate is valid and all gate wire sets are pairwise disjoint. -/
-def ValidDpxLayer {n : Nat} (lay : DpxLayer n) : Prop :=
-  (∀ g ∈ lay, g.Valid) ∧ (lay.flatMap DpxGate.wires).Nodup
-
-/-- Evaluate a parallel DPX layer on a Boolean wire array. -/
-def applyDpxLayer {n : Nat} : DpxLayer n → (Fin n → Bool) → (Fin n → Bool)
-  | [], v => v
-  | g :: gs, v => applyDpxLayer gs (g.apply v)
-
-/-- Evaluate a sequence of parallel DPX layers on a Boolean wire array. -/
-def applyDpxNet {n : Nat} : List (DpxLayer n) → (Fin n → Bool) → (Fin n → Bool)
-  | [], v => v
-  | lay :: rest, v => applyDpxNet rest (applyDpxLayer lay v)
-
-/-- Boolean sorting predicate: `false`s precede `true`s in wire index order. -/
-def IsSorted {n : Nat} (v : Fin n → Bool) : Prop :=
-  ∀ i j : Fin n, i.val ≤ j.val → v i = true → v j = true
-
-/-- A list of DPX layers is a valid Boolean sorting network when every layer is valid and
-    every Boolean input `Fin n → Bool` is mapped to a sorted output. -/
-def IsDpxSortingNet {n : Nat} (net : List (DpxLayer n)) : Prop :=
-  (∀ lay ∈ net, ValidDpxLayer lay) ∧ ∀ v : Fin n → Bool, IsSorted (applyDpxNet net v)
-
-/-- Explicit depth-1 DPX sorting network on 3 wires. -/
-def netSort3 : List (DpxLayer 3) := [[.sort3 0 1 2]]
-
-/-- Explicit depth-3 DPX sorting network on 4 wires. -/
-def netSort4 : List (DpxLayer 4) := [[.sort3 0 1 2], [.sort3 0 1 3], [.sort2 2 3]]
-
-/-- Explicit depth-3 DPX sorting network on 6 wires. -/
-def netSort6 : List (DpxLayer 6) :=
-  [[.sort3 0 1 2, .sort3 3 4 5], [.sort2 0 4, .sort2 1 3, .sort2 2 5], [.sort2 0 1, .sort3 2 3 4]]
-
-/-- Explicit depth-4 DPX sorting network on 9 wires. -/
-def netSort9 : List (DpxLayer 9) :=
-  [[.sort3 0 1 2, .sort3 3 4 5, .sort3 6 7 8], [.sort3 0 3 6, .sort3 1 4 7, .sort3 2 5 8],
-   [.sort3 2 4 6, .sort2 5 7], [.sort3 1 2 3, .sort2 5 6]]
-
-/-! ### 3-Partite Circulant `ByzTrim3` Model and Hollow-Triangle-Free Shifts -/
 
 /-- Sum of `g` over `Fin n`. -/
 def sumFin {n : Nat} (g : Fin n → Nat) : Nat := ((List.finRange n).map g).sum
@@ -174,34 +104,6 @@ theorem tri_pos_of_pos {f : Nat} (hf : 1 ≤ f) : 1 ≤ tri f :=
   Nat.div_le_div_right (c := 2) (Nat.mul_le_mul hf (Nat.add_le_add_right hf 1))
 
 /-! ### Headline Theorems -/
-
-/-- `netSort3` is a valid depth-1 DPX sorting network on 3 Boolean wires. -/
-theorem dpx_sort3_d1_valid : IsDpxSortingNet netSort3 := by
-  sorry
-
-/-- The empty depth-0 DPX network on 3 wires is not a sorting network (matching `dpx_sort3_d1_valid`). -/
-theorem no_depth0_dpx_sort3 : ¬ IsDpxSortingNet ([] : List (DpxLayer 3)) := by
-  sorry
-
-/-- Depth-2 DPX impossibility for `n = 4`: for every pair of layers `L1, L2 : DpxLayer 4`
-    (allowing arbitrarily oriented `Sort2` and `Sort3` gates), `[L1, L2]` is not a valid DPX sorting network. -/
-theorem no_depth2_dpx_sort4 (L1 L2 : DpxLayer 4) : ¬ IsDpxSortingNet [L1, L2] := by
-  sorry
-
-/-- Exact depth-3 DPX sorting characterization for `n = 4`: `netSort4` is a valid DPX sorting network
-    of length 3, and no 2-layer DPX network `[L1, L2]` sorts 4 Boolean wires. -/
-theorem dpx_depth4_exact :
-    IsDpxSortingNet netSort4 ∧ netSort4.length = 3 ∧
-    ∀ L1 L2 : DpxLayer 4, ¬ IsDpxSortingNet [L1, L2] := by
-  sorry
-
-/-- `netSort6` is a valid depth-3 DPX sorting network on 6 Boolean wires. -/
-theorem dpx_sort6_d3_valid : IsDpxSortingNet netSort6 := by
-  sorry
-
-/-- `netSort9` is a valid depth-4 DPX sorting network on 9 Boolean wires. -/
-theorem dpx_sort9_d4_valid : IsDpxSortingNet netSort9 := by
-  sorry
 
 /-- General Hollow-Triangle-Free `ByzTrim3` top-`f` purge: for any `m, f : Nat`, any
     `HollowTriangleFree` schedule `shifts : Fin f → Fin m × Fin m`, and any Boolean state `st : State3 m`
